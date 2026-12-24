@@ -26,3 +26,5 @@
 .pitch-wrap.pitch-3d .pitch-overlay{z-index:3}
 .pitch-wrap.pitch-3d:after{content:"3D MATCH ENGINE";position:absolute;left:12px;bottom:10px;z-index:4;font:700 9px/1 sans-serif;letter-spacing:1.6px;color:#d9f9e8;background:#071b13a8;border:1px solid #ffffff25;border-radius:20px;padding:7px 10px;pointer-events:none}
 @media(max-width:600px){.pitch-wrap.pitch-3d{aspect-ratio:4/3;max-height:440px}}
+
+.pitch-wrap.pitch-3d .camera-tools{position:absolute;z-index:5;right:12px;top:12px;display:flex;gap:6px;direction:ltr}.camera-tools button{border:1px solid #ffffff55;background:#071b13cc;color:#fff;border-radius:8px;min-width:34px;height:34px;font:700 14px Vazirmatn;backdrop-filter:blur(8px);cursor:pointer}.camera-tools #replayGoal3d{font-size:10px;padding:0 10px;direction:rtl}.camera-tools button:disabled{opacity:.42;cursor:not-allowed}.replay-label{display:none;position:absolute;z-index:5;left:12px;top:12px;background:#a72d42dd;color:#fff;border-radius:7px;padding:6px 9px;font-size:10px}.replay-label.active{display:block}
