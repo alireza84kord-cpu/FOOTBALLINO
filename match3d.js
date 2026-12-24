@@ -90,7 +90,7 @@ if(wrap){
   spectatorHeads.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorArms);
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl='https://vinish-models.pages.dev/stadiums-and-arenas/football-stadium.glb';
-  gltfLoader.load(stadiumAssetUrl,gltf=>{
+  const stadiumLoader=new GLTFLoader();stadiumLoader.load(stadiumAssetUrl,gltf=>{
     const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.8,0);
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
     scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;
