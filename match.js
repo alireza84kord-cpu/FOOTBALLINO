@@ -106,5 +106,5 @@ function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clien
 canvas.addEventListener('pointerdown',e=>{const q=canvasPoint(e);const p=players.filter(x=>x.team===0).sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0];if(p&&Math.hypot(p.x-q.x,p.y-q.y)<28){dragging=p;canvas.setPointerCapture(e.pointerId);e.preventDefault()}});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;const q=canvasPoint(e);dragging.x=dragging.homeX=clamp(q.x,25,975);dragging.y=dragging.homeY=clamp(q.y,25,500);saveFormation();draw()});
 canvas.addEventListener('pointerup',()=>{if(dragging){saveFormation();dragging=null;refreshSquadPower();publishAnalysis()}});canvas.addEventListener('pointercancel',()=>dragging=null);canvas.style.touchAction='none';
-window.addEventListener('resize',resize);resize();
+window.addEventListener('resize',resize);resize();draw();
 })();
