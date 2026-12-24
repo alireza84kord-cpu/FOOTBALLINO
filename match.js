@@ -43,7 +43,55 @@ function decide(){if(ball.owner<0)return;let p=players[ball.owner],opp=nearestOp
 function resolveBall(){if(ball.owner>=0){let p=players[ball.owner];ball.x=p.x+ (p.team===0?13:-13);ball.y=p.y+4;let opp=players.filter(x=>x.team!==p.team).sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y))[0];if(opp&&Math.hypot(opp.x-ball.x,opp.y-ball.y)<16&&Math.random()<(.08+.18*effective(opp,'defending'))){stats.interceptions[opp.team]++;giveBall(opp);log('توپ‌گیری',`شماره ${opp.number} توپ را تصاحب کرد.`)}}else{ball.x+=ball.vx/60*speed;ball.y+=ball.vy/60*speed;ball.vx*=.991;ball.vy*=.991;if(ball.target>=0){let t=players[ball.target];if(t&&Math.hypot(t.x-ball.x,t.y-ball.y)<22){stats.completedPasses[t.team]++;giveBall(t);return}}if(ball.y<20||ball.y>H-20){ball.y=clamp(ball.y,20,H-20);ball.vy*=-.75}if(ball.x<10||ball.x>W-10){let attackingHome=ball.x>W/2;let scored=ball.y>GOAL_TOP&&ball.y<GOAL_BOTTOM;if(scored&&keeperSave()){return}if(scored){if(attackingHome){homeScore++;stats.goals[0]++;$('homeScore').textContent=homeScore}else{awayScore++;stats.goals[1]++;$('awayScore').textContent=awayScore}log('⚽ گل!',attackingHome?'فوتبالینو گل زد!':'یونایتد گل زد!');$('pitchMessage').textContent='گل! بازیکنان به مرکز زمین برمی‌گردند';resetKickoff(attackingHome?1:0)}else{ball.x=clamp(ball.x,10,W-10);ball.vx*=-.7;log('اوت','توپ از خط طولی خارج شد.')}}if(Math.hypot(ball.vx,ball.vy)<18&&ball.owner<0){let p=players.reduce((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)<Math.hypot(b.x-ball.x,b.y-ball.y)?a:b);giveBall(p)}}}
 function resetKickoff(team){resetPlayers();ball.x=W/2;ball.y=H/2;giveBall(players[team*11+6]);}
 function update(dt){let gameDt=dt*speed;elapsed+=gameDt;clock();if(elapsed-lastAnalysis>12){lastAnalysis=elapsed;analyzeBoth();}if(elapsed>=90){elapsed=90;running=false;matchEnded=true;showMatchSummary();$('startBtn').disabled=false;$('pauseBtn').disabled=true;$('startBtn').textContent='↻ مسابقه جدید';$('pitchMessage').textContent='سوت پایان مسابقه';log('پایان','داور سوت پایان مسابقه را به صدا درآورد.');return}decision+=gameDt;eventTimer+=gameDt;players.forEach(p=>{if(p.id===ball.owner)return;let t=formationTarget(p);let d=Math.hypot(t.x-p.x,t.y-p.y);let max=(p.role==='DEF'?85:105)*p.speed*(roleFit(p)?1:.5)*clamp(p.stamina/100,.55,1)*dt*speed;p.x+=(t.x-p.x)/Math.max(1,d)*Math.min(d,max);p.y+=(t.y-p.y)/Math.max(1,d)*Math.min(d,max);p.stamina=Math.max(45,p.stamina-dt*.025)});if(ball.owner<0){let chaser=players.reduce((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)<Math.hypot(b.x-ball.x,b.y-ball.y)?a:b);chaser.x+=(ball.x-chaser.x)*Math.min(1,dt*2.7);chaser.y+=(ball.y-chaser.y)*Math.min(1,dt*2.7);if(Math.hypot(chaser.x-ball.x,chaser.y-ball.y)<18&&Math.hypot(ball.vx,ball.vy)<240)giveBall(chaser)}resolveBall();if(decision>.8){decision=0;decide()}if(ball.owner>=0)stats.possession[players[ball.owner].team]+=gameDt;if(eventTimer>14){eventTimer=0;}}
-function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#267b4d';ctx.fillRect(0,0,W,H);for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#ffffff08':'#00000008';ctx.fillRect(i*100,0,100,H)}ctx.strokeStyle='#e7f4e8';ctx.lineWidth=3;ctx.strokeRect(18,18,W-36,H-36);ctx.beginPath();ctx.moveTo(W/2,18);ctx.lineTo(W/2,H-18);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,78,0,Math.PI*2);ctx.stroke();ctx.fillStyle='white';ctx.beginPath();ctx.arc(W/2,H/2,4,0,Math.PI*2);ctx.fill();[18,W-18].forEach((x,i)=>{let left=i===0;ctx.strokeRect(left?18:W-145,H/2-105,127,210);ctx.strokeRect(left?18:W-70,H/2-52,52,104)});players.forEach(p=>{ctx.beginPath();ctx.fillStyle=p.team===0?'#eaf4ff':'#e75b65';ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.team===0?'#2a5b93':'#752f3a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=p.team===0?'#163d65':'white';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.number,p.x,p.y)});ctx.beginPath();ctx.fillStyle='#fff9dc';ctx.shadowColor='#17251b';ctx.shadowBlur=8;ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#26352d';ctx.stroke()}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // Rich broadcast-style pitch surface
+  const turf=ctx.createLinearGradient(0,0,0,H);turf.addColorStop(0,'#278b56');turf.addColorStop(.5,'#197346');turf.addColorStop(1,'#12623e');
+  ctx.fillStyle=turf;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#ffffff0a':'#001d1010';ctx.fillRect(i*100,0,100,H)}
+  // Fine mowing texture
+  ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#d9ffe5';ctx.lineWidth=1;
+  for(let y=8;y<H;y+=13){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();
+  // Pitch border and markings
+  ctx.save();ctx.strokeStyle='#f3fff2';ctx.lineWidth=3;ctx.shadowColor='#001b0d';ctx.shadowBlur=3;
+  ctx.strokeRect(18,18,W-36,H-36);ctx.beginPath();ctx.moveTo(W/2,18);ctx.lineTo(W/2,H-18);ctx.stroke();
+  ctx.beginPath();ctx.arc(W/2,H/2,78,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#f6fff4';ctx.beginPath();ctx.arc(W/2,H/2,4,0,Math.PI*2);ctx.fill();
+  // Penalty areas, six-yard boxes and penalty spots
+  [[18,true],[W-18,false]].forEach(([x,left])=>{ctx.strokeRect(left?18:W-145,H/2-105,127,210);ctx.strokeRect(left?18:W-70,H/2-52,52,104);ctx.fillStyle='#f5fff3';ctx.beginPath();ctx.arc(left?112:888,H/2,3,0,Math.PI*2);ctx.fill()});
+  // Goal frames and net mesh
+  [[0,H/2-51],[W-0,H/2-51]].forEach(([x,y],i)=>{const gx=i===0?0:W-0;ctx.fillStyle='#dce8e2';ctx.fillRect(gx-((i===0)?0:0),y, i===0?18:0,102);ctx.strokeStyle='#eaf4ed';ctx.lineWidth=2;ctx.strokeRect(i===0?2:W-18,y,16,102);ctx.strokeStyle='#ffffff70';ctx.lineWidth=1;for(let yy=y+10;yy<y+102;yy+=12){ctx.beginPath();ctx.moveTo(i===0?2:W-18,yy);ctx.lineTo(i===0?18:W-2,yy);ctx.stroke()}})
+  ctx.restore();
+  // Soft light falloff at pitch edges
+  const vignette=ctx.createRadialGradient(W/2,H/2,120,W/2,H/2,620);vignette.addColorStop(.55,'#00170a00');vignette.addColorStop(1,'#00170a38');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  // Players: shadow, legs, shorts, shirt, sleeves, head and shirt number
+  players.forEach(p=>{
+    const home=p.team===0,main=home?'#f4f8ff':'#f34d61',dark=home?'#24518b':'#791f36',trim=home?'#9cc7ff':'#ffb0b9';
+    ctx.save();ctx.translate(p.x,p.y);
+    ctx.fillStyle='#00170b66';ctx.beginPath();ctx.ellipse(2,10,15,7,0,0,Math.PI*2);ctx.fill();
+    // legs
+    ctx.strokeStyle=home?'#c9d8ed':'#e6a3a9';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-4,5);ctx.lineTo(-6,13);ctx.moveTo(4,5);ctx.lineTo(7,13);ctx.stroke();
+    // shirt body
+    ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(-13,-3);ctx.lineTo(-10,5);ctx.lineTo(10,5);ctx.lineTo(13,-3);ctx.lineTo(9,-7);ctx.lineTo(5,-10);ctx.lineTo(-5,-10);ctx.closePath();ctx.fill();
+    ctx.fillStyle=main;ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.lineTo(9,3);ctx.lineTo(-9,3);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-11,1);ctx.moveTo(8,-5);ctx.lineTo(11,1);ctx.stroke();
+    // collar and head
+    ctx.fillStyle=trim;ctx.beginPath();ctx.arc(0,-11,3.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e7b995';ctx.beginPath();ctx.arc(0,-17,5.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#26313b';ctx.beginPath();ctx.arc(0,-19,5.2,Math.PI,Math.PI*2);ctx.fill();
+    // number plate
+    ctx.fillStyle='#ffffff';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.number),0,-2);
+    if(p.id===ball.owner){ctx.strokeStyle='#ffe58a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-4,18,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(-5,-35);ctx.lineTo(5,-35);ctx.closePath();ctx.fill()}
+    if(p.team===0&&dragging===p){ctx.strokeStyle='#75f0bd';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(0,-4,22,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+    ctx.restore();
+  });
+  // Ball with highlight and panel seams
+  ctx.save();ctx.translate(ball.x,ball.y);ctx.fillStyle='#00150b88';ctx.beginPath();ctx.ellipse(2,8,9,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff5d8';ctx.strokeStyle='#27332d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#27332d';ctx.beginPath();ctx.arc(0,0,2.4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(-4,-3,1.3,0,Math.PI*2);ctx.arc(4,3,1.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(-2,-3,1.8,0,Math.PI*2);ctx.fill();ctx.restore();
+}
 function showMatchSummary(){if(matchSummaryShown)return;matchSummaryShown=true;const h=teamAnalysis(0),a=teamAnalysis(1);let reasons=[];if(homeScore>awayScore)reasons.push('فوتبالینو به دلیل استفاده بهتر از موقعیت‌ها و عملکرد مؤثرتر در حمله برنده شد.');else if(awayScore>homeScore)reasons.push('حریف از ضعف‌های ساختاری فوتبالینو بهتر استفاده کرد و گل‌های بیشتری ساخت.');else reasons.push('دو تیم از نظر گل‌زنی برابر بودند و برتری قاطعی ایجاد نشد.');if(h.out)reasons.push(`${h.out} بازیکن فوتبالینو خارج از پست تخصصی بازی کرد و با نصف قدرت مؤثر شد.`);if(h.counts.DEF<2)reasons.push('کمبود مدافع، فضای خطرناک پشت خط دفاع ایجاد کرد.');if(h.counts.ATT<1)reasons.push('کمبود مهاجم باعث کاهش تهدید در یک‌سوم هجومی شد.');if(a.out)reasons.push(`در تیم حریف ${a.out} بازیکن خارج از پست تخصصی بود.`);const pct=stats.possession.reduce((s,n)=>s+n,0)||1;const homePoss=Math.round(stats.possession[0]/pct*100);const awayPoss=100-homePoss;reasons.push(`آمار واقعی ثبت‌شده: مالکیت ${homePoss}٪ به ${awayPoss}٪، شوت ${stats.shots[0]} به ${stats.shots[1]}، شوت در چارچوب ${stats.target[0]} به ${stats.target[1]}، پاس موفق ${stats.completedPasses[0]} از ${stats.passes[0]} در برابر ${stats.completedPasses[1]} از ${stats.passes[1]}، توپ‌گیری ${stats.interceptions[0]} به ${stats.interceptions[1]} و مهار دروازه‌بان ${stats.saves[0]} به ${stats.saves[1]}.`);log('گزارش فنی نهایی',reasons.join(' '));$('pitchMessage').textContent='پایان مسابقه · گزارش فنی در بخش اتفاقات';}
 function loop(t){if(!running)return;let dt=Math.min((t-last)/1000,.05);last=t;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
 function start(){if(running)return;if(matchEnded){elapsed=0;homeScore=awayScore=0;matchEnded=false;matchSummaryShown=false;lastAnalysis=0;stats={shots:[0,0],target:[0,0],passes:[0,0],completedPasses:[0,0],possession:[0,0],fouls:[0,0],interceptions:[0,0],goals:[0,0],saves:[0,0]};$('homeScore').textContent=$('awayScore').textContent='0';$('clock').textContent='00:00';eventsEl.innerHTML='';resetPlayers();resetKickoff(0);$('startBtn').textContent='▶ شروع مسابقه'}running=true;last=performance.now();$('startBtn').disabled=true;$('pauseBtn').disabled=false;$('pitchMessage').textContent='مسابقه در جریان است';if(elapsed===0&&!eventsEl.querySelector('.event')){resetKickoff(0);publishAnalysis();log('شروع','سوت آغاز مسابقه به صدا درآمد.')}raf=requestAnimationFrame(loop)}
