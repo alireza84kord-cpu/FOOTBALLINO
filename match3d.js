@@ -25,7 +25,7 @@ if(wrap){
   const circle=new THREE.Mesh(new THREE.TorusGeometry(3.1,.055,8,72),white);circle.rotation.x=Math.PI/2;circle.position.y=.04;field.add(circle);
   const spot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,16),white);spot.position.y=.04;field.add(spot);
   rect(-20,-5.5,5.5,11);rect(14.5,-5.5,5.5,11);rect(-20,-2.2,2.2,4.4);rect(17.8,-2.2,2.2,4.4);
-  function goal(x){const g=new THREE.Group();const post=mat('#f3f5ec',.35);for(const z of [-2.2,2.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,12),post);p.rotation.z=Math.PI/2;p.position.set(x,.9,z);g.add(p)}const cross=new THREE.Mesh(new THREE.BoxGeometry(.16,1.8,.12),post);cross.position.set(x,1.8,0);g.add(cross);const net=new THREE.Mesh(new THREE.BoxGeometry(.8,1.75,4.4),new THREE.MeshBasicMaterial({color:'#e6f4eb',wireframe:true,transparent:true,opacity:.35}));net.position.set(x+(x<0?-.4:.4),.9,0);g.add(net);scene.add(g)}
+  function goal(x){const g=new THREE.Group();const post=mat('#f7f8f2',.28);for(const z of [-2.2,2.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,1.8,16),post);p.position.set(x,.9,z);p.castShadow=true;g.add(p)}const cross=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,4.4),post);cross.position.set(x,1.8,0);cross.castShadow=true;g.add(cross);const net=new THREE.Mesh(new THREE.BoxGeometry(.8,1.75,4.4),new THREE.MeshBasicMaterial({color:'#e6f4eb',wireframe:true,transparent:true,opacity:.28}));net.position.set(x+(x<0?-.4:.4),.9,0);g.add(net);scene.add(g)}
   goal(-20);goal(20);
   // Stadium apron, stands and floodlight ambience
   const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
@@ -45,5 +45,5 @@ if(wrap){
     if(lastState){const x=(lastState.ball.x/1000-.5)*40,z=(lastState.ball.y/525-.5)*21;ball.position.set(x,.25+Math.abs(Math.sin(t*7))*.06,z);ball.rotation.x+=.12;ball.rotation.z+=.08;ballShadow.position.x=x;ballShadow.position.z=z;cameraTarget.set(x*.22,0,z*.2);camera.position.x+=(cameraTarget.x-camera.position.x)*.012;camera.position.z+=(30+cameraTarget.z-camera.position.z)*.012;camera.lookAt(cameraTarget.x,0,cameraTarget.z);}
     renderer.render(scene,camera)}
   function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=window.innerWidth<650?43:36;camera.updateProjectionMatrix()}
-  new ResizeObserver(resize).observe(wrap);animate();
+  if(typeof ResizeObserver!=='undefined'){new ResizeObserver(resize).observe(wrap)}else{window.addEventListener('resize',resize)}resize();animate();
 }
