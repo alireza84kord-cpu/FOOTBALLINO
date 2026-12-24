@@ -1,0 +1,48 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const wrap=document.querySelector('.pitch-wrap');
+if(wrap){
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+  renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  renderer.domElement.id='pitch3d';wrap.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#10251d');scene.fog=new THREE.Fog('#10251d',42,85);
+  const camera=new THREE.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,120);
+  camera.position.set(0,29,30);camera.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight('#d8efff','#183c2b',2.1));
+  const sun=new THREE.DirectionalLight('#fff0d4',3.2);sun.position.set(-12,25,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
+  const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+  const turfA=mat('#277b43'),turfB=mat('#2c874a'),white=mat('#e9f4e9'),dark=mat('#12221b'),ballMat=mat('#fff5d8',.35);
+  const field=new THREE.Group();scene.add(field);
+  const ground=new THREE.Mesh(new THREE.BoxGeometry(42,.35,23),mat('#182c24'));ground.position.y=-.28;ground.receiveShadow=true;field.add(ground);
+  for(let i=0;i<10;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(4.18,.025,21.8),i%2?turfA:turfB);stripe.position.set(-18.9+i*4.2,-.08,0);stripe.receiveShadow=true;field.add(stripe)}
+  function line(x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const o=new THREE.Mesh(new THREE.BoxGeometry(len,.035,.075),white);o.position.set((x1+x2)/2,.01,(z1+z2)/2);o.rotation.y=-Math.atan2(dz,dx);field.add(o)}
+  function rect(x,z,w,d){line(x,z,x+w,z);line(x,z+d,x+w,z+d);line(x,z,x,z+d);line(x+w,z,x+w,z+d)}
+  rect(-20,-10.5,40,21);line(0,-10.5,0,10.5);
+  const circle=new THREE.Mesh(new THREE.TorusGeometry(3.1,.055,8,72),white);circle.rotation.x=Math.PI/2;circle.position.y=.04;field.add(circle);
+  const spot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,16),white);spot.position.y=.04;field.add(spot);
+  rect(-20,-5.5,5.5,11);rect(14.5,-5.5,5.5,11);rect(-20,-2.2,2.2,4.4);rect(17.8,-2.2,2.2,4.4);
+  function goal(x){const g=new THREE.Group();const post=mat('#f3f5ec',.35);for(const z of [-2.2,2.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,12),post);p.rotation.z=Math.PI/2;p.position.set(x,.9,z);g.add(p)}const cross=new THREE.Mesh(new THREE.BoxGeometry(.16,1.8,.12),post);cross.position.set(x,1.8,0);g.add(cross);const net=new THREE.Mesh(new THREE.BoxGeometry(.8,1.75,4.4),new THREE.MeshBasicMaterial({color:'#e6f4eb',wireframe:true,transparent:true,opacity:.35}));net.position.set(x+(x<0?-.4:.4),.9,0);g.add(net);scene.add(g)}
+  goal(-20);goal(20);
+  // Stadium apron, stands and floodlight ambience
+  const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
+  for(const z of [-15,15]){const stand=new THREE.Mesh(new THREE.BoxGeometry(48,2.5,3),mat('#344b55'));stand.position.set(0,.7,z);stand.castShadow=true;scene.add(stand);for(let n=0;n<32;n++){const seat=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),mat(n%3?'#7b3444':'#d9b36b'));seat.position.set(-22+n*1.4,2.1,z);scene.add(seat)}}
+  const players3d=[];
+  function makePlayer(team,num){const group=new THREE.Group();const shirt=mat(team?'#c8324c':'#edf4ff',.55),shorts=mat(team?'#571d32':'#1c4777'),skin=mat('#c9916d'),sock=mat(team?'#c8324c':'#edf4ff');const limbGeo=new THREE.CapsuleGeometry(.12,.48,4,8);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.55,5,12),shirt);torso.position.y=1.35;torso.castShadow=true;group.add(torso);const short=new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.35,12),shorts);short.position.y=.87;short.castShadow=true;group.add(short);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),skin);head.position.y=1.95;head.castShadow=true;group.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,16,8,0,Math.PI*2,0,Math.PI*.48),mat('#25252a'));hair.position.y=2.02;group.add(hair);
+    for(const s of [-1,1]){const arm=new THREE.Mesh(limbGeo,shirt);arm.position.set(s*.43,1.35,0);arm.rotation.z=s*.12;arm.castShadow=true;group.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.5,4,8),sock);leg.position.set(s*.16,.42,0);leg.castShadow=true;group.add(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.32),dark);boot.position.set(s*.16,.13,-.07);group.add(boot)}
+    const numberCanvas=document.createElement('canvas');numberCanvas.width=128;numberCanvas.height=128;const c=numberCanvas.getContext('2d');c.fillStyle=team?'#fff':'#17345a';c.font='bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(num),64,65);const tex=new THREE.CanvasTexture(numberCanvas);const badge=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));badge.position.set(0,1.35,-.345);group.add(badge);
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.43,20),new THREE.MeshBasicMaterial({color:'#07140d',transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;group.add(shadow);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,32),new THREE.MeshBasicMaterial({color:'#ffe27a'}));ring.rotation.x=Math.PI/2;ring.position.y=.04;ring.visible=false;group.add(ring);group.userData.ring=ring;scene.add(group);players3d.push(group);return group}
+  for(let i=0;i<22;i++)makePlayer(i<11?0:1,i%11+1);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.23,24,16),ballMat);ball.position.y=.25;ball.castShadow=true;scene.add(ball);
+  const ballShadow=new THREE.Mesh(new THREE.CircleGeometry(.29,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35}));ballShadow.rotation.x=-Math.PI/2;ballShadow.position.y=.02;scene.add(ballShadow);
+  const clock=new THREE.Clock();let lastState=null;
+  function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();const state=window.__FOOTBALLINO_STATE__;if(state){lastState=state;for(const p of state.players){const o=players3d[p.id];if(!o)continue;const x=(p.x/1000-.5)*40,z=(p.y/525-.5)*21;o.position.x+=(x-o.position.x)*.22;o.position.z+=(z-o.position.z)*.22;o.rotation.y=p.team?Math.PI:0;o.userData.ring.visible=state.ball.owner===p.id;const bob=state.running?Math.abs(Math.sin(t*9+p.id))*.045:0;o.position.y=bob;}}
+    if(lastState){const x=(lastState.ball.x/1000-.5)*40,z=(lastState.ball.y/525-.5)*21;ball.position.set(x,.25+Math.abs(Math.sin(t*7))*.06,z);ballShadow.position.x=x;ballShadow.position.z=z;}
+    renderer.render(scene,camera)}
+  function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  new ResizeObserver(resize).observe(wrap);animate();
+}
