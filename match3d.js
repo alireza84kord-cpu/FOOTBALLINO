@@ -8,8 +8,8 @@ if(wrap){
   renderer.setSize(wrap.clientWidth,wrap.clientHeight);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
-  renderer.useLegacyLights=false;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+  renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;renderer.setClearColor('#101c2b',1);
   renderer.domElement.id='pitch3d';wrap.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#10251d');scene.fog=new THREE.Fog('#10251d',42,85);
   const camera=new THREE.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,120);
@@ -20,7 +20,7 @@ if(wrap){
   const rimLight=new THREE.DirectionalLight('#fff0d6',.7);rimLight.position.set(0,12,24);scene.add(rimLight);
   const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
   function turfTexture(){const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;const ctx=canvas.getContext('2d');ctx.fillStyle='#267a40';ctx.fillRect(0,0,2048,1024);for(let i=0;i<125000;i++){const x=Math.random()*2048,y=Math.random()*1024,a=.025+Math.random()*.13;ctx.fillStyle=Math.random()>.5?'rgba(175,220,145,'+a+')':'rgba(4,38,19,'+a+')';ctx.fillRect(x,y,1+Math.random()*2,1+Math.random()*6)}for(let i=0;i<10;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.025)':'rgba(0,0,0,.025)';ctx.fillRect(i*204.8,0,204.8,1024)}const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,1);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex;}const grassMap=turfTexture();
-  const turfA=new THREE.MeshStandardMaterial({color:'#ffffff',map:grassMap,roughness:.96}),turfB=new THREE.MeshStandardMaterial({color:'#d8f0d8',map:grassMap,roughness:.96}),white=mat('#e9f4e9'),dark=mat('#12221b'),ballMat=mat('#f4f0e5',.32);
+  const turfA=new THREE.MeshStandardMaterial({color:'#ffffff',map:grassMap,bumpMap:grassMap,bumpScale:.075,roughness:.94}),turfB=new THREE.MeshStandardMaterial({color:'#d8f0d8',map:grassMap,bumpMap:grassMap,bumpScale:.075,roughness:.94}),white=mat('#e9f4e9'),dark=mat('#12221b'),ballMat=new THREE.MeshStandardMaterial({color:'#f4f0e5',roughness:.3,metalness:.015});
   const field=new THREE.Group();scene.add(field);
   const ground=new THREE.Mesh(new THREE.BoxGeometry(42,.35,23),mat('#182c24'));ground.position.y=-.28;ground.receiveShadow=true;field.add(ground);
   for(let i=0;i<10;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(4.18,.025,21.8),i%2?turfA:turfB);stripe.position.set(-18.9+i*4.2,-.08,0);stripe.receiveShadow=true;field.add(stripe)}
@@ -35,7 +35,7 @@ if(wrap){
   const goalNets=[];for(const x of [-20,20]){const net=new THREE.Mesh(new THREE.BoxGeometry(.8,1.72,4.35),new THREE.MeshStandardMaterial({color:'#e8f0ed',wireframe:true,transparent:true,opacity:.22}));net.position.set(x+(x<0?-.4:.4),.9,0);scene.add(net);goalNets.push(net)}
   // Stadium apron, stands and floodlight ambience
   const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
-  for(const z of [-15,15]){const stand=new THREE.Mesh(new THREE.BoxGeometry(48,2.5,3),mat('#344b55'));stand.position.set(0,.7,z);stand.castShadow=true;scene.add(stand);for(let n=0;n<32;n++){const seat=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),mat(n%3?'#7b3444':'#d9b36b'));seat.position.set(-22+n*1.4,2.1,z);scene.add(seat)}}
+  for(const z of [-1,1]){const stand=new THREE.Group();for(let tier=0;tier<5;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(49,1.05,1.15),mat(tier%2?'#263b4a':'#344b5b',.88));step.position.set(0,1.05+tier*.82,z*(15.1+tier*.72));step.castShadow=true;step.receiveShadow=true;stand.add(step);const seatGeo=new THREE.BoxGeometry(.48,.34,.42),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.72});const seats=new THREE.InstancedMesh(seatGeo,seatMat,90);const d=new THREE.Object3D();for(let n=0;n<90;n++){d.position.set(-23+n*.52,1.72+tier*.82,z*(15.55+tier*.72));d.rotation.y=z<0?Math.PI:0;d.updateMatrix();seats.setMatrixAt(n,d.matrix);seats.setColorAt(n,new THREE.Color(crowdPalette[(n*5+tier*2)%crowdPalette.length]));}seats.instanceMatrix.needsUpdate=true;stand.add(seats)}scene.add(stand)}
   // Instanced animated-looking crowd: thousands of tiny colored spectators, GPU batched.
   const crowdPalette=['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'];
   for(const side of [-1,1]){
@@ -52,6 +52,11 @@ if(wrap){
       crowd.instanceMatrix.needsUpdate=true;crowd.castShadow=true;scene.add(crowd);
     }
   }
+  // Cinematic stadium roof trusses and upper fascia.
+  const roofMat=mat('#182936',.62,.28),roofGlow=new THREE.MeshStandardMaterial({color:'#b8d7e8',emissive:'#6fa8c8',emissiveIntensity:.42,metalness:.45,roughness:.36});
+  for(const z of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(49,.55,1.25),roofMat);fascia.position.set(0,7.3,z*19.1);scene.add(fascia);const trim=new THREE.Mesh(new THREE.BoxGeometry(48,.08,.08),roofGlow);trim.position.set(0,7.02,z*18.45);scene.add(trim);for(let x=-22;x<=22;x+=4){const beam=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.12),roofMat);beam.position.set(x,5.25,z*18.5);scene.add(beam)}}
+  // Soft atmospheric stadium backdrop.
+  const skyCanvas=document.createElement('canvas');skyCanvas.width=512;skyCanvas.height=256;const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,256);skyGrad.addColorStop(0,'#071323');skyGrad.addColorStop(.58,'#263f55');skyGrad.addColorStop(1,'#647b80');skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,512,256);const skyTex=new THREE.CanvasTexture(skyCanvas);const sky=new THREE.Mesh(new THREE.SphereGeometry(95,32,20),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));scene.add(sky);
   // Stadium LED advertising ribbons with emissive panels.
   const ledMat=new THREE.MeshStandardMaterial({color:'#123d43',emissive:'#087e82',emissiveIntensity:1.15,roughness:.45,metalness:.18});
   for(const z of [-12.15,12.15]){const board=new THREE.Mesh(new THREE.BoxGeometry(43,.42,.18),ledMat);board.position.set(0,.35,z);scene.add(board);for(let n=0;n<18;n++){const panel=new THREE.Mesh(new THREE.BoxGeometry(2.1,.2,.025),new THREE.MeshBasicMaterial({color:n%3===0?'#f4d36c':'#d9f4ed'}));panel.position.set(-20.2+n*2.35,.35,z+(z<0?-.11:.11));scene.add(panel)}}
