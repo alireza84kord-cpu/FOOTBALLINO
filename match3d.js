@@ -42,9 +42,11 @@ if(wrap){
   goal(-20);goal(20);
   const goalNets=[];for(const x of [-20,20]){const net=new THREE.Mesh(new THREE.BoxGeometry(.8,1.72,4.35),new THREE.MeshStandardMaterial({color:'#e8f0ed',wireframe:true,transparent:true,opacity:.22}));net.position.set(x+(x<0?-.4:.4),.9,0);scene.add(net);goalNets.push(net)}
   // Asset credit: Football Stadium by vinish.dev, CC BY 4.0 — https://vinish.dev/free-3d-models/stadiums-and-arenas
+  // Procedural fallback stands are hidden when the licensed full stadium loads.
+  const legacyStadiumPieces=[];
   // Stadium apron, stands and floodlight ambience
   const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
-  for(const z of [-1,1]){const stand=new THREE.Group();for(let tier=0;tier<5;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(49,1.05,1.15),mat(tier%2?'#263b4a':'#344b5b',.88));step.position.set(0,1.05+tier*.82,z*(15.1+tier*.72));step.castShadow=true;step.receiveShadow=true;stand.add(step);const seatGeo=new THREE.BoxGeometry(.48,.34,.42),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.72});const seats=new THREE.InstancedMesh(seatGeo,seatMat,90);const d=new THREE.Object3D();for(let n=0;n<90;n++){d.position.set(-23+n*.52,1.72+tier*.82,z*(15.55+tier*.72));d.rotation.y=z<0?Math.PI:0;d.updateMatrix();seats.setMatrixAt(n,d.matrix);seats.setColorAt(n,new THREE.Color(['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'][(n*5+tier*2)%7]));}seats.instanceMatrix.needsUpdate=true;stand.add(seats)}scene.add(stand)}
+  for(const z of [-1,1]){const stand=new THREE.Group();for(let tier=0;tier<5;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(49,1.05,1.15),mat(tier%2?'#263b4a':'#344b5b',.88));step.position.set(0,1.05+tier*.82,z*(15.1+tier*.72));step.castShadow=true;step.receiveShadow=true;stand.add(step);const seatGeo=new THREE.BoxGeometry(.48,.34,.42),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.72});const seats=new THREE.InstancedMesh(seatGeo,seatMat,90);const d=new THREE.Object3D();for(let n=0;n<90;n++){d.position.set(-23+n*.52,1.72+tier*.82,z*(15.55+tier*.72));d.rotation.y=z<0?Math.PI:0;d.updateMatrix();seats.setMatrixAt(n,d.matrix);seats.setColorAt(n,new THREE.Color(['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'][(n*5+tier*2)%7]));}seats.instanceMatrix.needsUpdate=true;stand.add(seats)}legacyStadiumPieces.push(stand);scene.add(stand)}
   // Instanced animated-looking crowd: thousands of tiny colored spectators, GPU batched.
   const crowdPalette=['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'];
   for(const side of [-1,1]){
@@ -91,7 +93,7 @@ if(wrap){
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl='https://vinish-models.pages.dev/stadiums-and-arenas/football-stadium.glb';
   const stadiumLoader=new GLTFLoader();stadiumLoader.load(stadiumAssetUrl,gltf=>{
-    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.8,0);
+    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.8,0);legacyStadiumPieces.forEach(o=>o.visible=false);
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
     scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;
   },undefined,e=>{console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
