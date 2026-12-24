@@ -31,7 +31,7 @@
           <div class="score"><strong id="homeScore">0</strong><span>:</span><strong id="awayScore">0</strong><small id="clock">00:00</small></div>
           <div class="team"><div class="team-badge away">UT</div><b>یونایتد</b><small>میهمان</small></div>
         </div>
-        <div class="pitch-wrap"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان سفید را بکش و هرجا خواستی قرار بده</div></div>
+        <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان سفید را بکش و هرجا خواستی قرار بده</div></div>
         <div class="match-controls">
           <button class="primary" id="startBtn">▶ شروع مسابقه</button>
           <button id="pauseBtn" disabled>Ⅱ مکث</button>
@@ -54,5 +54,6 @@
     </section>
   </main>
   <script src="match.js"></script>
+  <script type="module" src="match3d.js"></script>
 </body>
 </html>
