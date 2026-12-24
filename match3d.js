@@ -81,19 +81,20 @@ if(wrap){
   // Detailed spectator heads and raised arms, instanced to keep draw calls low on mobile.
   const spectatorHeadGeo=new THREE.SphereGeometry(.075,8,7),spectatorHeadMat=new THREE.MeshStandardMaterial({color:'#c99676',roughness:.88});
   const spectatorHeads=new THREE.InstancedMesh(spectatorHeadGeo,spectatorHeadMat,1280);
+  const spectatorBodies=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.105,.22,2,6),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1}),1280);
   const armGeo=new THREE.CapsuleGeometry(.027,.16,2,5),armMat=new THREE.MeshStandardMaterial({color:'#d2a27e',roughness:.9});
   const spectatorArms=new THREE.InstancedMesh(armGeo,armMat,2560);
   const specD=new THREE.Object3D(),spectatorArmBase=[];let headIndex=0,armIndex=0;
   for(const side of [-1,1])for(let row=0;row<4;row++)for(let n=0;n<160;n++){
     const x=-23+(n%40)*1.17+(Math.floor(n/40)%2)*.25,z=side*(15.9+row*.72),y=2.15+row*.48;
-    specD.position.set(x,y+.22,z);specD.scale.setScalar(1);specD.rotation.set(0,0,0);specD.updateMatrix();spectatorHeads.setMatrixAt(headIndex++,specD.matrix);
+    specD.position.set(x,y+.22,z);specD.scale.setScalar(1);specD.rotation.set(0,0,0);specD.updateMatrix();spectatorHeads.setMatrixAt(headIndex,specD.matrix);spectatorHeads.setColorAt(headIndex,new THREE.Color(['#e0b08b','#bd896c','#8f604c','#f0c7a2','#a87559'][(n*3+row)%5]));spectatorBodies.setMatrixAt(headIndex,specD.matrix);spectatorBodies.setColorAt(headIndex,new THREE.Color(crowdPalette[(n*7+row*3)%crowdPalette.length]));headIndex++;
     for(const armSide of [-1,1]){const baseRot=armSide*(.35+((n+row)%5)*.12);specD.position.set(x+armSide*.105,y+.18,z);specD.rotation.set(0,0,baseRot);specD.scale.set(1,1,1);specD.updateMatrix();spectatorArms.setMatrixAt(armIndex++,specD.matrix);spectatorArmBase.push({x:x+armSide*.105,y:y+.18,z,rot:baseRot,phase:n*.31+row*.7+armSide});}
   }
-  spectatorHeads.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorArms);
+  spectatorHeads.count=headIndex;spectatorBodies.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorBodies,spectatorArms);
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl='https://vinish-models.pages.dev/stadiums-and-arenas/football-stadium.glb';
   const stadiumLoader=new GLTFLoader();stadiumLoader.load(stadiumAssetUrl,gltf=>{
-    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>o.visible=false);
+    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>{if(o!==undefined&&o.type==='Mesh'&&o.geometry?.type!=='SphereGeometry')o.visible=false;});
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
     scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_ERROR=null;
   },undefined,e=>{window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
