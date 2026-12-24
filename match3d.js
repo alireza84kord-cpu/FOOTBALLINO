@@ -6,7 +6,7 @@ if(wrap){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(wrap.clientWidth,wrap.clientHeight);
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
   renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;renderer.setClearColor('#101c2b',1);
@@ -16,6 +16,7 @@ if(wrap){
   camera.position.set(0,29,30);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight('#c9e5ff','#183c2b',1.45));
   const sun=new THREE.DirectionalLight('#fff0d4',3.6);sun.position.set(-12,25,14);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);
+  const ambientFill=new THREE.AmbientLight('#a9c5d8',.22);scene.add(ambientFill);
   const fillLight=new THREE.DirectionalLight('#b7d8ff',1.05);fillLight.position.set(18,13,-16);scene.add(fillLight);
   const rimLight=new THREE.DirectionalLight('#fff0d6',.7);rimLight.position.set(0,12,24);scene.add(rimLight);
   const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
@@ -24,6 +25,13 @@ if(wrap){
   const field=new THREE.Group();scene.add(field);
   const ground=new THREE.Mesh(new THREE.BoxGeometry(42,.35,23),mat('#182c24'));ground.position.y=-.28;ground.receiveShadow=true;field.add(ground);
   for(let i=0;i<10;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(4.18,.025,21.8),i%2?turfA:turfB);stripe.position.set(-18.9+i*4.2,-.08,0);stripe.receiveShadow=true;field.add(stripe)}
+  // Instanced 3D grass blades: subtle turf geometry, budgeted for mobile GPUs.
+  const bladeGeo=new THREE.ConeGeometry(.018,.105,3);bladeGeo.translate(0,.052,0);
+  const bladeMat=new THREE.MeshStandardMaterial({color:'#78b96a',roughness:1,vertexColors:true});
+  const grassBlades=new THREE.InstancedMesh(bladeGeo,bladeMat,7200);
+  const grassDummy=new THREE.Object3D(),grassColor=new THREE.Color();
+  for(let i=0;i<7200;i++){const x=-19.7+Math.random()*39.4,z=-10.2+Math.random()*20.4;grassDummy.position.set(x,.015,z);grassDummy.rotation.y=Math.random()*Math.PI*2;const h=.55+Math.random()*.8;grassDummy.scale.set(.65+Math.random()*.7,h,.65+Math.random()*.7);grassDummy.updateMatrix();grassBlades.setMatrixAt(i,grassDummy.matrix);grassColor.setHSL(.29+Math.random()*.045,.34,.34+Math.random()*.13);grassBlades.setColorAt(i,grassColor);}
+  grassBlades.instanceMatrix.needsUpdate=true;grassBlades.instanceColor.needsUpdate=true;field.add(grassBlades);
   function line(x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const o=new THREE.Mesh(new THREE.BoxGeometry(len,.035,.075),white);o.position.set((x1+x2)/2,.01,(z1+z2)/2);o.rotation.y=-Math.atan2(dz,dx);field.add(o)}
   function rect(x,z,w,d){line(x,z,x+w,z);line(x,z+d,x+w,z+d);line(x,z,x,z+d);line(x+w,z,x+w,z+d)}
   rect(-20,-10.5,40,21);line(0,-10.5,0,10.5);
