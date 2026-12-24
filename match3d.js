@@ -93,11 +93,11 @@ if(wrap){
   spectatorHeads.count=headIndex;spectatorBodies.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorBodies,spectatorArms);
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl='https://vinish-models.pages.dev/stadiums-and-arenas/football-stadium.glb';
-  const stadiumLoader=new GLTFLoader();stadiumLoader.load(stadiumAssetUrl,gltf=>{
+  window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');stadiumLoader.load(stadiumAssetUrl,gltf=>{
     const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>{if(o!==undefined&&o.type==='Mesh'&&o.geometry?.type!=='SphereGeometry')o.visible=false;});
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
-    scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_ERROR=null;
-  },undefined,e=>{window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
+    scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));
+  },undefined,e=>{window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);window.dispatchEvent(new CustomEvent('footballino:stadium-error',{detail:window.FOOTBALLINO_STADIUM_ERROR}));console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
   const crowdMotion=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count===160)crowdMotion.push(o)});
   const crowdBase=crowdMotion.map(mesh=>{const a=[];const dummy=new THREE.Object3D();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);a.push({x:dummy.position.x,y:dummy.position.y,z:dummy.position.z,sx:dummy.scale.x,sy:dummy.scale.y,sz:dummy.scale.z})}return a});
   // Professional character pipeline: accepts licensed photoreal GLB assets and motion-capture clips.
