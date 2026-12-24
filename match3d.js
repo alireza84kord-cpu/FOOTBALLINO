@@ -30,9 +30,37 @@ if(wrap){
   // Stadium apron, stands and floodlight ambience
   const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
   for(const z of [-15,15]){const stand=new THREE.Mesh(new THREE.BoxGeometry(48,2.5,3),mat('#344b55'));stand.position.set(0,.7,z);stand.castShadow=true;scene.add(stand);for(let n=0;n<32;n++){const seat=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),mat(n%3?'#7b3444':'#d9b36b'));seat.position.set(-22+n*1.4,2.1,z);scene.add(seat)}}
+  // Instanced animated-looking crowd: thousands of tiny colored spectators, GPU batched.
+  const crowdPalette=['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'];
+  for(const side of [-1,1]){
+    for(let row=0;row<4;row++){
+      const crowdMat= new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1});
+      const crowd=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.105,.22,2,5),crowdMat,160);
+      const dummy=new THREE.Object3D();
+      for(let n=0;n<160;n++){
+        const x=-23+(n%40)*1.17+(Math.floor(n/40)%2)*.25;
+        const z=side*(15.9+row*.72);
+        dummy.position.set(x,2.15+row*.48,z);dummy.rotation.z=(n%5-2)*.06;dummy.scale.set(1,1+(n%4)*.12,1);dummy.updateMatrix();crowd.setMatrixAt(n,dummy.matrix);
+        crowd.setColorAt(n,new THREE.Color(crowdPalette[(n*7+row*3)%crowdPalette.length]));
+      }
+      crowd.instanceMatrix.needsUpdate=true;crowd.castShadow=true;scene.add(crowd);
+    }
+  }
+  // Stadium floodlight pylons and glowing lamp banks.
+  const pylonMat=mat('#53636a',.55),lampMat=new THREE.MeshStandardMaterial({color:'#fff4d2',emissive:'#ffe4a3',emissiveIntensity:2.4});
+  for(const x of [-22,22])for(const z of [-13.5,13.5]){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,10,8),pylonMat);pole.position.set(x,4.7,z);pole.castShadow=true;scene.add(pole);
+    const bank=new THREE.Mesh(new THREE.BoxGeometry(1.7,.45,.5),lampMat);bank.position.set(x,9.7,z);scene.add(bank);
+    const glow=new THREE.PointLight('#ffe8b5',16,22,2);glow.position.set(x,9.3,z);scene.add(glow);
+  }
   const players3d=[];
   const cameraTarget=new THREE.Vector3(0,0,0);
-  function makePlayer(team,num){const group=new THREE.Group();const shirt=mat(team?'#c8324c':'#edf4ff',.55),shorts=mat(team?'#571d32':'#1c4777'),skin=mat('#c9916d'),sock=mat(team?'#c8324c':'#edf4ff');const limbGeo=new THREE.CapsuleGeometry(.12,.48,4,8);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.55,5,12),shirt);torso.position.y=1.35;torso.castShadow=true;group.add(torso);const short=new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.35,12),shorts);short.position.y=.87;short.castShadow=true;group.add(short);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),skin);head.position.y=1.95;head.castShadow=true;group.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,16,8,0,Math.PI*2,0,Math.PI*.48),mat('#25252a'));hair.position.y=2.02;group.add(hair);
+  function makePlayer(team,num){const group=new THREE.Group();const shirt=mat(team?'#c8324c':'#edf4ff',.55),shorts=mat(team?'#571d32':'#1c4777'),skin=mat('#c9916d'),sock=mat(team?'#c8324c':'#edf4ff');const limbGeo=new THREE.CapsuleGeometry(.12,.48,4,8);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.55,5,12),shirt);torso.position.y=1.35;torso.castShadow=true;group.add(torso);
+    // Fine shirt piping and team-specific vertical kit stripes.
+    const stripeMat=mat(team?'#f4d7dc':'#8db6e8',.5);
+    for(let k=-1;k<=1;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.64,.018),stripeMat);stripe.position.set(k*.16,1.35,-.337);group.add(stripe)}
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.035,6,16),stripeMat);collar.position.set(0,1.65,0);collar.rotation.x=Math.PI/2;group.add(collar);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,10),skin);neck.position.y=1.77;group.add(neck);const short=new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.35,12),shorts);short.position.y=.87;short.castShadow=true;group.add(short);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),skin);head.position.y=1.95;head.castShadow=true;group.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.225,16,8,0,Math.PI*2,0,Math.PI*.48),mat('#25252a'));hair.position.y=2.02;group.add(hair);
     const limbs={arms:[],legs:[]};for(const s of [-1,1]){const arm=new THREE.Mesh(limbGeo,shirt);arm.position.set(s*.43,1.35,0);arm.rotation.z=s*.12;arm.castShadow=true;group.add(arm);limbs.arms.push(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.5,4,8),sock);leg.position.set(s*.16,.42,0);leg.castShadow=true;group.add(leg);limbs.legs.push(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.32),dark);boot.position.set(s*.16,.13,-.07);group.add(boot)}group.userData.limbs=limbs;group.userData.torso=torso;
     const numberCanvas=document.createElement('canvas');numberCanvas.width=128;numberCanvas.height=128;const c=numberCanvas.getContext('2d');c.fillStyle=team?'#fff':'#17345a';c.font='bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(num),64,65);const tex=new THREE.CanvasTexture(numberCanvas);const badge=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));badge.position.set(0,1.35,-.345);group.add(badge);
     const shadow=new THREE.Mesh(new THREE.CircleGeometry(.43,20),new THREE.MeshBasicMaterial({color:'#07140d',transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;group.add(shadow);
