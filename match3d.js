@@ -45,7 +45,7 @@ if(wrap){
   // Procedural fallback stands are hidden when the licensed full stadium loads.
   const legacyStadiumPieces=[];
   // Stadium apron, stands and floodlight ambience
-  const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;scene.add(apron);
+  const apron=new THREE.Mesh(new THREE.BoxGeometry(48,.3,29),mat('#263b35'));apron.position.y=-.55;apron.receiveShadow=true;legacyStadiumPieces.push(apron);scene.add(apron);
   for(const z of [-1,1]){const stand=new THREE.Group();for(let tier=0;tier<5;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(49,1.05,1.15),mat(tier%2?'#263b4a':'#344b5b',.88));step.position.set(0,1.05+tier*.82,z*(15.1+tier*.72));step.castShadow=true;step.receiveShadow=true;stand.add(step);const seatGeo=new THREE.BoxGeometry(.48,.34,.42),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.72});const seats=new THREE.InstancedMesh(seatGeo,seatMat,90);const d=new THREE.Object3D();for(let n=0;n<90;n++){d.position.set(-23+n*.52,1.72+tier*.82,z*(15.55+tier*.72));d.rotation.y=z<0?Math.PI:0;d.updateMatrix();seats.setMatrixAt(n,d.matrix);seats.setColorAt(n,new THREE.Color(['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'][(n*5+tier*2)%7]));}seats.instanceMatrix.needsUpdate=true;stand.add(seats)}legacyStadiumPieces.push(stand);scene.add(stand)}
   // Instanced animated-looking crowd: thousands of tiny colored spectators, GPU batched.
   const crowdPalette=['#d84d63','#e8d8ae','#5e91b6','#d7e2e8','#d7a64e','#536d85','#6fb48a'];
@@ -65,7 +65,7 @@ if(wrap){
   }
   // Cinematic stadium roof trusses and upper fascia.
   const roofMat=mat('#182936',.62,.28),roofGlow=new THREE.MeshStandardMaterial({color:'#b8d7e8',emissive:'#6fa8c8',emissiveIntensity:.42,metalness:.45,roughness:.36});
-  for(const z of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(49,.55,1.25),roofMat);fascia.position.set(0,7.3,z*19.1);scene.add(fascia);const trim=new THREE.Mesh(new THREE.BoxGeometry(48,.08,.08),roofGlow);trim.position.set(0,7.02,z*18.45);scene.add(trim);for(let x=-22;x<=22;x+=4){const beam=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.12),roofMat);beam.position.set(x,5.25,z*18.5);scene.add(beam)}}
+  for(const z of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(49,.55,1.25),roofMat);fascia.position.set(0,7.3,z*19.1);legacyStadiumPieces.push(fascia);scene.add(fascia);const trim=new THREE.Mesh(new THREE.BoxGeometry(48,.08,.08),roofGlow);trim.position.set(0,7.02,z*18.45);legacyStadiumPieces.push(trim);scene.add(trim);for(let x=-22;x<=22;x+=4){const beam=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.12),roofMat);beam.position.set(x,5.25,z*18.5);legacyStadiumPieces.push(beam);scene.add(beam)}}
   // Soft atmospheric stadium backdrop.
   const skyCanvas=document.createElement('canvas');skyCanvas.width=512;skyCanvas.height=256;const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,256);skyGrad.addColorStop(0,'#071323');skyGrad.addColorStop(.58,'#263f55');skyGrad.addColorStop(1,'#647b80');skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,512,256);const skyTex=new THREE.CanvasTexture(skyCanvas);const sky=new THREE.Mesh(new THREE.SphereGeometry(95,32,20),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));scene.add(sky);
   // Stadium LED advertising ribbons with emissive panels.
@@ -74,9 +74,9 @@ if(wrap){
   // Stadium floodlight pylons and glowing lamp banks.
   const pylonMat=mat('#53636a',.55),lampMat=new THREE.MeshStandardMaterial({color:'#fff4d2',emissive:'#ffe4a3',emissiveIntensity:2.4});
   for(const x of [-22,22])for(const z of [-13.5,13.5]){
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,10,8),pylonMat);pole.position.set(x,4.7,z);pole.castShadow=true;scene.add(pole);
-    const bank=new THREE.Mesh(new THREE.BoxGeometry(1.7,.45,.5),lampMat);bank.position.set(x,9.7,z);scene.add(bank);
-    const glow=new THREE.PointLight('#ffe8b5',16,22,2);glow.position.set(x,9.3,z);scene.add(glow);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,10,8),pylonMat);pole.position.set(x,4.7,z);pole.castShadow=true;legacyStadiumPieces.push(pole);scene.add(pole);
+    const bank=new THREE.Mesh(new THREE.BoxGeometry(1.7,.45,.5),lampMat);bank.position.set(x,9.7,z);legacyStadiumPieces.push(bank);scene.add(bank);
+    const glow=new THREE.PointLight('#ffe8b5',16,22,2);glow.position.set(x,9.3,z);legacyStadiumPieces.push(glow);scene.add(glow);
   }
   // Detailed spectator heads and raised arms, instanced to keep draw calls low on mobile.
   const spectatorHeadGeo=new THREE.SphereGeometry(.075,8,7),spectatorHeadMat=new THREE.MeshStandardMaterial({color:'#c99676',roughness:.88});
@@ -93,10 +93,10 @@ if(wrap){
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl='https://vinish-models.pages.dev/stadiums-and-arenas/football-stadium.glb';
   const stadiumLoader=new GLTFLoader();stadiumLoader.load(stadiumAssetUrl,gltf=>{
-    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.8,0);legacyStadiumPieces.forEach(o=>o.visible=false);
+    const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.38);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>o.visible=false);
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
-    scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;
-  },undefined,e=>{console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
+    scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_ERROR=null;
+  },undefined,e=>{window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
   const crowdMotion=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count===160)crowdMotion.push(o)});
   const crowdBase=crowdMotion.map(mesh=>{const a=[];const dummy=new THREE.Object3D();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);a.push({x:dummy.position.x,y:dummy.position.y,z:dummy.position.z,sx:dummy.scale.x,sy:dummy.scale.y,sz:dummy.scale.z})}return a});
   // Professional character pipeline: accepts licensed photoreal GLB assets and motion-capture clips.
