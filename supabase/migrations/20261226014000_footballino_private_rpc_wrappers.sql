@@ -1,0 +1,21 @@
+-- Move privileged operations out of the exposed public schema and retain thin invoker RPCs.
+alter function public.footballino_hire_staff(text,smallint) set schema private;
+alter function private.footballino_hire_staff(text,smallint) rename to footballino_hire_staff_internal;
+create or replace function public.footballino_hire_staff(p_role text,p_tier smallint) returns jsonb language sql security invoker set search_path='' as $$ select private.footballino_hire_staff_internal($1,$2) $$;
+revoke all on function public.footballino_hire_staff(text,smallint) from public,anon;
+grant execute on function public.footballino_hire_staff(text,smallint) to authenticated;
+alter function public.footballino_scout_academy(text) set schema private;
+alter function private.footballino_scout_academy(text) rename to footballino_scout_academy_internal;
+create or replace function public.footballino_scout_academy(p_role text default null) returns jsonb language sql security invoker set search_path='' as $$ select private.footballino_scout_academy_internal($1) $$;
+revoke all on function public.footballino_scout_academy(text) from public,anon;
+grant execute on function public.footballino_scout_academy(text) to authenticated;
+alter function public.footballino_sign_academy_prospect(uuid) set schema private;
+alter function private.footballino_sign_academy_prospect(uuid) rename to footballino_sign_academy_prospect_internal;
+create or replace function public.footballino_sign_academy_prospect(p_prospect_id uuid) returns uuid language sql security invoker set search_path='' as $$ select private.footballino_sign_academy_prospect_internal($1) $$;
+revoke all on function public.footballino_sign_academy_prospect(uuid) from public,anon;
+grant execute on function public.footballino_sign_academy_prospect(uuid) to authenticated;
+alter function public.footballino_settle_payroll() set schema private;
+alter function private.footballino_settle_payroll() rename to footballino_settle_payroll_internal;
+create or replace function public.footballino_settle_payroll() returns jsonb language sql security invoker set search_path='' as $$ select private.footballino_settle_payroll_internal() $$;
+revoke all on function public.footballino_settle_payroll() from public,anon;
+grant execute on function public.footballino_settle_payroll() to authenticated;
