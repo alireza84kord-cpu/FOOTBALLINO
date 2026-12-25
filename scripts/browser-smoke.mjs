@@ -75,14 +75,15 @@ try{
  await authPage.locator('#loginUsername').fill('qa_footballino');
  await authPage.locator('#loginPassword').fill('WrongPass123!');
  await authPage.locator('#loginSubmit').click();
- await authPage.waitForTimeout(150);
+ await authPage.waitForFunction(()=>document.querySelector('#authStatus')?.textContent==='نام کاربری یا رمز عبور اشتباه است.',{timeout:5000});
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
  errors.length=0;
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'domcontentloaded'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
- await authPage.reload({waitUntil:'commit'});
+ await authPage.waitForLoadState('domcontentloaded');
+ await authPage.reload({waitUntil:'domcontentloaded'});
  await authPage.waitForTimeout(300);
  assert.match(authPage.url(),/index\.html$/,'Persisted session must survive a browser reload');
  await authPage.close();
