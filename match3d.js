@@ -184,6 +184,66 @@ if(wrap){
   // Asset provenance: rigged fictional players from ArjunD717/Web-Based-Football-Game (CC0); Mint Football Stadium (CC0); optional Live Stadium Venue Kit (CC0). See assets/3d/THIRD_PARTY_ASSETS.md.
   const configuredCharacterAssets=window.FOOTBALLINO_ASSETS||{};const characterAssetUrls={playerHome:configuredCharacterAssets.playerHome||'assets/3d/players/footballino-player-match.glb',playerAway:configuredCharacterAssets.playerAway||'assets/3d/players/footballino-player.glb'};if(characterAssetUrls.playerAway&&characterAssetUrls.playerAway===characterAssetUrls.playerHome){console.warn('Footballino: home and away player assets must be distinct; away team will use its own procedural model until a separate licensed GLB is configured.');characterAssetUrls.playerAway=null;}
   function loadCharacterTemplate(team,url){if(!url)return;gltfLoader.setCrossOrigin('anonymous');gltfLoader.load(url,gltf=>{if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}const root=gltf.scene;root.scale.setScalar(1);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.roughness=Math.min(1,Math.max(.32,m.roughness??.72));m.metalness=Math.min(.18,m.metalness??0);if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();});}if(o.material){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();}}});characterTemplates[team]={scene:root,animations:gltf.animations||[]};players3d.forEach((p,i)=>{if((i<11?0:1)===team)upgradePlayerVisual(p,team)});},undefined,e=>console.warn('Footballino player GLB failed:',e));}
+  // Footballino procedural soccer animation library: 21 authored actions for rigs without compatible mocap clips.
+  // These are original procedural clips, not mislabeled as captured motion.
+  function buildProceduralSoccerClips(model){
+    const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o)});
+    const classify=name=>{const n=name.toLowerCase();if(/head|neck/.test(n))return'head';if(/spine|chest|torso/.test(n))return'torso';if(/hips|pelvis|root/.test(n))return'hips';if(/upperarm|arm.?up|shoulder/.test(n))return'upperArm';if(/lowerarm|forearm|elbow/.test(n))return'lowerArm';if(/thigh|upleg|upperleg/.test(n))return'thigh';if(/calf|shin|lowerleg/.test(n))return'calf';if(/foot|ankle|toe/.test(n))return'foot';return''};
+    const rig=bones.map(b=>({bone:b,role:classify(b.name)})).filter(x=>x.role);
+    if(!rig.length)return[];
+    const specs=[
+      ['soccer_idle','idle',1.8],['soccer_walk','walk',1.0],['soccer_jog','run',.78],['soccer_sprint','sprint',.58],
+      ['soccer_dribble','dribble',.72],['soccer_short_pass','pass',.9],['soccer_long_pass','pass',1.05],['soccer_shot','shoot',.95],
+      ['soccer_header','jump',.9],['soccer_tackle','tackle',.9],['soccer_slide_tackle','tackle',1.1],['soccer_jump','jump',.85],
+      ['soccer_landing','jump',.55],['soccer_turn_left','run',.65],['soccer_turn_right','run',.65],['soccer_accelerate','sprint',.72],
+      ['soccer_decelerate','walk',.65],['soccer_shield_ball','dribble',.9],['soccer_keeper_ready','idle',1.0],
+      ['soccer_keeper_dive_left','dive',.9],['soccer_keeper_dive_right','dive',.9]
+    ];
+    const clips=[];
+    for(const [name,kind,duration] of specs){
+      const times=[0,.2,.4,.6,.8,1].map(v=>v*duration),tracks=[];
+      for(const entry of rig){
+        const values=[];
+        for(let i=0;i<times.length;i++){
+          const phase=i/5*Math.PI*2,env=Math.sin(i/5*Math.PI);
+          let x=0,y=0,z=0;
+          if(kind==='idle'){if(entry.role==='torso')x=-.025+Math.sin(phase)*.012;if(entry.role==='head')y=Math.sin(phase*.5)*.018;}
+          if(['run','sprint','walk','dribble'].includes(kind)){
+            const amp=kind==='sprint'?.92:kind==='run'?.68:kind==='walk'?.28:.48;
+            if(entry.role==='thigh')x=Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI))*amp;
+            if(entry.role==='calf')x=Math.max(0,-Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI)))*amp*1.35;
+            if(entry.role==='foot')x=-Math.max(0,Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI)))*amp*.45;
+            if(entry.role==='upperArm')x=-Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI))*amp*.52;
+            if(entry.role==='torso')x=kind==='sprint'?.12:.045;
+            if(entry.role==='hips')y=kind==='dribble'?Math.sin(phase*2)*.08:0;
+          }
+          if(kind==='pass'||kind==='shoot'){
+            const left=entry.bone.name.toLowerCase().includes('left'),support=entry.role==='thigh'&&!left;
+            if(entry.role==='thigh')x=(left?-.1:.05)+env*(kind==='shoot'?1.12:.72)*(left?1:-.7);
+            if(entry.role==='calf')x=-env*(kind==='shoot'?1.45:.9)*(left?1:-.2);
+            if(entry.role==='foot')x=-env*(kind==='shoot'?.42:.25);
+            if(entry.role==='upperArm')z=(left?1:-1)*env*.18;
+            if(entry.role==='torso')x=-env*(kind==='shoot'?.22:.12);
+            if(entry.role==='hips')y=env*(left?.18:-.18);
+          }
+          if(kind==='jump'){
+            if(entry.role==='thigh')x=-env*.7;if(entry.role==='calf')x=env*.55;if(entry.role==='upperArm')z=(entry.bone.name.toLowerCase().includes('left')?1:-1)*env*.8;if(entry.role==='torso')x=-env*.12;
+          }
+          if(kind==='tackle'||kind==='dive'){
+            if(entry.role==='torso'){x=env*(kind==='dive'?.55:.35);z=(name.endsWith('right')?1:-1)*env*.72;}
+            if(entry.role==='thigh')x=-env*.85;if(entry.role==='calf')x=env*.65;
+            if(entry.role==='upperArm')z=(name.endsWith('right')?1:-1)*env*1.05;
+          }
+          if(kind==='idle'&&entry.role==='hips')y=Math.sin(phase)*.012;
+          const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ'));
+          values.push(q.x,q.y,q.z,q.w);
+        }
+        tracks.push(new THREE.QuaternionKeyframeTrack(entry.bone.name+'.quaternion',times,values));
+      }
+      clips.push(new THREE.AnimationClip(name,duration,tracks));
+    }
+    return clips;
+  }
   function upgradePlayerVisual(group,team){const template=characterTemplates[team];if(!template||group.userData.glbApplied)return;const model=template.scene.clone(true);model.rotation.y=Math.PI;model.traverse(o=>{if(!o.isMesh||!o.material)return;const mats=Array.isArray(o.material)?o.material:[o.material];o.material=mats.map(source=>{const m=source.clone();const n=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/jersey|shirt|top|uniform|kit|short|sock/.test(n)){m.color?.multiply(new THREE.Color(team===0?'#e7f2ff':'#f3d9df'));}return m;});if(!Array.isArray(o.material))o.material=o.material[0];});model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const targetHeight=2.12;const physiqueSeed=(group.userData.jerseyNumber||1)+(team?13:0);const physiqueWidth=.91+(physiqueSeed%5)*.045,physiqueDepth=.94+(physiqueSeed%4)*.035,physiqueHeight=.97+(physiqueSeed%6)*.018;if(size.y>0.001){const unit=targetHeight/size.y;model.scale.set(unit*physiqueWidth,unit*physiqueHeight,unit*physiqueDepth);}model.position.set(-center.x*model.scale.x,-bounds.min.y*model.scale.y,-center.z*model.scale.z);group.add(model);group.userData.glbModel=model;group.userData.proceduralVisuals.forEach(o=>o.visible=false);group.userData.glbApplied=true;{const mixer=new THREE.AnimationMixer(model);const clips=template.animations;const actions={};clips.forEach(clip=>actions[clip.name.toLowerCase()]=mixer.clipAction(clip));const rig={mixer,actions,clips,active:null,activeKind:null,lastActionAt:0,externalClipCount:0};characterMixers.set(group,rig);externalAnimationSources.forEach((sourceClip,name)=>{const externalClip=retargetExternalClip(sourceClip,model,name);if(externalClip){actions[name]=mixer.clipAction(externalClip);rig.externalClipCount++;retargetedAnimationNames.add(name);}});updateAnimationPackStatus();updatePlayerSceneStatus();}}
   const externalMotionFiles=[
     {name:'Idle_relaxed',path:'assets/3d/animations/kinemiq-cc0/Idle_relaxed.glb'},
