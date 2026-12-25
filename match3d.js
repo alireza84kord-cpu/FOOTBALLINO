@@ -85,9 +85,9 @@ if(wrap){
     {name:'ورزشگاه استاندارد',capacity:22000,bonus:8,scale:1,asset:'assets/3d/stadium/tiers/footballino-stadium-soccer.glb',assetScale:23.5},
     {name:'ورزشگاه حرفه‌ای',capacity:30000,bonus:10,scale:1.04,asset:'assets/3d/stadium/footballino-club-ground-starter.glb',assetScale:.42},
     {name:'ورزشگاه بزرگ',capacity:38000,bonus:12,scale:1.08,asset:'assets/3d/stadium/tiers/footballino-stadium-dome.glb',assetScale:23},
-    {name:'ورزشگاه ممتاز',capacity:46000,bonus:14,scale:1.12,asset:'assets/3d/stadium/tiers/footballino-stadium-multisport.glb',assetScale:.68},
+    {name:'ورزشگاه ممتاز',capacity:46000,bonus:14,scale:1.12,asset:'assets/3d/stadium/tiers/footballino-stadium-arena.glb',assetScale:23},
     {name:'ورزشگاه بین‌المللی',capacity:56000,bonus:16,scale:1.16,asset:'assets/3d/stadium/footballino-stadium-detail.glb',assetScale:.23},
-    {name:'ورزشگاه افسانه‌ای',capacity:70000,bonus:18,scale:1.2,asset:'assets/3d/stadium/tiers/footballino-stadium-arena.glb',assetScale:23}
+    {name:'ورزشگاه افسانه‌ای',capacity:70000,bonus:18,scale:1.2,procedural:true,assetScale:1}
   ];
   let homeStadiumLevel=1;try{homeStadiumLevel=Math.max(1,Math.min(9,Number(localStorage.getItem('footballino-home-stadium-v1')||1)))}catch{}
   let homeStadium=stadiumTierData[homeStadiumLevel-1],stadiumBowl=null;window.FOOTBALLINO_HOME_STADIUM={level:homeStadiumLevel,...homeStadium};
@@ -117,9 +117,30 @@ if(wrap){
   const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');
   let stadiumLoadToken=0;
   function disposeVenue(root){if(!root)return;root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}})}
+  function createFootballinoEliteVenue(){
+    const root=new THREE.Group();root.name='FootballinoEliteProceduralVenue';
+    const concrete=new THREE.MeshStandardMaterial({color:'#65717a',roughness:.86}),dark=new THREE.MeshStandardMaterial({color:'#1b2934',roughness:.7}),roof=new THREE.MeshStandardMaterial({color:'#172c3a',metalness:.48,roughness:.4}),seatColors=['#d94e63','#d5b76a','#4f8eb4','#e6edf0','#62a985'];
+    const seatGeo=new THREE.BoxGeometry(.42,.32,.38);
+    for(const side of [-1,1]){
+      for(let tier=0;tier<7;tier++){
+        const step=new THREE.Mesh(new THREE.BoxGeometry(52,.72,1.18),concrete);step.position.set(0,.75+tier*.72,side*(15.5+tier*.78));root.add(step);
+        const seats=new THREE.InstancedMesh(seatGeo,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.72}),100);const d=new THREE.Object3D();
+        for(let n=0;n<100;n++){d.position.set(-24.5+n*.495,1.15+tier*.72,side*(15.1+tier*.78));d.rotation.y=side<0?Math.PI:0;d.updateMatrix();seats.setMatrixAt(n,d.matrix);seats.setColorAt(n,new THREE.Color(seatColors[(n*7+tier*3)%seatColors.length]));}
+        seats.instanceMatrix.needsUpdate=true;root.add(seats);
+      }
+    }
+    for(const side of [-1,1])for(let tier=0;tier<6;tier++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.18,.72,31),concrete);step.position.set(side*(25.5+tier*.78),.75+tier*.72,0);root.add(step)}
+    for(const z of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(54,.9,1.5),roof);fascia.position.set(0,7.1,z*21.5);root.add(fascia)}
+    for(const x of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(1.5,.9,42),roof);fascia.position.set(x*27,7.1,0);root.add(fascia)}
+    const screen=new THREE.Mesh(new THREE.BoxGeometry(8,3,.35),dark);screen.position.set(0,10,-20);root.add(screen);
+    for(const x of [-1,1])for(const z of [-1,1]){const mast=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,15,8),dark);mast.position.set(x*29,7.5,z*22);root.add(mast);const lamps=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.5),new THREE.MeshStandardMaterial({color:'#fff4c8',emissive:'#ffe7a0',emissiveIntensity:1.8}));lamps.position.set(x*29,15.1,z*22);root.add(lamps)}
+    return root;
+  }
   function loadStadiumTier(level){
     const tier=stadiumTierData[Math.max(0,Math.min(8,level-1))],url=window.FOOTBALLINO_STADIUM_URL||tier.asset,token=++stadiumLoadToken;
     window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;
+    if(stadiumBowl){scene.remove(stadiumBowl);disposeVenue(stadiumBowl);stadiumBowl=null;}
+    if(tier.procedural){const bowl=createFootballinoEliteVenue();if(disposed||token!==stadiumLoadToken){disposeVenue(bowl);return;}stadiumBowl=bowl;legacyStadiumPieces.forEach(o=>{if(o)o.visible=false});scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ASSET='procedural:footballino-elite';window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));return;}
     stadiumLoader.load(url,gltf=>{
       if(disposed||token!==stadiumLoadToken){disposeVenue(gltf.scene);return;}
       if(stadiumBowl){scene.remove(stadiumBowl);disposeVenue(stadiumBowl);}
