@@ -78,7 +78,7 @@ if(wrap){
   }
   spectatorHeads.count=headIndex;spectatorBodies.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorBodies,spectatorArms);
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
-  const stadiumAssetUrl=window.FOOTBALLINO_STADIUM_URL||'https://www.innerscene.com/api/library/football-stadium-f7b93967/download';
+  const stadiumAssetUrl=window.FOOTBALLINO_STADIUM_URL||'assets/3d/stadium/footballino-stadium.glb';
   window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');stadiumLoader.load(stadiumAssetUrl,gltf=>{
     if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.23);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;});
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
