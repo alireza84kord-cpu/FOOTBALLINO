@@ -40,6 +40,12 @@ const threeScript = html.indexOf('src="match3d.js"');
 assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
   '2D match engine must load before the 3D module');
 
+assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
+assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
+assert(match.includes("$('startBtn').disabled=true;$('startBtn').textContent='مسابقه پایان یافت'"), 'Completed match must not expose a manual restart button');
+assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
+assert(match3d.includes('action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce'), 'Locomotion and one-shot actions must use different animation loop modes');
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
 assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player must be a valid GLB container');
