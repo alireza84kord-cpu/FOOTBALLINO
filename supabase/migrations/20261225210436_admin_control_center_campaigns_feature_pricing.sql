@@ -6,7 +6,7 @@ insert into public.game_feature_prices(feature_key,title,currency,amount) values
  ('training','تمرین بازیکن','coins',500),('medical_treatment','درمان مصدوم','coins',1200),('player_recovery','ریکاوری استقامت','coins',250),
  ('academy_scouting','استعدادیابی آکادمی','coins',5000),('coach_hire_base','استخدام مربی · هزینه پایه هر سطح','coins',5000),
  ('doctor_hire_base','استخدام پزشک · هزینه پایه هر سطح','coins',5000),('staff_weekly_wage_base','حقوق هفتگی پایه هر سطح','coins',1500),
- ('ticket_price','قیمت پایه بلیت','coins',100),('alliance_create','ساخت اتحاد','coins',0),('cup_entry','هزینه ورود جام حذفی','coins',0)
+ ('ticket_price','قیمت پایه بلیت','coins',25),('alliance_create','ساخت اتحاد','coins',0),('cup_entry','هزینه ورود جام حذفی','coins',0)
 on conflict(feature_key) do nothing;
 create table if not exists public.game_campaigns (
  id uuid primary key default gen_random_uuid(),kind text not null check(kind in ('mission','challenge')),
