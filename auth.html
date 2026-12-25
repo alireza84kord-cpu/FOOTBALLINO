@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2b"><title>ورود و ثبت‌نام | فوتبالینو</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="auth.css"></head>
+<body class="auth-page">
+<main class="auth-shell">
+  <a class="auth-brand" href="index.html"><span>⚽</span><b>فوتبالینو</b><small>مدیریت حرفه‌ای باشگاه فوتبال</small></a>
+  <section class="auth-card">
+    <div class="auth-heading"><p class="eyebrow">به لیگ خوش آمدی</p><h1 id="authTitle">ورود به فوتبالینو</h1><p id="authSubtitle">با شماره موبایل وارد حساب باشگاهت شو.</p></div>
+    <div class="auth-tabs" role="tablist"><button type="button" class="active" id="loginTab" role="tab" aria-selected="true">ورود</button><button type="button" id="registerTab" role="tab" aria-selected="false">ثبت‌نام</button></div>
+    <form id="phoneForm" novalidate>
+      <div id="registerFields" hidden>
+        <label for="fullName">نام و نام خانوادگی</label><input id="fullName" autocomplete="name" maxlength="60" placeholder="نام کامل شما">
+        <label for="clubName">نام باشگاه</label><input id="clubName" maxlength="40" placeholder="مثلاً فوتبالینو">
+      </div>
+      <label for="phone">شماره موبایل</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+989121234567" required>
+      <p class="auth-hint">شماره را با کد کشور وارد کن؛ مانند ‎+98 یا ‎+31.</p>
+      <button class="primary auth-submit" id="sendCode" type="submit">ارسال کد تأیید</button>
+    </form>
+    <form id="otpForm" hidden novalidate>
+      <label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="۱۲۳۴۵۶" dir="ltr" required>
+      <p class="auth-hint" id="otpTarget"></p>
+      <button class="primary auth-submit" type="submit" id="verifyCode">تأیید و ورود</button>
+      <button class="auth-secondary" type="button" id="changePhone">تغییر شماره</button>
+    </form>
+    <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+    <div class="auth-security"><span>🔒</span><p>ورود با کد یک‌بارمصرف انجام می‌شود. رمز عبور و اطلاعات حساب در مرورگر ذخیره نمی‌شوند.</p></div>
+  </section>
+  <footer class="auth-footer">FOOTBALLINO · حساب کاربری امن</footer>
+</main>
+<script type="module" src="auth.js"></script>
+</body></html>
