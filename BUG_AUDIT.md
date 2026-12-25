@@ -82,3 +82,13 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Android physical-device testing remains outstanding. The local admin/economy prototype is not a secure backend.
 
 - The newest run `51756647880` has passed static checks; its additional browser assertion for the editable player base price is still running.
+
+## Follow-up audit — 2026-12-25 (social foundation and AI movement)
+- Reviewed the 95-page Cluby reference PDF supplied by the user. Confirmed the product areas visible in the reference: club dashboard and squad, stadium/training/coach/doctor, league tables and fixtures, match reports, transfer market, social feed/follows/chat, and alliances.
+- Fixed the browser-smoke failure where off-ball AI movement was too weak/non-deterministic: formation micro-movement now follows simulation elapsed time and uses a wider but still bounded movement envelope. CI run `51840419734` passed both static and Chromium jobs on commit `165330c7`.
+- Added the first functional social module: authenticated public club posts, comments, follow/unfollow and a following-only feed filter. Added RLS policies on all three social tables and linked the social page from the club dashboard.
+- Added shared four-section bottom navigation (Club, Leagues, Social, Alliance); cup and friendly pages remain under Leagues rather than becoming separate primary tabs.
+- Added a social module regression test and CI syntax check. The latest full CI run for the current branch was still running at the time of this audit update; do not treat it as passed until GitHub Actions reports success.
+- Connected Supabase currently reports zero active clubs, so multi-account end-to-end testing of social interactions, alliance membership and competitive fixtures cannot yet be completed against live club records.
+- Supabase security advisor still reports five warnings for the intentionally exposed SECURITY DEFINER alliance RPCs. Their authorization checks require a separate security review and policy-level tests before production release.
+- The social module is a first working slice, not feature parity yet: channels, groups, private messages, reporting/blocking, notifications and moderation remain to be implemented and tested.
