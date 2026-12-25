@@ -139,7 +139,7 @@ jobs:
           git commit -m 'assets: download CC0 football stadium, pitch, fans and player library [skip ci]' || exit 0
           for attempt in 1 2 3; do
             git pull --rebase -X theirs origin main
-            find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
+            find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/staff -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
             git add assets/3d/DOWNLOADED_ASSETS.sha256
             git commit --amend --no-edit
             if git push; then exit 0; fi
