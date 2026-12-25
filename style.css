@@ -101,3 +101,4 @@
 .app-bottom-nav a span{font-size:20px;line-height:1.2}
 .app-bottom-nav a.active{color:#f3c53c;font-weight:900}
 body:has(.app-bottom-nav){padding-bottom:78px}
+\n/* Academy and club staff panels */\n#staff-academy{align-items:stretch;margin-top:16px}#staff-panel,#academy-panel{min-width:0}#clubStaff,#academyProspects{display:grid;gap:9px}#clubStaff .market-row,#academyProspects .market-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}#clubStaff .market-row span,#academyProspects .market-row span{flex:1 1 170px}#staff-panel .hint,#academy-panel .hint{display:block;line-height:1.9;margin-top:12px}\n
