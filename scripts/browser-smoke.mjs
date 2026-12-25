@@ -60,6 +60,10 @@ try{
  await authPage.waitForTimeout(300);
  assert.equal(await authPage.locator('#otpForm').isVisible(),true,'Signup must advance to SMS OTP verification');
  assert.equal(await authPage.locator('#otp').count(),1,'SMS OTP input missing');
+ await authPage.locator('#otp').fill('123456');
+ await authPage.locator('#verifyCode').click();
+ await authPage.waitForURL('**/index.html',{timeout:15000});
+ assert.match(authPage.url(),/index\.html$/,'Verified phone OTP must enter the game');
  await authPage.close();
 
  const unauth=await browser.newPage();
