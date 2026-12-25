@@ -45,14 +45,16 @@ test('tactical positioning reacts to possession, role and selected tactic',()=>{
  const players=[
   {id:1,team:0,role:'ATT',homeX:620,homeY:190,x:620,y:190},
   {id:2,team:0,role:'DEF',homeX:230,homeY:190,x:230,y:190},
-  {id:3,team:1,role:'MID',homeX:590,homeY:300,x:590,y:300}
+  {id:3,team:1,role:'MID',homeX:590,homeY:300,x:590,y:300},
+  {id:4,team:1,role:'DEF',homeX:700,homeY:270,x:700,y:270},
+  {id:5,team:1,role:'ATT',homeX:760,homeY:400,x:760,y:400}
  ];
  const ball={x:720,y:260,owner:1};
  const attack=physics.tacticalTarget(players[0],{players,ball,tactics:['attack','balanced']});
- const defend=physics.tacticalTarget(players[2],{players,ball,tactics:['attack','balanced']});
+ const balanced=physics.tacticalTarget(players[2],{players,ball,tactics:['attack','balanced']});
  const press=physics.tacticalTarget(players[2],{players,ball,tactics:['attack','press']});
  assert.ok(attack.x>players[0].homeX,'attacker should offer forward support');
- assert.ok(Math.hypot(defend.x-ball.x,defend.y-ball.y)<Math.hypot(press.x-ball.x,press.y-ball.y)+80,'press tactic should keep defenders engaged around the ball');
+ assert.ok(Math.hypot(press.x-ball.x,press.y-ball.y)<Math.hypot(balanced.x-ball.x,balanced.y-ball.y),'press tactic should send the second closest defender toward the ball');
 });
 test('goalkeeper target tracks ball laterally but remains in the goal area',()=>{
  const keeper={id:0,team:0,role:'GK',homeX:58,homeY:262,x:58,y:262};
