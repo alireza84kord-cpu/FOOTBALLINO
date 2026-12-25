@@ -15,7 +15,7 @@
 The imported character is rigged (53 bones) and has 15 embedded animation clips. Its source documentation explicitly says those clips are baked from a procedural pose model, not captured by a motion-capture performer. It is a useful animated fictional prototype character, not a photoreal scan or genuine mocap. The currently configured match LOD is applied to the home team; the away side still uses its separate procedural fallback until a distinct rigged model and material/retarget pipeline are ready.
 
 ## Stadium download status
-A GitHub Actions asset-bootstrap workflow was added to download a CC0 GLB stadium into `assets/3d/stadium/footballino-stadium.glb` and commit it automatically. The first source endpoint returned a 225 KB response that failed the GLB size validation. The workflow now uses Mint's direct CC0 stadium download URL; the latest attempt is queued/in progress and is not yet verified. The runtime prefers the local stadium path and retains its fallback if the file is absent.
+A GitHub Actions asset-bootstrap workflow downloaded and committed the CC0 Mint Football Stadium GLB into `assets/3d/stadium/footballino-stadium.glb`. The file was verified through GitHub: GLB magic header `glTF`, base64 payload length 2,725,700 characters (~2.0 MB). This is a lightly detailed 18,770-triangle stadium, not a photoreal stadium; it is a local base model that still needs substantial geometry/material/crowd work. The runtime prefers the local stadium path and retains its fallback if the file is absent.
 
 ## Test status
 - Static source checks passed on the earlier CI commit, including JavaScript syntax and DOM wiring.
