@@ -17,7 +17,7 @@ const divisionRows=[
  {id:'d3c',name:'لیگ دسته دو - گروه ج',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
  {id:'d3d',name:'لیگ دسته دو - گروه د',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true}
 ];
-const seasonRows=divisionRows.map((d,i)=>({id:'s'+(i+1),division_id:d.id,season_no:1,status:'scheduled'}));
+const seasonRows=divisionRows.map((d,i)=>({id:'s'+(i+1),division_id:d.id,season_no:1,status:'running'}));
 const entryRows=Array.from({length:9},(_,i)=>({id:'e'+i,season_id:'s4',division_id:'d3a',club_id:'club-'+i,owner_id:'owner-'+i,entry_status:'active',points:18-i,played:9,wins:5,draws:3,losses:1,goals_for:15-i,goals_against:6,final_rank:i+1,promoted:false,relegated:false}));
 const fixtureRows=[
  {id:'fx1',season_id:'s4',division_id:'d3a',round_no:1,home_club_id:'club-0',away_club_id:'club-1',kickoff_at:'2026-12-27T15:00:00Z',status:'played',home_goals:2,away_goals:1,played_at:'2026-12-20T15:00:00Z'},
