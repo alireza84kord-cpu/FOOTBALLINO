@@ -30,3 +30,11 @@ The files were copied without modification. Keep this notice with the assets. Th
 
 ## Character appearance update
 The 3D player instancing path now applies small deterministic per-player physique differences (height, width and depth) to each rigged model instance, keyed by jersey number and team. This creates variation without claiming unique photogrammetry or independently sculpted faces. The procedural 22-player fallback already has additional body, skin, hair and face variations.
+
+## Detailed stadium architecture kit
+
+- `assets/3d/stadium/footballino-stadium-detail.glb` — bundled from the Live Stadium Venue Kit, 233,968 triangles, 813 meshes, 31 materials and 45 textures (maximum 2048 px).
+- License: CC0 1.0, according to the source page.
+- Source: https://3d.freegameui.net/en/models/live-stadium-venue-kit
+- SHA-256: recorded in `assets/3d/stadium/footballino-stadium-detail.sha256`.
+- Integration: optional desktop-only architectural dressing around the football-specific stadium. It is a generic dome/venue kit, not a bespoke football stadium and not a substitute for testing its fit, visibility and performance on target devices.
