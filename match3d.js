@@ -229,7 +229,7 @@ if(wrap){
     externalMotionFiles.forEach(file=>fbxLoader.load(file.path,fbx=>{
       if(disposed)return;const sourceClip=fbx.animations?.[0];if(!sourceClip){console.warn('Footballino mocap FBX has no clip:',file.path);return;}
       const name=file.name.toLowerCase();sourceClip.name=name;externalAnimationSources.set(name,sourceClip);
-      characterMixers.forEach((rig,group)=>{const clip=retargetExternalClip(sourceClip,group.userData.glbModel,name);if(clip){rig.actions[name]=rig.mixer.clipAction(clip);retargetedAnimationNames.add(name);}});
+      characterMixers.forEach((rig,group)=>{const clip=retargetExternalClip(sourceClip,group.userData.glbModel,name);if(clip){rig.actions[name]=rig.mixer.clipAction(clip);retargetedAnimationNames.add((group.userData.team??0)+':'+name);}});
       updateAnimationPackStatus();
     },undefined,error=>{window.FOOTBALLINO_MOCAP_ERRORS=(window.FOOTBALLINO_MOCAP_ERRORS||[]).concat(file.path);console.warn('Footballino mocap FBX unavailable; fallback animation remains active:',file.path,error)}));
   }
