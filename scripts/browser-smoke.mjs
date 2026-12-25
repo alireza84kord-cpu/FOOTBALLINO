@@ -146,7 +146,7 @@ try{
  const mocapRuntime=await page.evaluate(()=>({status:window.FOOTBALLINO_ANIMATION_PACK_STATUS??null,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP??null,playerCount:window.FOOTBALLINO_3D_PLAYER_COUNT??null}));
  assert.deepEqual(mocapRuntime.status,{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Unexpected soccer mocap runtime state: '+JSON.stringify(mocapRuntime));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_PLAYER_COUNT),22,'All 22 3D player models must be created');
- const liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
+ let liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
  assert.ok(liveState,'Match simulation state must be published to the 3D renderer');
  assert.equal(liveState.players.length,22,'Match engine must publish all 22 player entities');
  if(!liveState.running){await page.waitForFunction(()=>!document.querySelector('#startBtn').disabled,undefined,{timeout:8000});await page.locator('#startBtn').click();}
