@@ -67,6 +67,7 @@ function message(text, error = false) {
   if (el) el.innerHTML = text ? `<div class="comp-msg" style="${error ? 'color:#ff9b9b;background:rgba(220,70,70,.12)' : ''}">${esc(text)}</div>` : '';
 }
 function clubName(id) { return state.clubs.find(c => c.id === id)?.name || 'باشگاه'; }
+function rows(data) { return Array.isArray(data) ? data : []; }
 
 async function load() {
   const { data: authData } = await supabase.auth.getUser();
@@ -83,15 +84,14 @@ async function load() {
     authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null})
   ]);
   for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine]) if (result.error) throw result.error;
-  state.divisions=divs.data||[]; state.seasons=seasons.data||[]; state.entries=entries.data||[];
-  state.fixtures=fixtures.data||[]; state.cups=cups.data||[]; state.cupFixtures=cupFixtures.data||[];
-  state.alliances=alliances.data||[]; state.members=members.data||[]; state.clubs=clubs.data||[]; state.myClub=mine.data||null;
+  state.divisions=rows(divs.data); state.seasons=rows(seasons.data); state.entries=rows(entries.data);
+  state.fixtures=rows(fixtures.data); state.cups=rows(cups.data); state.cupFixtures=rows(cupFixtures.data);
+  state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.myClub=mine.data||null;
   render();
 }
 function currentClub() { return state.myClub || window.FOOTBALLINO_CLOUD_STATE?.club || null; }
 function renderLeague() {
   const club=currentClub();
-  const seasonIds=new Set(state.seasons.map(s=>s.id));
   const latest=state.seasons.find(s=>s.status==='running') || state.seasons.find(s=>s.status==='scheduled') || state.seasons[0];
   const division=latest && state.divisions.find(d=>d.id===latest.division_id);
   const rows=latest ? state.entries.filter(e=>e.season_id===latest.id).sort((a,b)=>(b.points-a.points)||((b.goals_for-b.goals_against)-(a.goals_for-a.goals_against))||b.goals_for-a.goals_for) : [];
