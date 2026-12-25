@@ -58,14 +58,14 @@ function renderOffers(){
  if(!offers.length){root.textContent='هنوز پیشنهادی ثبت نشده است.';return}
  const labels={pending:'در انتظار پاسخ',accepted:'پذیرفته شد',rejected:'رد شد',withdrawn:'پس گرفته شد',expired:'منقضی شد'};
  offers.forEach(o=>{
-  const incoming=o.seller_club_id===club.id,player=o.players||{},card=document.createElement('article');card.className='market-row';
+  const incoming=o.seller_club_id===club.id,expired=o.status==='pending'&&new Date(o.expires_at)<=new Date(),shownStatus=expired?'expired':o.status,player=o.players||{},card=document.createElement('article');card.className='market-row';
   const title=document.createElement('b');title.textContent=(incoming?'پیشنهاد دریافتی برای ':'پیشنهاد ارسالی برای ')+(player.full_name||'بازیکن');
   const detail=document.createElement('span');detail.textContent='مبلغ '+fmt(o.offered_price)+' '+(o.currency==='coins'?'سکه':'الماس')+' · حقوق هفتگی '+fmt(o.weekly_wage)+' سکه · قرارداد '+fmt(o.contract_days)+' روز';
-  const status=document.createElement('strong');status.textContent=labels[o.status]||o.status;card.append(title,detail,status);
-  if(o.status==='pending'&&incoming){
+  const status=document.createElement('strong');status.textContent=labels[shownStatus]||shownStatus;card.append(title,detail,status);
+  if(shownStatus==='pending'&&incoming){
    const accept=document.createElement('button');accept.className='primary';accept.textContent='پذیرش و انتقال';accept.addEventListener('click',()=>respondOffer(o.id,true,accept));
    const reject=document.createElement('button');reject.className='auth-secondary';reject.textContent='رد پیشنهاد';reject.addEventListener('click',()=>respondOffer(o.id,false,reject));card.append(accept,reject);
-  }else if(o.status==='pending'&&!incoming){
+  }else if(shownStatus==='pending'&&!incoming){
    const withdraw=document.createElement('button');withdraw.className='auth-secondary';withdraw.textContent='پس گرفتن پیشنهاد';
    withdraw.addEventListener('click',async()=>{withdraw.disabled=true;try{const {error}=await supabase.rpc('footballino_withdraw_market_offer',{p_offer_id:o.id});if(error)throw error;await refresh()}catch(e){msg('marketStatus',friendly(e),true)}finally{withdraw.disabled=false}});card.append(withdraw);
   }
