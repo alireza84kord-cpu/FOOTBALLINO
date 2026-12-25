@@ -143,8 +143,8 @@ try{
  assert.equal(await page.locator('#squadList .player-row').count(),11);
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
- await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.enabled===false&&window.FOOTBALLINO_ANIMATION_PACK_STATUS?.total===21,undefined,{timeout:5000});
- assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Soccer mocap must remain safely disabled until the 21 FBX assets are hosted');
+ const mocapRuntime=await page.evaluate(()=>({status:window.FOOTBALLINO_ANIMATION_PACK_STATUS??null,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP??null,playerCount:window.FOOTBALLINO_3D_PLAYER_COUNT??null}));
+ assert.deepEqual(mocapRuntime.status,{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Unexpected soccer mocap runtime state: '+JSON.stringify(mocapRuntime));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_PLAYER_COUNT),22,'All 22 3D player models must be created');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,undefined,{timeout:15000});
