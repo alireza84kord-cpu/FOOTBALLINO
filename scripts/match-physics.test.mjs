@@ -24,7 +24,7 @@ test('loose ball can only be claimed inside radius and below speed threshold',()
  ball.vx=500;assert.equal(physics.claimLooseBall(ball,p),null);
 });
 test('animation intent prioritizes match events over locomotion',()=>{
- const player={id:4,team:0,role:'ATT',velocity:{x:120,y:0}};
+ const player={id:4,team:0,role:'ATT',vx:120,vy:0};
  assert.equal(physics.animationIntent({event:{player:4,type:'shot'},ball:{owner:4}},player),'shoot');
  assert.equal(physics.animationIntent({event:null,ball:{owner:4}},player),'dribble');
  assert.equal(physics.animationIntent({event:null,ball:{owner:-1}},player),'sprint');
