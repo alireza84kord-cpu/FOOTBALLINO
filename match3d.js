@@ -116,7 +116,7 @@ if(wrap){
   // Bundled Mint Football Stadium asset (CC0 1.0); the match pitch remains in Footballino's coordinate system.
   const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');
   let stadiumLoadToken=0;
-  function disposeVenue(root){if(!root)return;root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}})}
+  function disposeVenue(root){if(!root)return;const geometries=new Set(),materials=new Set(),textures=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v)})}});geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose())}
   function createFootballinoClassicOvalVenue(){
     const root=new THREE.Group();root.name='FootballinoClassicOvalVenue';
     const concrete=new THREE.MeshStandardMaterial({color:'#707d86',roughness:.88}),roofMat=new THREE.MeshStandardMaterial({color:'#263d4c',metalness:.36,roughness:.46});
