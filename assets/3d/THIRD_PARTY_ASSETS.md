@@ -17,7 +17,7 @@ The files were copied without modification. Keep this notice with the assets. Th
 ## Not yet bundled
 
 - The nine active stadium tiers now use seven distinct bundled GLB venues and two separately generated Three.js stadiums. Level 1 uses the small football stadium; level 2 the existing Football Stadium; level 3 the low-poly football stadium; level 4 the Soccer Stadium; level 5 the 3DAssets club-ground scene; level 6 the domed sports stadium; level 7 a custom oval football stadium; level 8 the detailed 3D FreeGameUI venue kit; and level 9 a custom elite football stadium. A fifth newly downloaded American-football arena GLB is kept as an alternate asset, not used as a football tier.
-- Anderson Rohr's 21-clip soccer motion-capture pack is free for personal and commercial use at $0+ through Gumroad. The source prohibits redistributing/repackaging it as a standalone pack. It has not yet been downloaded because Gumroad checkout requires a purchaser contact/delivery step; no personal email was supplied. It is not yet integrated or retargeted.
+- Anderson Rohr's 21-clip soccer motion-capture pack is free for personal and commercial use at $0+ through Gumroad. The user confirms receiving the archive externally, but the ZIP bytes are not present in this repository. It has not been imported, inspected, retargeted or runtime-validated; do not label it as integrated. The source prohibits redistributing/repackaging it as a standalone pack.
 - The 167-clip paid pack has not been purchased. No paid motion pack or Mint-generated model was purchased.
 - The current match characters remain rigged CC0 prototypes, not photoreal scans; distinct team kits, a dedicated goalkeeper rig and fully retargeted soccer mocap are still outstanding.
 
