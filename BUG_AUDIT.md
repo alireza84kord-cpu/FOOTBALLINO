@@ -44,3 +44,23 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - The existing 15 embedded clips are procedural-baked animations, not true motion capture.
 - Genuine soccer mocap still requires obtaining the Anderson Rohr 21-clip FBX pack via its $0+ checkout and retargeting the clips to the chosen 53-bone player skeleton. The source permits use in commercial projects but prohibits standalone redistribution; integrate only within the game after reviewing the terms.
 - Real-device Android and successful Chromium runtime tests remain unverified.
+
+
+## Stadium progression implementation — 2026-12-25
+- Added a persistent nine-tier home-stadium selector to the club stadium panel (localStorage key `footballino-home-stadium-v1`).
+- Defined levels 1–9 with tier names, indicative capacities from 5,000 to 70,000 and home-advantage modifiers from +2% to +18%.
+- The match simulation applies the home-ground modifier to home-player effective attributes. Away players receive no home bonus.
+- The 3D renderer reads the selected level, scales the bundled stadium and optional architectural kit, updates crowd-kit tint and publishes `footballino:home-stadium-ready`.
+- Level 6–9 may request the high-detail venue kit on desktop even when the ordinary quality preset is lower.
+- Added smoke assertions for selector, level 9, persistence, home-advantage and renderer tier integration.
+
+## Limitations of the stadium progression
+- The nine levels currently represent a progression system applied to the existing stadium model and procedural architecture; there are not nine independently authored stadium GLBs yet.
+- Capacities are progression values, not verified seat counts of nine unique venues.
+- The advantage is a prototype gameplay modifier applied to effective home-player attributes, not a fully simulated crowd-noise/referee-pressure model.
+- The home side is currently the local home team (team 0); there is no multi-club fixture scheduler or server-side ownership system to dynamically choose any club's stadium.
+
+## Motion capture / photoreal status
+- The currently bundled 53-bone player models have 15 embedded procedural-baked clips; they are not genuine performer motion-capture recordings.
+- The external 21-clip soccer mocap pack still needs checkout/download, rights verification for in-project use, retargeting to the current rig and validation. It has not been installed.
+- Player models are fictional CC0 rigged assets, not photogrammetry scans or photoreal human models. Distinct body variation exists, but individually authored photoreal faces and team-specific kits remain future work.
