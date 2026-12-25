@@ -25,6 +25,10 @@ assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
 assert(match3d.includes('crowdFrame++%2'), 'Crowd update throttling missing');
 assert(match3d.includes('if(document.hidden)return'), 'Hidden-tab pause missing');
 assert(match3d.includes('loadCharacterTemplate'), 'GLB character loader missing');
+assert(match3d.includes('try{renderer=new THREE.WebGLRenderer'), 'WebGL initialization fallback missing');
+assert(match3d.includes('legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;})'), 'Stadium group visibility fallback missing');
+assert(match3d.includes('spectatorBodyBase') && match3d.includes('spectatorArms.instanceMatrix.needsUpdate=true'), 'Animated detailed crowd missing');
+assert(!match3d.includes('Instanced animated-looking crowd:'), 'Duplicate crowd generation should remain removed');
 
 console.log('Footballino static smoke checks passed.');
 console.log('HTML IDs: ' + ids.length + '; JS ID references: ' + referencedIds.length);
