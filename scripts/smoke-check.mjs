@@ -47,6 +47,9 @@ assert.equal(pitchGlb.toString('ascii',0,4),'glTF','CC0 FIFA pitch must be a val
 assert.equal(starterGroundGlb.toString('ascii',0,4),'glTF','CC0 club-ground scene must be a valid GLB container');
 assert(glbJson(playerGlb).animations?.length>=10,'Home player GLB should contain baked animation clips');
 assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should contain baked animation clips');
+[stadiumGlb,fanGlb,pitchGlb,starterGroundGlb,...tierStadiumGlbs].forEach(glbJson);
+assert.equal(tierStadiumGlbs.length,5,'Five separate CC0 stadium GLBs should be bundled');
+assert(match3d.includes('procedural:true'),'Ninth procedural stadium tier missing');
 assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
 assert(html.includes('id="buyStadiumBtn"'), 'Stadium purchase button missing');
 assert(html.includes('id="stadiumCurrency"'), 'Stadium coin/diamond selector missing');
