@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/asset-bootstrap.yml'
+      - 'match3d.js'
   workflow_dispatch:
 
 permissions:
@@ -12,7 +13,6 @@ permissions:
 
 jobs:
   fetch-cc0-stadium:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message != 'chore: bundle CC0 stadium asset [skip ci]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
