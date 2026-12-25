@@ -126,3 +126,6 @@ assert(!match3d.includes('Instanced animated-looking crowd:'), 'Duplicate crowd 
 
 console.log('Footballino static smoke checks passed.');
 console.log('HTML IDs: ' + ids.length + '; JS ID references: ' + referencedIds.length);
+
+for (const [asset,minBytes] of [['assets/3d/staff/footballino-coach.glb',1000000],['assets/3d/staff/footballino-doctor.glb',1200000],['assets/3d/staff/footballino-female-doctor.glb',1200000],['assets/3d/staff/footballino-referee.glb',1000000],['assets/3d/player-library/female-soccer-player.glb',1000000]]) { const data=readFileSync(asset); assert.equal(data.subarray(0,4).toString(),'glTF',asset+' must be a valid GLB'); assert(data.length>=minBytes,asset+' is unexpectedly small'); }
+assert(match3d.includes('loadStaffFigure') && match3d.includes('footballino-coach.glb') && match3d.includes('footballino-doctor.glb'), 'Match scene must load coach and doctor staff assets');
