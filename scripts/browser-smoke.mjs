@@ -1,23 +1,32 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-
-const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']});
-const page = await browser.newPage({viewport:{width:1365,height:900}});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']});
+const page=await browser.newPage({viewport:{width:1365,height:900}});
 const errors=[];
-page.on('pageerror', error => errors.push(error.message));
-page.on('console', message => { if(message.type()==='error') errors.push(message.text()); });
-try {
-  await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded',timeout:30000});
-  await page.waitForTimeout(12000);
-  assert.equal(await page.title(), 'فوتبالینو | مدیریت باشگاه');
-  assert.equal(await page.locator('#pitch').count(), 1);
-  assert.equal(await page.locator('#startBtn').count(), 1);
-  assert.equal(await page.locator('#squadList').count(), 1);
-  const canvasCount=await page.locator('#pitch3d').count();
-  assert.equal(canvasCount, 1, `3D canvas should initialize in Chromium SwiftShader; canvasCount=${canvasCount}; errors=${errors.join(' | ')}`);
-  assert.equal(await page.evaluate(() => window.FOOTBALLINO_3D_READY === true), true, '3D scene boot marker missing');
-  assert.deepEqual(errors, [], 'Browser runtime errors detected');
-  console.log('Footballino Chromium browser smoke test passed.');
-} finally {
-  await browser.close();
-}
+page.on('pageerror',e=>errors.push(e.message));
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+try{
+ await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
+ await page.waitForTimeout(12000);
+ assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
+ assert.equal(await page.locator('#pitch').count(),1);
+ assert.equal(await page.locator('#startBtn').count(),1);
+ assert.equal(await page.locator('#squadList .player-row').count(),11);
+ assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
+ assert.equal(await page.locator('#squadList .player-value').count(),11,'Player base values should render');
+ await page.locator('#stadiumTier').selectOption('2');
+ await page.locator('#buyStadiumBtn').click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('footballino-home-stadium-v1')),'2','Stadium purchase did not save level');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('footballino-wallet-v1')).coins),75000,'Stadium price was not deducted');
+ await page.goto('http://127.0.0.1:4173/admin.html',{waitUntil:'domcontentloaded'});
+ assert.equal(await page.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
+ assert.equal(await page.locator('#stadiumPriceRows input[data-currency="coins"]').count(),9);
+ assert.equal(await page.locator('#stadiumPriceRows input[data-currency="diamonds"]').count(),9);
+ assert.equal(await page.locator('#playerBasePrice').count(),1);
+ await page.locator('#stadiumPriceRows input[data-tier="1"][data-currency="coins"]').fill('30000');
+ await page.locator('#saveEconomy').click();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('footballino-economy-settings-v1')).stadiumPrices[1].coins),30000,'Admin price edit did not persist');
+ assert.deepEqual(errors,[],'Browser runtime errors detected');
+ console.log('Footballino Chromium browser and economy/admin integration tests passed.');
+}finally{await browser.close()}
