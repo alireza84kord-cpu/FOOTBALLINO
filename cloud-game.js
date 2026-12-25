@@ -57,7 +57,7 @@ async function renderPlayerCampaigns(){
  });
 }
 function renderFeaturePrices(){
- const apply=(id,key,label)=>{const button=$(id),item=featurePrices[key];if(!button)return;if(!item||!item.enabled){button.textContent=label+' · غیرفعال';button.disabled=true;return}button.disabled=false;button.textContent=label+' · '+fmt(item.amount)+' '+(item.currency==='diamonds'?'الماس':'سکه')};
+ const apply=(id,key,label)=>{const button=$(id),item=featurePrices[key];if(!button)return;if(!item)return;if(!item.enabled){button.textContent=label+' · غیرفعال';button.disabled=true;return}button.disabled=false;button.textContent=label+' · '+fmt(item.amount)+' '+(item.currency==='diamonds'?'الماس':'سکه')};
  apply('trainingBtn','training','شروع تمرین');apply('medicalBtn','medical_treatment','درمان مصدوم');apply('recoveryBtn','player_recovery','ریکاوری استقامت');
 }
 function renderPlayerControls(){
