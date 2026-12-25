@@ -8,6 +8,9 @@ const playerGlb = readFileSync('assets/3d/players/footballino-player-match.glb')
 const playerLowGlb = readFileSync('assets/3d/players/footballino-player-low.glb');
 const playerAwayGlb = readFileSync('assets/3d/players/footballino-player.glb');
 const stadiumGlb = readFileSync('assets/3d/stadium/footballino-stadium.glb');
+const fanGlb = readFileSync('assets/3d/crowd/footballino-cheering-fan-static.glb');
+const pitchGlb = readFileSync('assets/3d/pitch/footballino-pitch-fifa.glb');
+const starterGroundGlb = readFileSync('assets/3d/stadium/footballino-club-ground-starter.glb');
 function glbJson(buffer) { assert.equal(buffer.toString('ascii',0,4),'glTF','Invalid GLB magic'); const length=buffer.readUInt32LE(12); assert.equal(buffer.readUInt32LE(16),0x4e4f534a,'GLB JSON chunk missing'); return JSON.parse(buffer.toString('utf8',20,20+length).replace(/\\0+$/g,'')); }
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -31,6 +34,9 @@ assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player mu
 assert.equal(playerLowGlb.toString('ascii', 0, 4), 'glTF', 'Bundled low LOD player must be a valid GLB container');
 assert.equal(playerAwayGlb.toString('ascii',0,4),'glTF','Bundled away player must be a valid GLB container');
 assert.equal(stadiumGlb.toString('ascii',0,4),'glTF','Bundled stadium must be a valid GLB container');
+assert.equal(fanGlb.toString('ascii',0,4),'glTF','CC0 cheering fan must be a valid GLB container');
+assert.equal(pitchGlb.toString('ascii',0,4),'glTF','CC0 FIFA pitch must be a valid GLB container');
+assert.equal(starterGroundGlb.toString('ascii',0,4),'glTF','CC0 club-ground scene must be a valid GLB container');
 assert(glbJson(playerGlb).animations?.length>=10,'Home player GLB should contain baked animation clips');
 assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should contain baked animation clips');
 assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
@@ -41,6 +47,8 @@ assert(match.includes('Math.min(.03,'), 'Home support bonus must be capped at 3 
 assert(match.includes('function homeAttendance()'), 'Attendance must be capped by stadium capacity');
 assert(html.includes('id="homeFans"'), 'Supporter count control missing');
 assert(match3d.includes('window.FOOTBALLINO_CROWD'), 'Crowd attendance telemetry missing');
+assert(match3d.includes("assets/3d/crowd/footballino-cheering-fan-static.glb"), 'Downloaded CC0 cheering fan asset is not wired into the 3D crowd');
+assert(match3d.includes('window.FOOTBALLINO_FAN_MODEL_READY=true'), 'Detailed cheering fan instancing is not initialized');
 assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persistence missing');
 assert(match3d.includes('stadiumTierData'), '3D stadium tier data missing');
 assert(match3d.includes('homeStadium.scale'), 'Selected tier must affect stadium model scale');
