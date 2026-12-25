@@ -153,6 +153,11 @@ try{
  await admin.locator('#playerBasePrice').fill('5000');
  await admin.locator('#saveEconomy').click();
  await admin.waitForTimeout(300);
+ await admin.locator('#supportContactUrl').fill('https://support.example.test/help');
+ await admin.locator('#supportContactLabel').fill('پشتیبانی فوتبالینو');
+ await admin.locator('#saveSupport').click();
+ await admin.waitForTimeout(150);
+ assert.match(await admin.locator('#supportSaveStatus').textContent(),/ذخیره/,'Admin support contact should save to server');
  assert.equal(state.prices[1].coins,30000,'Admin stadium price update did not reach server');
  assert.equal(state.config.player_base_price,5000,'Admin player base price update did not reach server');
  assert.deepEqual(errors,[],'Browser runtime errors detected');
