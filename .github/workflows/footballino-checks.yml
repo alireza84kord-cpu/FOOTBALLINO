@@ -17,11 +17,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
+      - name: Set up Deno for Edge Function checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check JavaScript syntax and Edge Functions
         run: |
           node --check match.js
           node --check --input-type=module < auth.js
           node --check --input-type=module < auth-guard.js
+          node --check --input-type=module < admin-cloud.js
           node --check --input-type=module < admin-guard.js
           node --check --input-type=module < cloud-game.js
           node --check --input-type=module < admin-cloud.js
@@ -30,6 +35,7 @@ jobs:
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
+          deno check supabase/functions/username-login/index.ts supabase/functions/logout-audit/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
