@@ -16,7 +16,7 @@ The files were copied without modification. Keep this notice with the assets. Th
 
 ## Not yet bundled
 
-- The Innerscene football stadium is CC0 1.0 but remains an external runtime download in `match3d.js`.
+- The higher-detail Innerscene football stadium (CC0 1.0, 11 MB, approximately 42,000-seat two-tier bowl) is being fetched by `.github/workflows/asset-bootstrap.yml` to replace the earlier low-detail stadium blockout. It is not considered installed until that workflow commits and validates the GLB.
 - Anderson Rohr's 21-clip soccer mocap pack is free for personal and commercial use after its $0+ Gumroad checkout. It is not yet downloaded or integrated; the source prohibits redistributing/repackaging it as a standalone pack.
 - Distinct player variants, goalkeeper-specific rig, and locally bundled crowd/ground materials remain outstanding.
 
@@ -26,3 +26,7 @@ The files were copied without modification. Keep this notice with the assets. Th
 - License: CC0 1.0, according to the asset page.
 - Source: https://mint.gg/free-3d-models/football-stadium
 - The source model is a lightly detailed 18,770-triangle stadium, not a photoreal architectural asset. It is suitable as a local stadium base/blockout, and still needs custom high-detail stands, roof/interior, PBR materials, lighting and crowd integration to meet the photoreal target.
+
+
+## Character appearance update
+The 3D player instancing path now applies small deterministic per-player physique differences (height, width and depth) to each rigged model instance, keyed by jersey number and team. This creates variation without claiming unique photogrammetry or independently sculpted faces. The procedural 22-player fallback already has additional body, skin, hair and face variations.
