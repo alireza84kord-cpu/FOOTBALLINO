@@ -10,7 +10,7 @@ Deno.serve(async req=>{
  const token=req.headers.get("Authorization")?.replace(/^Bearer\s+/i,"");
  if(!token)return new Response(JSON.stringify({error:"UNAUTHORIZED"}),{status:401,headers:cors});
  const client=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
- const {data:{user},error}=await client.auth.getUser();
+ const {data:{user},error}=await client.auth.getUser(token);
  if(error||!user)return new Response(JSON.stringify({error:"UNAUTHORIZED"}),{status:401,headers:cors});
  const ip=(req.headers.get("x-real-ip")||req.headers.get("cf-connecting-ip")||"unknown").slice(0,100);
  const ipHash=await sha("footballino-ip:"+ip);
