@@ -1,0 +1,13 @@
+# Footballino downloaded 3D assets
+
+All new files in this batch were downloaded from sources that publish the listed assets under CC0 1.0. The source license pages are the controlling records.
+
+| Asset group | Local path | Source | License / notes |
+| --- | --- | --- | --- |
+| Assembled club-ground starter scene | `stadium/footballino-club-ground-starter.glb` | https://3dassets.dev/assets/football-soccer-club-grounds-assembled-c-a701b13a-starter-scene | CC0 1.0; low-poly scene kit |
+| FIFA pitch, LOD0 | `pitch/footballino-pitch-fifa.glb` | https://tevy.dev/models/football-pitch | CC0 1.0 |
+| Cheering supporter | `crowd/footballino-cheering-fan-static.glb` | https://mint.gg/free-3d-models/cheering-soccer-fan | CC0 1.0; static pose, no skeleton |
+| Soccer player / footballer / goalkeeper reference models | `player-library/*.glb` | https://mint.gg/free-3d-soccer-models | CC0 1.0; static meshes, not replacements for rigged match players |
+| 72-piece grounds kit | `club-grounds/*.glb` | https://3dassets.dev/packs/football-soccer-club-grounds | CC0 1.0; low-poly stadium, pitch furniture and training props |
+
+Existing rigged player GLBs and the procedural animated crowd remain in place. The new static character/fan models are supplementary assets and must not be described as motion-captured or animated. The separately documented paid 3D Soccer Kit is not downloaded in this workflow.
