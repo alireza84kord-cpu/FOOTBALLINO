@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p assets/3d/stadium assets/3d/stadium/tiers assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds
+          mkdir -p assets/3d/stadium assets/3d/stadium/tiers assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/staff
 
           download_glb() {
             local url="$1" destination="$2" min_bytes="$3"
@@ -72,6 +72,26 @@ jobs:
           download_glb \
             'https://mint.gg/free-3d-models/download/football-goalkeeper.glb' \
             'assets/3d/player-library/football-goalkeeper.glb' 500000
+          download_glb \
+            'https://mint.gg/free-3d-models/download/female-soccer-player.glb' \
+            'assets/3d/player-library/female-soccer-player.glb' 1000000
+          download_glb \
+            'https://mint.gg/free-3d-models/download/girl-soccer-player.glb' \
+            'assets/3d/player-library/girl-soccer-player.glb' 1000000
+
+          # Static CC0 match-day staff models; these are scene props, not rigged match athletes.
+          download_glb \
+            'https://mint.gg/free-3d-models/download/sports-coach-character.glb' \
+            'assets/3d/staff/footballino-coach.glb' 1000000
+          download_glb \
+            'https://mint.gg/free-3d-models/download/male-doctor-character.glb' \
+            'assets/3d/staff/footballino-doctor.glb' 1200000
+          download_glb \
+            'https://mint.gg/free-3d-models/download/female-doctor-character.glb' \
+            'assets/3d/staff/footballino-female-doctor.glb' 1200000
+          download_glb \
+            'https://mint.gg/free-3d-models/download/soccer-referee-character.glb' \
+            'assets/3d/staff/footballino-referee.glb' 1000000
 
           # 72-piece club-ground kit: stands, seating, pitch furniture, goals and training props.
           manifest="$(mktemp)"
@@ -99,14 +119,15 @@ jobs:
           | Assembled club-ground starter scene | `stadium/footballino-club-ground-starter.glb` | https://3dassets.dev/assets/football-soccer-club-grounds-assembled-c-a701b13a-starter-scene | CC0 1.0; low-poly scene kit |
           | FIFA pitch, LOD0 | `pitch/footballino-pitch-fifa.glb` | https://tevy.dev/models/football-pitch | CC0 1.0 |
           | Cheering supporter | `crowd/footballino-cheering-fan-static.glb` | https://mint.gg/free-3d-models/cheering-soccer-fan | CC0 1.0; static pose, no skeleton |
-          | Soccer player / footballer / goalkeeper reference models | `player-library/*.glb` | https://mint.gg/free-3d-soccer-models | CC0 1.0; static meshes, not replacements for rigged match players |
+          | Soccer player / footballer / goalkeeper / female player reference models | `player-library/*.glb` | https://mint.gg/free-3d-soccer-models | CC0 1.0; static meshes, not replacements for rigged match players |
+          | Coach, doctor, female doctor and referee | `staff/*.glb` | https://mint.gg/free-3d-models/ | CC0 1.0; static scene characters, no skeleton or animation |
           | 72-piece grounds kit | `club-grounds/*.glb` | https://3dassets.dev/packs/football-soccer-club-grounds | CC0 1.0; low-poly stadium, pitch furniture and training props |
           | Tier stadiums: small football / low-poly / soccer / dome / arena | `stadium/tiers/footballino-stadium-*.glb` | https://mint.gg/free-3d-models/collection/stadiums | CC0 1.0; independent static architecture models, not all have a regulation football pitch |
 
 
           Existing rigged player GLBs and the procedural animated crowd remain in place. The new static character/fan models are supplementary assets and must not be described as motion-captured or animated. The five Mint stadium models are independent static venue assets. The 21-clip Anderson Rohr soccer mocap pack is free at $0+ but requires a Gumroad checkout; it is not redistributed as a standalone ZIP and is not yet retargeted. The 167-clip paid pack has not been purchased.
           EOF
-          find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
+          find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/staff -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
 
       - name: Commit downloaded assets
         shell: bash
@@ -114,7 +135,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/DOWNLOADED_ASSETS.md assets/3d/DOWNLOADED_ASSETS.sha256
+          git add assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/staff assets/3d/DOWNLOADED_ASSETS.md assets/3d/DOWNLOADED_ASSETS.sha256
           git commit -m 'assets: download CC0 football stadium, pitch, fans and player library [skip ci]' || exit 0
           for attempt in 1 2 3; do
             git pull --rebase -X theirs origin main
