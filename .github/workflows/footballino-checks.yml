@@ -22,5 +22,26 @@ jobs:
           node --check match.js
           node --check --input-type=module < match3d.js
           node --check scripts/smoke-check.mjs
+          node --check scripts/browser-smoke.mjs
       - name: Check HTML and engine wiring
         run: node scripts/smoke-check.mjs
+  chromium-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Start static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/footballino-http.log 2>&1 &
+          echo $! > /tmp/footballino-http.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run real Chromium browser smoke test
+        run: node scripts/browser-smoke.mjs
