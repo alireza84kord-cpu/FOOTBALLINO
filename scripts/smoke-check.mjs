@@ -18,6 +18,7 @@ const stadiumGlb = readFileSync('assets/3d/stadium/footballino-stadium.glb');
 const fanGlb = readFileSync('assets/3d/crowd/footballino-cheering-fan-static.glb');
 const pitchGlb = readFileSync('assets/3d/pitch/footballino-pitch-fifa.glb');
 const starterGroundGlb = readFileSync('assets/3d/stadium/footballino-club-ground-starter.glb');
+const tierStadiumGlbs = ['footballino-stadium-small.glb','footballino-stadium-lowpoly.glb','footballino-stadium-soccer.glb','footballino-stadium-dome.glb','footballino-stadium-arena.glb'].map(name=>readFileSync('assets/3d/stadium/tiers/'+name));
 function glbJson(buffer) { assert.equal(buffer.toString('ascii',0,4),'glTF','Invalid GLB magic'); const length=buffer.readUInt32LE(12); assert.equal(buffer.readUInt32LE(16),0x4e4f534a,'GLB JSON chunk missing'); return JSON.parse(buffer.toString('utf8',20,20+length).replace(/\\0+$/g,'')); }
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
