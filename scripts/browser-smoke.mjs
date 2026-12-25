@@ -170,7 +170,7 @@ try{
  const beforeMove=liveState.players.map(p=>[p.x,p.y]);
  await page.waitForTimeout(900);
  const afterMove=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
- assert.ok(afterMove.players.some((p,i)=>Math.hypot(p.x-beforeMove[i][0],p.y-beforeMove[i][1])>.01),'AI players must move during live simulation');
+ const maxPlayerMovement=afterMove.players.reduce((max,p,i)=>Math.max(max,Math.hypot(p.x-beforeMove[i][0],p.y-beforeMove[i][1])),0);assert.ok(maxPlayerMovement>.01,'AI players must move during live simulation; maximum observed displacement='+maxPlayerMovement);
  assertMatchState(afterMove);
  await page.locator('#pauseBtn').click();
  await page.waitForTimeout(120);
