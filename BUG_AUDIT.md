@@ -109,3 +109,7 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Restricted the client-facing payroll settlement RPC to the authenticated user's own active club. The global cron processor remains private and is not executable by client roles.
 - Coach tiers increase training gains; doctor tiers reduce treatment cost. UI displays weekly wage estimates, payroll debt, and actual training/treatment result values.
 - No live club accounts exist in this Supabase project (zero active clubs at audit time), so player training, injury treatment, and real wallet debits could not be exercised end-to-end against a real club. Static and SQL-level checks are being run.
+
+- Hardened public RPC exposure: staff hire, academy scout/sign, and owner payroll settlement now use SECURITY INVOKER public wrappers that delegate to private SECURITY DEFINER functions. Security Advisor count dropped from 9 to 5; the remaining five warnings are the existing alliance RPCs.
+- Added a safe payroll snapshot to the owner-scoped RPC response, so the dashboard does not need direct Data API access to the finance-state table.
+- CI on commit `36af74a1`: static-smoke passed. Chromium runtime was still running at the time of this note; no final browser result is claimed yet.
