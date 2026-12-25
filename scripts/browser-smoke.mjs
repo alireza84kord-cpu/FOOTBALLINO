@@ -53,7 +53,7 @@ try{
  authPage.on('response',r=>{if(r.status()>=400)errors.push('auth HTTP '+r.status()+' '+r.url())});
  await mockSupabase(authPage);
  await authPage.goto(base+'/auth.html',{waitUntil:'commit'});
- await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,undefined,{timeout:10000});
  await authPage.setViewportSize({width:320,height:760});
  assert.equal(await authPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Auth page must not overflow on narrow mobile');
  await authPage.setViewportSize({width:390,height:844});
@@ -80,7 +80,7 @@ try{
  errors.length=0;
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ try{await authPage.waitForURL('**/index.html',undefined,{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.reload({waitUntil:'commit'});
  await authPage.waitForTimeout(300);
@@ -91,7 +91,7 @@ try{
  registerPage.on('pageerror',e=>errors.push('register: '+e.message));
  await mockSupabase(registerPage);
  await registerPage.goto(base+'/auth.html',{waitUntil:'commit'});
- await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,undefined,{timeout:10000});
  await registerPage.locator('#registerTab').click();
  const signupFields=['#clubName','#registerUsername','#registerPassword','#phone'];
  assert.equal(await registerPage.locator('#registerForm input').count(),4,'Registration must contain exactly four fields');
@@ -117,7 +117,7 @@ try{
  assert.match(await registerPage.locator('#authStatus').textContent(),/شماره موبایل واردشده معتبر نیست/,'Invalid phone must be rejected');
  await registerPage.locator('#phone').fill('09121234567');
  await registerPage.locator('#registerSubmit').click();
- await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
+ await registerPage.waitForURL('**/index.html',undefined,{timeout:15000,waitUntil:'commit'});
  assert.ok(registerPage.url().endsWith('index.html'),'Four-field no-SMS signup must create a session and enter the game');
  assert.deepEqual(Object.keys(state.signupPayload).sort(),['club_name','password','phone','username'],'Signup must send exactly four fields');
  assert.equal(state.signupPayload.phone,'+989121234567','Iranian mobile must normalize to E.164');
@@ -143,11 +143,11 @@ try{
  assert.equal(await page.locator('#squadList .player-row').count(),11);
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
- await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.enabled===false&&window.FOOTBALLINO_ANIMATION_PACK_STATUS?.total===21,{timeout:5000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.enabled===false&&window.FOOTBALLINO_ANIMATION_PACK_STATUS?.total===21,undefined,{timeout:5000});
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Soccer mocap must remain safely disabled until the 21 FBX assets are hosted');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_PLAYER_COUNT),22,'All 22 3D player models must be created');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
- await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,undefined,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);
@@ -177,11 +177,11 @@ try{
  assert.equal(state.club.stadium_level,2,'Server-side stadium purchase was not called');
  assert.equal(state.wallet.coins,75000,'Server wallet was not debited');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
- await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),undefined,{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
- await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
+ await page.waitForURL('**/auth.html',undefined,{timeout:10000,waitUntil:'commit'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).length),0,'Logout must clear the persisted session');
  await page.close();
