@@ -1,0 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import assert from 'node:assert/strict';
+const values=new Map();
+const localStorage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+const window={dispatchEvent(){}};
+class CustomEvent{constructor(type,options={}){this.type=type;this.detail=options.detail}}
+runInNewContext(readFileSync('economy.js','utf8'),{window,localStorage,CustomEvent,JSON,Math,Number});
+const economy=window.FOOTBALLINO_ECONOMY;
+assert.equal(economy.getSettings().stadiumPrices.length,9);
+assert.ok(economy.quotePlayer({overall:90,age:22,potential:96})>economy.quotePlayer({overall:50,age:27,potential:50}));
+assert.equal(economy.purchaseStadium(1,3,'coins').ok,false,'must not skip stadium tiers');
+const before=economy.getWallet();
+const bought=economy.purchaseStadium(1,2,'coins');
+assert.equal(bought.ok,true);
+assert.equal(economy.getWallet().coins,before.coins-economy.getSettings().stadiumPrices[1].coins);
+assert.equal(values.get('footballino-home-stadium-v1'),'2');
+assert.equal(economy.purchaseStadium(2,3,'coins').ok,true);
+const changed=economy.saveSettings({stadiumPrices:[{coins:0,diamonds:0},{coins:1234,diamonds:7}],playerPricing:{basePrice:5000,ratingExponent:2.2,primeAge:26,agePenaltyPercent:0,potentialPremiumPercent:0,minimumPrice:100}});
+assert.equal(changed.ok,true);
+assert.equal(economy.getSettings().stadiumPrices[1].coins,1234);
+assert.equal(economy.getSettings().playerPricing.agePenaltyPercent,0);
+assert.ok(economy.quotePlayer({overall:50,age:45,potential:50})>=100);
+console.log('Footballino economy tests passed: 9 stadium tiers, editable coin/diamond prices, sequential purchases, wallet deduction and player valuation.');
