@@ -78,6 +78,7 @@ try{
  await authPage.locator('#loginSubmit').click();
  await authPage.waitForTimeout(150);
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
+ errors.length=0;
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
  try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
