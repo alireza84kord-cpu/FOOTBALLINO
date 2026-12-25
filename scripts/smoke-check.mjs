@@ -72,6 +72,8 @@ assert(logoutAudit.includes('footballino_log_login_event') && logoutAudit.includ
 assert(authGuard.includes("functions.invoke('logout-audit')") && authGuard.includes("signOut({scope:'local'})"), 'Logout must be audited and revoke the local session');
 assert(adminHtml.includes('id="supportContactUrl"') && adminHtml.includes('id="saveSupport"') && adminCloud.includes('footballino_admin_update_support_contact'), 'Admin-managed support contact missing');
 assert(cloudGame.includes("from('wallet_transactions')") && cloudGame.includes('renderWalletHistory(tx||[])'), 'Server wallet transaction history is not connected');
+assert(cloudGame.includes("$('buyStadiumBtn')?.addEventListener('click'") && cloudGame.includes("supabase.rpc('footballino_purchase_stadium'"), 'Stadium purchase must use the authenticated server RPC');
+assert(!match.includes('purchaseStadium(getHomeStadiumLevel()'), 'Client-side stadium purchase must be removed');
 assert(authGuard.includes('location.replace(\'auth.html\')'), 'Game must require a verified session');
 assert(cloudGame.includes('footballino_purchase_stadium') && cloudGame.includes('footballino_buy_player') && cloudGame.includes('footballino_train_player'), 'Cloud economy/market/training integration missing');
 assert(economy.includes('function purchaseStadium') && economy.includes('function quotePlayer'), 'Economy purchase and player valuation functions missing');
