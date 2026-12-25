@@ -1,0 +1,40 @@
+name: Import free soccer motion capture
+on:
+  push:
+    branches: [feat/match-engine-sync-mocap]
+    paths:
+      - '.github/workflows/import-soccer-mocap.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  download-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/match-engine-sync-mocap
+      - name: Download the acquired $0 Gumroad soccer pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://gumroad.com/r/71bb5191b38ddec3c27d6b8d81debf85/product_files?product_file_ids%5B%5D=Gy4cEMUtbaAzLgVWBSgfMQ%3D%3D'
+          curl --fail --location --retry 3 --retry-all-errors --user-agent 'Footballino-Asset-Importer/1.0' "$URL" -o /tmp/Mocap_Pack_05_Soccer.zip
+          file /tmp/Mocap_Pack_05_Soccer.zip
+          unzip -t /tmp/Mocap_Pack_05_Soccer.zip
+          mkdir -p staging/soccer-mocap
+          unzip -q /tmp/Mocap_Pack_05_Soccer.zip -d staging/soccer-mocap
+          find staging/soccer-mocap -type f -printf '%P %s bytes\n' | sort | tee staging/asset-manifest.txt
+          COUNT=$(find staging/soccer-mocap -type f -iname '*.fbx' | wc -l)
+          echo "FBX_COUNT=$COUNT" | tee staging/validation.txt
+          test "$COUNT" -ge 21
+      - name: Upload original archive and inspected source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: footballino-soccer-mocap-source
+          path: |
+            /tmp/Mocap_Pack_05_Soccer.zip
+            staging/
+          if-no-files-found: error
+          retention-days: 14
