@@ -27,8 +27,10 @@ try{
  assert.equal(await page.locator('#stadiumPriceRows input[data-currency="diamonds"]').count(),9);
  assert.equal(await page.locator('#playerBasePrice').count(),1);
  await page.locator('#stadiumPriceRows input[data-tier="1"][data-currency="coins"]').fill('30000');
+ await page.locator('#playerBasePrice').fill('5000');
  await page.locator('#saveEconomy').click();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('footballino-economy-settings-v1')).stadiumPrices[1].coins),30000,'Admin price edit did not persist');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('footballino-economy-settings-v1')).playerPricing.basePrice),5000,'Player base price edit did not persist');
  assert.deepEqual(errors,[],'Browser runtime errors detected');
  console.log('Footballino Chromium browser and economy/admin integration tests passed.');
 }finally{await browser.close()}
