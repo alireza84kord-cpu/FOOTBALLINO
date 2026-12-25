@@ -7,7 +7,7 @@
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function integrateBall(ball,dt,field={}){
     const width=field.width||1000,height=field.height||525;
-    const drag=field.drag??1.12,curve=field.curve??.00042;
+    const drag=field.drag??.58,curve=field.curve??.025;
     let remaining=clamp(Number(dt)||0,0,.08),steps=Math.max(1,Math.ceil(remaining/(1/120))),h=remaining/steps;
     for(let i=0;i<steps;i++){
       const speed=Math.hypot(ball.vx||0,ball.vy||0);
