@@ -1,0 +1,40 @@
+name: Footballino asset bootstrap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/asset-bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-cc0-stadium:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message != 'chore: bundle CC0 stadium asset [skip ci]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate CC0 stadium GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/3d/stadium
+          if [ ! -s assets/3d/stadium/footballino-stadium.glb ]; then
+            curl --fail --location --retry 3 --retry-all-errors \
+              'https://www.innerscene.com/api/library/football-stadium-f7b93967/download' \
+              --output assets/3d/stadium/footballino-stadium.glb
+          fi
+          test "$(head -c 4 assets/3d/stadium/footballino-stadium.glb)" = 'glTF'
+          test "$(stat -c%s assets/3d/stadium/footballino-stadium.glb)" -gt 1000000
+      - name: Commit bundled asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/3d/stadium/footballino-stadium.glb
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: bundle CC0 stadium asset [skip ci]'
+          git push
