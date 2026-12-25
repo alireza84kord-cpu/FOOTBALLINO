@@ -51,13 +51,13 @@ function buildStandings(entries, fixtures) {
   );
 }
 
-async function loadLeague() {
+async function loadLeague(selectedSeasonId=null) {
   const root=$('leagueApp');
   if (!root) return;
   root.innerHTML='<div class="league-loading">در حال دریافت اطلاعات لیگ از سرور…</div>';
   const [{data:divisions,error:de},{data:seasons,error:se},{data:clubRows,error:ce}] = await Promise.all([
     supabase.from('league_divisions').select('*').eq('is_active',true).order('tier'),
-    supabase.from('league_seasons').select('*').order('season_no',{ascending:false}),
+    supabase.from('league_seasons').select('*,league_divisions(name,tier)').order('season_no',{ascending:false}),
     supabase.from('clubs').select('id,name,owner_id').limit(500)
   ]);
   if (de||se||ce) {
@@ -68,7 +68,7 @@ async function loadLeague() {
   const {data:{user}}=await supabase.auth.getUser();
   const {data:isAdmin}=await supabase.rpc('footballino_is_admin');
   const ownClub=(clubRows||[]).find(c=>c.owner_id===user?.id);
-  const currentSeason=(seasons||[]).find(s=>s.status!=='completed');
+  const currentSeason=(seasons||[]).find(s=>s.id===selectedSeasonId)||(seasons||[]).find(s=>s.status!=='completed');
   const myEntry=currentSeason
     ? await supabase.from('league_entries').select('*').eq('season_id',currentSeason.id).eq('owner_id',user?.id).maybeSingle()
     : {data:null};
@@ -92,8 +92,9 @@ async function loadLeague() {
     const round=i+1,rg=games.filter(g=>g.round_no===round);
     return '<details class="round-item" '+(round===1?'open':'')+'><summary><span>دور '+fa(round)+'</span><small>'+fa(rg.filter(completed).length)+' از ۵ مسابقه</small><i>›</i></summary><div class="round-games">'+rg.map(g=>'<div class="fixture-row"><div><small>'+esc(g.kickoff_at?new Date(g.kickoff_at).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',hour:'2-digit',minute:'2-digit'}):'زمان‌بندی نشده')+'</small><b>'+esc(g.home?.name||'میزبان')+'</b></div><strong>'+(completed(g)?fa(g.home_goals)+' : '+fa(g.away_goals):'— : —')+'</strong><div><b>'+esc(g.away?.name||'میهمان')+'</b></div></div>').join('')+'</div></details>';
   }).join('');
-  root.innerHTML='<section class="league-hero"><div><span class="league-eyebrow">FOOTBALLINO COMPETITION HUB</span><h1>هرم لیگ فوتبالینو</h1><p>رقابت آنلاین · نتایج و جدول زنده ذخیره‌شده روی سرور</p><div class="league-hero-stats"><span><b>'+fa(divisions?.length||0)+'</b><small>دسته فعال</small></span><span><b>'+fa(table.length)+'</b><small>باشگاه این فصل</small></span><span><b>'+fa(games.length)+'</b><small>مسابقه برنامه‌ریزی‌شده</small></span><span><b>'+fa(played)+'</b><small>مسابقه انجام‌شده</small></span></div></div><div class="league-cup-art"><div class="cup-glow"></div><div class="cup">🏆</div><span>ONLINE PYRAMID</span></div></section><section class="league-toolbar"><div><b>باشگاه من</b><small>'+esc(ownClub?.name||'حساب فعلی باشگاه فعالی ندارد')+'</small></div><div class="league-actions">'+(!myEntry.data&&ownClub?'<button id="joinLeague" class="league-btn primary">ورود به هرم لیگ</button>':'')+(isAdmin?'<button id="addDivision" class="league-btn">افزودن گروه لیگ</button>':'')+(isAdmin&&currentSeason?.status==='scheduled'&&table.length===10?'<button id="startLeague" class="league-btn primary">قرعه‌کشی و شروع فصل</button>':'')+(isAdmin&&currentSeason?.status==='running'&&games.length===45&&played===45?'<button id="finishLeague" class="league-btn primary">ثبت پایان فصل</button>':'')+'<button id="refreshLeague" class="league-btn">به‌روزرسانی</button></div></section><section class="league-layout"><article class="league-card"><div class="league-card-title"><div><span>LIVE STANDINGS</span><h2>جدول رده‌بندی</h2></div><b>'+(currentSeason?'فصل '+fa(currentSeason.season_no):'بدون فصل فعال')+'</b></div><div class="league-table-wrap"><table class="league-table"><thead><tr><th>#</th><th>باشگاه</th><th>ب</th><th>م</th><th>ت</th><th>ش</th><th>+/−</th><th>امتیاز</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">هنوز باشگاهی وارد فصل نشده است.</td></tr>')+'</tbody></table></div><p class="league-legend">معیار رتبه‌بندی: امتیاز ← تفاضل گل ← رودررو ← کارت زرد</p></article><article class="league-card"><div class="league-card-title"><div><span>FIXTURES</span><h2>برنامه مسابقات</h2></div><b>شنبه تا پنجشنبه · ۱۴ تا ۲۰</b></div><div class="round-list">'+(roundCards||'<p class="league-empty">هنوز برنامه مسابقه‌ای ثبت نشده است.</p>')+'</div></article></section><section class="league-bottom-grid"><article class="league-card"><div class="league-card-title"><div><span>DIVISIONS</span><h2>دسته‌های فعال</h2></div></div>'+(activeDiv||'<p class="league-empty">ساختار دسته‌ها هنوز توسط مدیر لیگ پیکربندی نشده است.</p>')+'</article><article class="league-card"><div class="league-card-title"><div><span>HONORS & HISTORY</span><h2>تاریخچه فصل‌ها</h2></div></div>'+((history||[]).map(h=>'<div class="history-row"><b>🏆 '+esc(h.champion?.name||'قهرمان ثبت‌شده')+'</b><span>فصل '+fa(h.season_no)+'</span></div>').join('')||'<p class="league-empty">هنوز فصلی به پایان نرسیده است.</p>')+'</article></section>';
-  $('refreshLeague')?.addEventListener('click',loadLeague);
+  root.innerHTML='<section class="league-hero"><div><span class="league-eyebrow">FOOTBALLINO COMPETITION HUB</span><h1>هرم لیگ فوتبالینو</h1><p>رقابت آنلاین · نتایج و جدول زنده ذخیره‌شده روی سرور</p><div class="league-hero-stats"><span><b>'+fa(divisions?.length||0)+'</b><small>دسته فعال</small></span><span><b>'+fa(table.length)+'</b><small>باشگاه این فصل</small></span><span><b>'+fa(games.length)+'</b><small>مسابقه برنامه‌ریزی‌شده</small></span><span><b>'+fa(played)+'</b><small>مسابقه انجام‌شده</small></span></div></div><div class="league-cup-art"><div class="cup-glow"></div><div class="cup">🏆</div><span>ONLINE PYRAMID</span></div></section><section class="league-toolbar"><div><b>باشگاه من</b><small>'+esc(ownClub?.name||'حساب فعلی باشگاه فعالی ندارد')+'</small></div>'+(seasons?.filter(s=>s.status!=='completed').length>1?'<select id="seasonSelect" class="league-btn">'+seasons.filter(s=>s.status!=='completed').map(s=>'<option value="'+esc(s.id)+'" '+(s.id===currentSeason?.id?'selected':'')+'>'+esc(s.league_divisions?.name||'گروه لیگ')+' · فصل '+fa(s.season_no)+'</option>').join('')+'</select>':'')+'<div class="league-actions">'+(!myEntry.data&&ownClub?'<button id="joinLeague" class="league-btn primary">ورود به هرم لیگ</button>':'')+(isAdmin?'<button id="addDivision" class="league-btn">افزودن گروه لیگ</button>':'')+(isAdmin&&currentSeason?.status==='scheduled'&&table.length===10?'<button id="startLeague" class="league-btn primary">قرعه‌کشی و شروع فصل</button>':'')+(isAdmin&&currentSeason?.status==='running'&&games.length===45&&played===45?'<button id="finishLeague" class="league-btn primary">ثبت پایان فصل</button>':'')+'<button id="refreshLeague" class="league-btn">به‌روزرسانی</button></div></section><section class="league-layout"><article class="league-card"><div class="league-card-title"><div><span>LIVE STANDINGS</span><h2>جدول رده‌بندی</h2></div><b>'+(currentSeason?'فصل '+fa(currentSeason.season_no):'بدون فصل فعال')+'</b></div><div class="league-table-wrap"><table class="league-table"><thead><tr><th>#</th><th>باشگاه</th><th>ب</th><th>م</th><th>ت</th><th>ش</th><th>+/−</th><th>امتیاز</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">هنوز باشگاهی وارد فصل نشده است.</td></tr>')+'</tbody></table></div><p class="league-legend">معیار رتبه‌بندی: امتیاز ← تفاضل گل ← رودررو ← کارت زرد</p></article><article class="league-card"><div class="league-card-title"><div><span>FIXTURES</span><h2>برنامه مسابقات</h2></div><b>شنبه تا پنجشنبه · ۱۴ تا ۲۰</b></div><div class="round-list">'+(roundCards||'<p class="league-empty">هنوز برنامه مسابقه‌ای ثبت نشده است.</p>')+'</div></article></section><section class="league-bottom-grid"><article class="league-card"><div class="league-card-title"><div><span>DIVISIONS</span><h2>دسته‌های فعال</h2></div></div>'+(activeDiv||'<p class="league-empty">ساختار دسته‌ها هنوز توسط مدیر لیگ پیکربندی نشده است.</p>')+'</article><article class="league-card"><div class="league-card-title"><div><span>HONORS & HISTORY</span><h2>تاریخچه فصل‌ها</h2></div></div>'+((history||[]).map(h=>'<div class="history-row"><b>🏆 '+esc(h.champion?.name||'قهرمان ثبت‌شده')+'</b><span>فصل '+fa(h.season_no)+'</span></div>').join('')||'<p class="league-empty">هنوز فصلی به پایان نرسیده است.</p>')+'</article></section>';
+  $('refreshLeague')?.addEventListener('click',()=>loadLeague(currentSeason?.id));
+  $('seasonSelect')?.addEventListener('change',e=>loadLeague(e.target.value));
   $('addDivision')?.addEventListener('click',async()=>{
     const tier=Number(prompt('شماره طبقه را وارد کن (۱ بالاترین طبقه است):','2'));
     if(!Number.isInteger(tier)||tier<1||tier>20)return;
@@ -110,7 +111,7 @@ async function loadLeague() {
     const b=$('startLeague');b.disabled=true;b.textContent='در حال قرعه‌کشی…';
     const {data,error}=await supabase.rpc('footballino_generate_league_fixtures',{p_season_id:currentSeason.id});
     if(error){alert('شروع فصل انجام نشد: '+error.message);b.disabled=false;b.textContent='قرعه‌کشی و شروع فصل';return;}
-    alert('برنامه '+fa(data)+' مسابقه ساخته شد.');await loadLeague();
+    alert('برنامه '+fa(data)+' مسابقه ساخته شد.');await loadLeague(currentSeason?.id);
   });
   $('finishLeague')?.addEventListener('click',async()=>{
     if(!confirm('پایان فصل و انتقال تیم‌ها به فصل بعد ثبت شود؟')) return;
@@ -123,7 +124,7 @@ async function loadLeague() {
     const b=$('joinLeague');b.disabled=true;b.textContent='در حال ثبت…';
     const {error}=await supabase.rpc('footballino_join_league');
     if(error){alert('ورود به لیگ انجام نشد: '+error.message);b.disabled=false;b.textContent='ورود به هرم لیگ';return;}
-    alert('ورود به لیگ ثبت شد.');await loadLeague();
+    alert('ورود به لیگ ثبت شد.');await loadLeague(currentSeason?.id);
   });
 }
 loadLeague().catch(e=>{console.error(e);if($('leagueApp')) $('leagueApp').textContent='خطا در بارگذاری لیگ.';});
