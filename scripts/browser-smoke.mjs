@@ -193,7 +193,7 @@ try{
  await admin.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
  await mockSupabase(admin);
  await admin.goto(base+'/admin.html',{waitUntil:'commit'});
- await admin.waitForTimeout(300);
+ await admin.waitForFunction(()=>document.querySelectorAll('#stadiumPriceRows tr').length===9,{timeout:15000});
  assert.equal(await admin.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
  assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="coins"]').count(),9);
  assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="diamonds"]').count(),9);
