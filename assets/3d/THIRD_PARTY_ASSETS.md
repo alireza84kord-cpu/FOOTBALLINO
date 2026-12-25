@@ -16,9 +16,10 @@ The files were copied without modification. Keep this notice with the assets. Th
 
 ## Not yet bundled
 
-- The higher-detail Innerscene football stadium (CC0 1.0, 11 MB, approximately 42,000-seat two-tier bowl) is being fetched by `.github/workflows/asset-bootstrap.yml` to replace the earlier low-detail stadium blockout. It is not considered installed until that workflow commits and validates the GLB.
-- Anderson Rohr's 21-clip soccer mocap pack is free for personal and commercial use after its $0+ Gumroad checkout. It is not yet downloaded or integrated; the source prohibits redistributing/repackaging it as a standalone pack.
-- Distinct player variants, goalkeeper-specific rig, and locally bundled crowd/ground materials remain outstanding.
+- The nine stadium levels are being separated into distinct venue assets: five new Mint CC0 stadium models, the existing Mint football stadium, the detailed 3D FreeGameUI venue kit, the 3DAssets club-ground scene, and a custom procedural elite stadium. The five new GLBs are only considered installed after the asset-bootstrap workflow commits and validates them.
+- Anderson Rohr's 21-clip soccer motion-capture pack is free for personal and commercial use at $0+ through Gumroad. The source prohibits redistributing/repackaging it as a standalone pack. It has not yet been downloaded because Gumroad checkout requires a purchaser contact/delivery step; no personal email was supplied. It is not yet integrated or retargeted.
+- The 167-clip paid pack has not been purchased. No paid motion pack or Mint-generated model was purchased.
+- The current match characters remain rigged CC0 prototypes, not photoreal scans; distinct team kits, a dedicated goalkeeper rig and fully retargeted soccer mocap are still outstanding.
 
 ## Stadium GLB
 
@@ -37,4 +38,4 @@ The 3D player instancing path now applies small deterministic per-player physiqu
 - License: CC0 1.0, according to the source page.
 - Source: https://3d.freegameui.net/en/models/live-stadium-venue-kit
 - SHA-256: recorded in `assets/3d/stadium/footballino-stadium-detail.sha256`.
-- Integration: optional desktop-only architectural dressing around the football-specific stadium. It is a generic dome/venue kit, not a bespoke football stadium and not a substitute for testing its fit, visibility and performance on target devices.
+- Integration: a detailed generic venue kit from the 3D FreeGameUI Live Stadium Venue Kit. It is a generic dome/venue kit, not a bespoke football stadium; level 8 uses it as its own venue. It requires performance testing on target devices.
