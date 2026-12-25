@@ -149,6 +149,8 @@ try{
  let liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
  assert.ok(liveState,'Match simulation state must be published to the 3D renderer');
  assert.equal(liveState.players.length,22,'Match engine must publish all 22 player entities');
+ const assertMatchState=state=>{assert.equal(state.players.length,22,'Live match must retain exactly 22 active player slots');assert.equal(new Set(state.players.map(p=>p.id)).size,22,'Player IDs must remain unique after substitutions');assert.equal(state.players.filter(p=>p.team===0).length,11,'Home team must retain 11 player slots');assert.equal(state.players.filter(p=>p.team===1).length,11,'Away team must retain 11 player slots');for(const p of state.players){assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y),'Player coordinates must stay finite');assert.ok(p.x>=0&&p.x<=1000&&p.y>=0&&p.y<=525,'Player must remain inside pitch bounds');}assert.ok(Number.isFinite(state.ball.x)&&Number.isFinite(state.ball.y),'Ball coordinates must stay finite');};
+ assertMatchState(liveState);
  if(!liveState.running){await page.waitForFunction(()=>{const b=document.querySelector('#startBtn');return !!b&&!b.disabled&&b.getAttribute('aria-disabled')==='false'},undefined,{timeout:30000,polling:250});await page.locator('#startBtn').click({timeout:10000});}
  await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true,undefined,{timeout:5000});
  liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
@@ -156,6 +158,7 @@ try{
  await page.waitForTimeout(900);
  const afterMove=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
  assert.ok(afterMove.players.some((p,i)=>Math.hypot(p.x-beforeMove[i][0],p.y-beforeMove[i][1])>.01),'AI players must move during live simulation');
+ assertMatchState(afterMove);
  await page.locator('#pauseBtn').click();
  await page.waitForTimeout(120);
  assert.equal(await page.evaluate(()=>window.__FOOTBALLINO_STATE__.running),false,'Pause must stop the match simulation');
