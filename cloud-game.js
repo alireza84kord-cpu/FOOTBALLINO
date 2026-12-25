@@ -15,7 +15,9 @@ async function refresh(){
   supabase.from('market_listings').select('id,player_id,seller_club_id,asking_price,currency,status,created_at,players(full_name,role,overall,age,potential,shirt_number)').eq('status','active').order('created_at',{ascending:false}).limit(60),
   supabase.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(20),
   supabase.from('market_offers').select('*,players(full_name,overall,role)').or('buyer_club_id.eq.'+club.id+',seller_club_id.eq.'+club.id).order('created_at',{ascending:false}).limit(40),
-  supabase.from('player_contracts').select('*,players(full_name,overall,role)').eq('club_id',club.id).order('expires_at')
+  supabase.from('player_contracts').select('*,players(full_name,overall,role)').eq('club_id',club.id).order('expires_at'),
+  supabase.from('club_staff').select('*').eq('club_id',club.id).order('staff_role'),
+  supabase.from('academy_trials').select('*').eq('club_id',club.id).order('created_at',{ascending:false}).limit(10)
  ]);
  if(playersError)throw playersError;if(marketError)throw marketError;if(txError)throw txError;if(offersError)throw offersError;if(contractsError)throw contractsError;if(staffError)throw staffError;if(prospectError)throw prospectError;players=p||[];market=ml||[];offers=argumentsOffers||[];contracts=contractRows||[];staff=staffRows||[];prospects=prospectRows||[];renderWalletHistory(tx||[]);
  const economy=window.FOOTBALLINO_ECONOMY;
