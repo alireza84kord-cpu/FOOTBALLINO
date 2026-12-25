@@ -38,7 +38,8 @@ if(await ensureAdmin()){
   if(d.error)throw d.error;if(s.error)throw s.error;if(c.error)throw c.error;
   divisions=Array.isArray(d.data)?d.data:[];seasons=Array.isArray(s.data)?s.data:[];clubNames=Object.fromEntries((Array.isArray(c.data)?c.data:[]).map(x=>[x.id,x.name]));
   fillSelect($('seasonDivision'),divisions,x=>'سطح '+x.tier+' · '+x.name,x=>x.id);
-  fillSelect($('fixtureSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id);\n  fillSelect($('aiTeamSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id,'بدون ثبت در لیگ');
+  fillSelect($('fixtureSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id);
+  fillSelect($('aiTeamSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id,'بدون ثبت در لیگ');
   const list=$('seasonList');list.replaceChildren();
   seasons.forEach(s=>{const d=divisions.find(x=>x.id===s.division_id);const row=el('div','console-list-row');row.append(el('b','',(d?.name||'لیگ')+' · فصل '+s.season_no),el('small','','وضعیت: '+s.status+' · شناسه: '+s.id.slice(0,8)));list.append(row)});
   if(!seasons.length)list.append(el('p','muted','فصلی ثبت نشده است.'));
