@@ -6,7 +6,7 @@ create or replace function private.footballino_calculate_ticket_revenue(p_suppor
 create or replace function private.footballino_credit_home_match_revenue() returns trigger language plpgsql security definer set search_path='' as $$
 declare v_home public.clubs%rowtype; v_price bigint; v_attendance integer; v_revenue bigint;
 begin
- if new.status not in ('played','forfeit') or old.status in ('played','forfeit') then return new; end if;
+ if new.status <> 'played' or old.status = 'played' then return new; end if;
  select * into v_home from public.clubs where id=new.home_club_id and status='active' for update;
  if not found then return new; end if;
  select ticket_price_coins into v_price from public.economy_config where id='global';
