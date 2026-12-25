@@ -17,6 +17,7 @@ const config={id:'global',player_base_price:2500,rating_exponent:2.15,prime_age:
 const roles=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','GK','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','ATT'];
 const players=Array.from({length:22},(_,i)=>({id:'33333333-3333-4333-8333-'+String(i+1).padStart(12,'0'),club_id:club.id,full_name:'بازیکن آزمایشی '+(i+1),shirt_number:i+1,role:roles[i],overall:60+i%15,age:19+i%10,potential:70+i%20,speed:55+i%10,passing:58+i%10,shooting:54+i%12,dribbling:56+i%10,defending:52+i%12,goalkeeping:i<1?70:10,stamina:100}));
 const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config}};
+players[1].stamina=65;players[1].injury_until=new Date(Date.now()+86400000).toISOString();
 async function mockSupabase(page){
  await page.route(supabaseHost+'/**',async route=>{
   const u=new URL(route.request().url()),path=u.pathname,method=route.request().method();
@@ -139,6 +140,19 @@ try{
  assert.equal(await page.locator('#walletHistory').count(),1,'Wallet transaction history should render');
  assert.equal(await page.locator('#trainingBtn').count(),1);
  assert.equal(await page.locator('#recoveryBtn').count(),1);
+ await page.locator('#marketPlayer').selectOption({index:1});
+ await page.locator('#marketPrice').fill('18000');
+ await page.locator('#marketListBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#marketStatus').textContent.includes('در بازار قرار گرفت'));
+ await page.locator('#trainingPlayer').selectOption({index:1});
+ await page.locator('#trainingSkill').selectOption('speed');
+ await page.locator('#trainingBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#trainingStatus').textContent.includes('تمرین ثبت شد'));
+ await page.locator('#medicalPlayer').selectOption({index:1});
+ await page.locator('#medicalBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#medicalStatus').textContent.includes('درمان انجام شد'));
+ await page.locator('#recoveryBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#medicalStatus').textContent.includes('ریکاوری انجام شد'));
  await page.locator('#stadiumTier').selectOption('2');
  await page.locator('#buyStadiumBtn').click();
  await page.waitForTimeout(300);
