@@ -97,6 +97,21 @@ if(wrap){
   spectatorBodies.material.color.lerp(crowdTierTint,.12);
   window.dispatchEvent(new CustomEvent('footballino:home-stadium-ready',{detail:window.FOOTBALLINO_HOME_STADIUM}));
   window.addEventListener('footballino:home-fans-change',event=>{const fans=Math.max(0,Number(event.detail?.fans)||0),attendance=Math.min(fans,homeStadium.capacity),fill=Math.max(.04,Math.min(1,attendance/Math.max(1,homeStadium.capacity)));spectatorHeads.count=Math.round(headIndex*fill);spectatorBodies.count=Math.round(headIndex*fill);spectatorArms.count=Math.round(armIndex*fill);spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;window.FOOTBALLINO_CROWD={supporters:fans,attendance,capacity:homeStadium.capacity,fill};});
+  // High-detail static cheering fan asset adds close-up supporters; the instanced procedural crowd remains animated.
+  window.FOOTBALLINO_FAN_MODEL_READY=false;window.FOOTBALLINO_FAN_MODEL_ERROR=null;
+  const fanLoader=new GLTFLoader();
+  fanLoader.load('assets/3d/crowd/footballino-cheering-fan-static.glb',gltf=>{
+    if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}
+    let sourceMesh=null;gltf.scene.traverse(o=>{if(!sourceMesh&&o.isMesh)sourceMesh=o;});
+    if(!sourceMesh){window.FOOTBALLINO_FAN_MODEL_ERROR='No mesh found in cheering fan GLB';return;}
+    const fanMaterial=Array.isArray(sourceMesh.material)?sourceMesh.material[0]:sourceMesh.material;
+    const fanCount=isMobile?8:16;const fans=new THREE.InstancedMesh(sourceMesh.geometry,fanMaterial,fanCount);fans.name='FootballinoCC0CheeringFans';fans.castShadow=!isMobile;fans.receiveShadow=false;fans.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    const fanDummy=new THREE.Object3D();let fanIndex=0;
+    for(const side of [-1,1])for(let n=0;n<fanCount/2;n++){
+      fanDummy.position.set(-19.2+n*(38.4/(fanCount/2-1)),2.05,side*15.65);fanDummy.rotation.set(0,side>0?Math.PI:0,0);fanDummy.scale.setScalar(isMobile?.56:.64);fanDummy.updateMatrix();fans.setMatrixAt(fanIndex++,fanDummy.matrix);
+    }
+    fans.count=fanIndex;fans.instanceMatrix.needsUpdate=true;fans.computeBoundingSphere();scene.add(fans);window.FOOTBALLINO_FAN_MODEL_READY=true;
+  },undefined,error=>{window.FOOTBALLINO_FAN_MODEL_ERROR=String(error?.message||error);console.warn('Footballino cheering fan asset unavailable; procedural crowd retained.',error);});
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl=window.FOOTBALLINO_STADIUM_URL||'assets/3d/stadium/footballino-stadium.glb';
   window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');stadiumLoader.load(stadiumAssetUrl,gltf=>{
