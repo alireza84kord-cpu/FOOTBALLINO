@@ -18,3 +18,5 @@ $('registerForm').addEventListener('submit',async e=>{e.preventDefault();if(busy
 $('otpForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const token=$('otp').value.replace(/\D/g,'');if(!/^\d{6}$/.test(token)){status('کد تأیید باید ۶ رقم باشد.',true);return}const button=$('verifyCode');setBusy(button,true);status('در حال تأیید شماره…');try{const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw new Error('شماره تأیید نشد؛ کد را بررسی و دوباره وارد کن.');status('شماره تأیید شد؛ در حال ورود به باشگاه…');location.replace('index.html')}catch(err){status(err.message||'کد معتبر نیست یا منقضی شده است.',true)}finally{setBusy(button,false)}});
 $('changeSignup').addEventListener('click',()=>{show('registerForm');$('otp').value='';status('')});
 const {data:{session}}=await supabase.auth.getSession();if(session){const {data:{user},error}=await supabase.auth.getUser();if(user&&!error)location.replace('index.html');else if(error)await supabase.auth.signOut({scope:'local'})}
+
+window.FOOTBALLINO_AUTH_READY=true;
