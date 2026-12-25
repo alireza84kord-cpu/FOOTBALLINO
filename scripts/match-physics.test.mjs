@@ -78,3 +78,33 @@ test('steering slows near target and responds to a changed tactical target',()=>
  physics.steerPlayer(p,{x:oldX,y:180},1/30,{maxSpeed:110,acceleration:300});
  assert.ok(p.y>100,'player should turn toward the new target');
 });
+test('turning preserves momentum and changes velocity only within acceleration limits',()=>{
+ const p={x:100,y:100,vx:90,vy:0};
+ physics.steerPlayer(p,{x:100,y:180},1/30,{maxSpeed:110,acceleration:300});
+ assert.ok(p.x>100,'player should retain forward momentum during the turn');
+ assert.ok(p.y>100,'player should begin accelerating toward the new target');
+ assert.ok(p.vx>0&&p.vy>0,'velocity should rotate gradually rather than snap');
+ assert.ok(Math.hypot(p.vx-90,p.vy)<=10.01,'velocity change must respect acceleration * dt');
+});
+test('22-player tactical simulation stays finite and bounded for 10 simulated seconds',()=>{
+ const players=Array.from({length:22},(_,i)=>({
+  id:i,team:i<11?0:1,role:i%11===0?'GK':i%11<5?'DEF':i%11<9?'MID':'ATT',
+  homeX:i<11?80+(i%11)*55:920-(i%11)*55,homeY:55+(i%5)*95,
+  x:i<11?80+(i%11)*55:920-(i%11)*55,y:55+(i%5)*95,vx:0,vy:0,red:false,stamina:1
+ }));
+ const ball={x:500,y:262,vx:140,vy:-35,spin:.2,owner:-1};
+ for(let frame=0;frame<600;frame++){
+  const dt=1/60;
+  physics.integrateBall(ball,dt,{width:1000,height:525});
+  for(const p of players){
+   const target=physics.tacticalTarget(p,{players,ball,tactics:['balanced','press']},{width:1000,height:525});
+   physics.steerPlayer(p,target,dt,{maxSpeed:p.role==='DEF'?85:105,acceleration:300,stamina:1});
+  }
+  physics.separatePlayers(players,{width:1000,height:525});
+  assert.ok(Number.isFinite(ball.x)&&Number.isFinite(ball.y)&&Number.isFinite(ball.vx)&&Number.isFinite(ball.vy));
+  for(const p of players){
+   assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.vx)&&Number.isFinite(p.vy));
+   assert.ok(p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505,'player escaped pitch bounds');
+  }
+ }
+});
