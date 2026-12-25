@@ -82,3 +82,42 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Android physical-device testing remains outstanding. The local admin/economy prototype is not a secure backend.
 
 - The newest run `51756647880` has passed static checks; its additional browser assertion for the editable player base price is still running.
+
+## Follow-up audit — 2026-12-25 (social foundation and AI movement)
+- Reviewed the 95-page Cluby reference PDF supplied by the user. Confirmed the product areas visible in the reference: club dashboard and squad, stadium/training/coach/doctor, league tables and fixtures, match reports, transfer market, social feed/follows/chat, and alliances.
+- Fixed the browser-smoke failure where off-ball AI movement was too weak/non-deterministic: formation micro-movement now follows simulation elapsed time and uses a wider but still bounded movement envelope. CI run `51840419734` passed both static and Chromium jobs on commit `165330c7`.
+- Added the first functional social module: authenticated public club posts, comments, follow/unfollow and a following-only feed filter. Added RLS policies on all three social tables and linked the social page from the club dashboard.
+- Added shared four-section bottom navigation (Club, Leagues, Social, Alliance); cup and friendly pages remain under Leagues rather than becoming separate primary tabs.
+- Added a social module regression test and CI syntax check. The latest full CI run for the current branch was still running at the time of this audit update; do not treat it as passed until GitHub Actions reports success.
+- Connected Supabase currently reports zero active clubs, so multi-account end-to-end testing of social interactions, alliance membership and competitive fixtures cannot yet be completed against live club records.
+- Supabase security advisor still reports five warnings for the intentionally exposed SECURITY DEFINER alliance RPCs. Their authorization checks require a separate security review and policy-level tests before production release.
+- The social module is a first working slice, not feature parity yet: channels, groups, private messages, reporting/blocking, notifications and moderation remain to be implemented and tested.
+
+- Follow-up verification: CI run `51841343010` passed on commit `0a28d704`. Both static checks and real Chromium browser smoke tests passed, including the added social feed test for loading a post, following a club, publishing a post and sending a comment. The AI movement regression now also passes in Chromium.
+
+## Follow-up audit — staff and academy
+- Applied Supabase migration `footballino_staff_and_academy`; verified `public.club_staff` and `public.academy_trials` exist.
+- Verified authenticated role can execute staff hire RPC while anon cannot. Both tables have RLS enabled and owner-only read policies; mutation routes are server-side functions with club ownership and wallet row locks.
+- Added club dashboard UI for coach/doctor hire or renewal and youth prospect scouting/signing, and connected the panels to Supabase refresh and wallet transaction history.
+- Added static regression checks to CI. The latest CI runs were still in progress when this audit was written; do not mark the new browser/static suite passed until Actions completes.
+- Scope boundary: staff effects and payroll are not wired into training/medical/economy yet. No real multi-user test can run because the project currently has no active club rows.
+- Security Advisor reports the expected generic SECURITY DEFINER RPC warning for the new authenticated RPCs, alongside the existing alliance RPCs. These functions are intentionally callable by authenticated owners and perform explicit auth/ownership checks; anon execution is revoked. Review the function bodies and policy tests before production.
+
+## Follow-up audit — staff effects and payroll
+- Enabled pg_cron and scheduled `footballino-weekly-payroll` for Sundays at 00:00 UTC. Verified the cron job exists.
+- Added per-club finance state with payroll cursor and outstanding debt; payroll includes active player-contract wages and active staff wages. Insufficient balance leaves the amount as debt rather than silently losing it.
+- Restricted the client-facing payroll settlement RPC to the authenticated user's own active club. The global cron processor remains private and is not executable by client roles.
+- Coach tiers increase training gains; doctor tiers reduce treatment cost. UI displays weekly wage estimates, payroll debt, and actual training/treatment result values.
+- No live club accounts exist in this Supabase project (zero active clubs at audit time), so player training, injury treatment, and real wallet debits could not be exercised end-to-end against a real club. Static and SQL-level checks are being run.
+
+- Hardened public RPC exposure: staff hire, academy scout/sign, and owner payroll settlement now use SECURITY INVOKER public wrappers that delegate to private SECURITY DEFINER functions. Security Advisor count dropped from 9 to 5; the remaining five warnings are the existing alliance RPCs.
+- Added a safe payroll snapshot to the owner-scoped RPC response, so the dashboard does not need direct Data API access to the finance-state table.
+- CI on commit `36af74a1`: static-smoke passed. Chromium runtime was still running at the time of this note; no final browser result is claimed yet.
+
+
+## Follow-up audit — stadium economy
+- Added a database trigger on league fixture status transitions to credit the home club with match ticket revenue exactly once and write a wallet ledger entry. Attendance is capped by the club's registered supporters and tier capacity (5,000 to 70,000); default ticket price is 25 coins.
+- Added weekly stadium upkeep at 250 coins per stadium level, processed by the existing weekly payroll job. Unpaid upkeep is carried separately from salary debt and retried on later payroll runs.
+- Dashboard now shows weekly venue upkeep, outstanding maintenance debt and the ticket revenue rule. Wallet history includes match ticket income and stadium maintenance debits.
+- SQL verification passed for tier-1 (5,000 attendance / 125,000 coins), tier-9 (70,000 / 1,750,000 coins), zero supporters (zero revenue), and exactly one installed fixture trigger.
+- No active clubs are currently present, so an actual club wallet credit and scheduled debit could not be exercised end-to-end. Browser CI still needs to finish.

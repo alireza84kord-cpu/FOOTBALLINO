@@ -24,11 +24,21 @@ async function mockSupabase(page){
   if(path==='/functions/v1/username-signup'){const body=route.request().postDataJSON();state.signupPayload=body;if(body.club_name==='English Club')return json({error:'INVALID_CLUB_NAME'},400);if(body.username==='qa_existing')return json({error:'USERNAME_TAKEN'},409);if(body.phone==='+989121234568')return json({error:'PHONE_TAKEN'},409);if(body.password==='short1')return json({error:'INVALID_PASSWORD'},400);return json({session,user_id:user.id},201);}
   if(path==='/rest/v1/app_settings')return json({support_contact_url:'https://support.example.test/contact',support_contact_label:'ارتباط با پشتیبانی'});
   if(path==='/rest/v1/wallets')return json(state.wallet);
-  if(path==='/rest/v1/clubs')return json(state.club);
+  if(path==='/rest/v1/clubs')return json(u.searchParams.get('select')==='id,name,owner_id'?[state.club]:state.club);
+  if(path==='/rest/v1/league_divisions')return json([{id:'44444444-4444-4444-8444-444444444444',name:'لیگ برتر',tier:1,club_limit:10,is_active:true,promotion_slots:0,relegation_slots:0}]);
+  if(path==='/rest/v1/league_seasons')return json([{id:'55555555-5555-4555-8555-555555555555',division_id:'44444444-4444-4444-8444-444444444444',season_no:1,status:'scheduled',league_divisions:{name:'لیگ برتر',tier:1}}]);
+  if(path==='/rest/v1/league_entries')return json([]);
+  if(path==='/rest/v1/league_fixtures')return json([]);
+  if(path==='/rest/v1/league_season_history')return json([]);
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
+  if(path==='/rest/v1/social_follows'){if(method==='POST'){state.socialFollowPayload=route.request().postDataJSON();return json({})}if(method==='DELETE'){state.socialUnfollow=true;return json({})}return json([])}
+  if(path==='/rest/v1/social_posts'){if(method==='POST'){state.socialPostPayload=route.request().postDataJSON();return json({})}return json([{id:'99999999-9999-4999-8999-999999999999',club_id:'88888888-8888-4888-8888-888888888888',body:'نوشته آزمایشی باشگاه حریف',created_at:new Date().toISOString(),club:{name:'باشگاه حریف'},comments:[]}])}
+  if(path==='/rest/v1/social_comments'){if(method==='POST'){state.socialCommentPayload=route.request().postDataJSON();return json({})}return json([])}
   if(path==='/rest/v1/market_listings')return json([]);
+  if(path==='/rest/v1/market_offers')return json([]);
+  if(path==='/rest/v1/player_contracts')return json([]);
   if(path==='/rest/v1/wallet_transactions')return json([]);
   if(path==='/rest/v1/rpc/footballino_purchase_stadium'){
    const a=route.request().postDataJSON();state.stadiumRpcCalled=true;state.stadiumRpcArgs=a;const p=state.prices[a.p_target_level-1];
@@ -53,7 +63,7 @@ try{
  authPage.on('response',r=>{if(r.status()>=400)errors.push('auth HTTP '+r.status()+' '+r.url())});
  await mockSupabase(authPage);
  await authPage.goto(base+'/auth.html',{waitUntil:'commit'});
- await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,undefined,{timeout:10000});
  await authPage.setViewportSize({width:320,height:760});
  assert.equal(await authPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Auth page must not overflow on narrow mobile');
  await authPage.setViewportSize({width:390,height:844});
@@ -80,7 +90,7 @@ try{
  errors.length=0;
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ try{await authPage.waitForURL('**/index.html',undefined,{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.reload({waitUntil:'commit'});
  await authPage.waitForTimeout(300);
@@ -91,7 +101,7 @@ try{
  registerPage.on('pageerror',e=>errors.push('register: '+e.message));
  await mockSupabase(registerPage);
  await registerPage.goto(base+'/auth.html',{waitUntil:'commit'});
- await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,undefined,{timeout:10000});
  await registerPage.locator('#registerTab').click();
  const signupFields=['#clubName','#registerUsername','#registerPassword','#phone'];
  assert.equal(await registerPage.locator('#registerForm input').count(),4,'Registration must contain exactly four fields');
@@ -117,7 +127,7 @@ try{
  assert.match(await registerPage.locator('#authStatus').textContent(),/شماره موبایل واردشده معتبر نیست/,'Invalid phone must be rejected');
  await registerPage.locator('#phone').fill('09121234567');
  await registerPage.locator('#registerSubmit').click();
- await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
+ await registerPage.waitForURL('**/index.html',undefined,{timeout:15000,waitUntil:'commit'});
  assert.ok(registerPage.url().endsWith('index.html'),'Four-field no-SMS signup must create a session and enter the game');
  assert.deepEqual(Object.keys(state.signupPayload).sort(),['club_name','password','phone','username'],'Signup must send exactly four fields');
  assert.equal(state.signupPayload.phone,'+989121234567','Iranian mobile must normalize to E.164');
@@ -141,12 +151,36 @@ try{
  assert.equal(await page.locator('#pitch').count(),1);
  assert.equal(await page.locator('#startBtn').count(),1);
  assert.equal(await page.locator('#squadList .player-row').count(),11);
+ assert.equal(await page.locator('#marketOffers').count(),1,'Transfer offer inbox should render');
+ assert.equal(await page.locator('#playerContracts').count(),1,'Player contract list should render');
+ assert.equal(await page.locator('#contractSaveBtn').count(),1,'Contract renewal action should be available');
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
- await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
- assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
+ const mocapRuntime=await page.evaluate(()=>({status:window.FOOTBALLINO_ANIMATION_PACK_STATUS??null,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP??null,playerCount:window.FOOTBALLINO_3D_PLAYER_COUNT??null}));
+ assert.deepEqual(mocapRuntime.status,{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Unexpected soccer mocap runtime state: '+JSON.stringify(mocapRuntime));
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_PLAYER_COUNT),22,'All 22 3D player models must be created');
+ let liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
+ assert.ok(liveState,'Match simulation state must be published to the 3D renderer');
+ assert.equal(liveState.players.length,22,'Match engine must publish all 22 player entities');
+ const assertMatchState=state=>{assert.equal(state.players.length,22,'Live match must retain exactly 22 active player slots');assert.equal(new Set(state.players.map(p=>p.id)).size,22,'Player IDs must remain unique after substitutions');assert.equal(state.players.filter(p=>p.team===0).length,11,'Home team must retain 11 player slots');assert.equal(state.players.filter(p=>p.team===1).length,11,'Away team must retain 11 player slots');for(const p of state.players){assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y),'Player coordinates must stay finite');assert.ok(p.x>=0&&p.x<=1000&&p.y>=0&&p.y<=525,'Player must remain inside pitch bounds');}assert.ok(Number.isFinite(state.ball.x)&&Number.isFinite(state.ball.y),'Ball coordinates must stay finite');};
+ assertMatchState(liveState);
+ if(!liveState.running){await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true,undefined,{timeout:12000,polling:100});}
+ await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true,undefined,{timeout:5000});
+ liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
+ const beforeMove=liveState.players.map(p=>[p.x,p.y]);
+ await page.waitForTimeout(900);
+ const afterMove=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
+ const maxPlayerMovement=afterMove.players.reduce((max,p,i)=>Math.max(max,Math.hypot(p.x-beforeMove[i][0],p.y-beforeMove[i][1])),0);assert.ok(maxPlayerMovement>.01,'AI players must move during live simulation; maximum observed displacement='+maxPlayerMovement);
+ assertMatchState(afterMove);
+ await page.locator('#pauseBtn').click();
+ await page.waitForTimeout(120);
+ assert.equal(await page.evaluate(()=>window.__FOOTBALLINO_STATE__.running),false,'Pause must stop the match simulation');
+ await page.locator('#pauseBtn').click();
+ await page.waitForTimeout(120);
+ assert.equal(await page.evaluate(()=>window.__FOOTBALLINO_STATE__.running),true,'Resume must restart the match simulation');
+
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
- await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,undefined,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);
@@ -176,14 +210,43 @@ try{
  assert.equal(state.club.stadium_level,2,'Server-side stadium purchase was not called');
  assert.equal(state.wallet.coins,75000,'Server wallet was not debited');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
- await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),undefined,{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
- await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
+ await page.waitForURL('**/auth.html',undefined,{timeout:10000,waitUntil:'commit'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).length),0,'Logout must clear the persisted session');
  await page.close();
+
+ const league=await browser.newPage({viewport:{width:390,height:844}});
+ league.on('pageerror',e=>errors.push('league: '+e.message));
+ await league.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(league);
+ await league.goto(base+'/league.html',{waitUntil:'commit'});
+ await league.waitForFunction(()=>document.querySelector('#leagueApp .league-hero')!==null,undefined,{timeout:10000});
+ assert.equal(await league.locator('#leagueApp .league-hero').count(),1,'League dashboard should render');
+ assert.equal(await league.locator('#leagueApp #joinLeague').count(),1,'A club without an entry should be able to join the league');
+ assert.match(await league.locator('#leagueApp').textContent(),/لیگ برتر/,'The seeded first division should be visible');
+ assert.equal(await league.locator('#leagueApp #startLeague').count(),0,'Season must not start before the group has ten clubs');
+ await league.close();
+
+ const social=await browser.newPage({viewport:{width:390,height:844}});
+ social.on('pageerror',e=>errors.push('social: '+e.message));
+ await social.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(social);
+ await social.goto(base+'/social.html',{waitUntil:'commit'});
+ await social.waitForFunction(()=>document.querySelector('.social-post')!==null,undefined,{timeout:10000});
+ assert.equal(await social.locator('.social-post').count(),1,'Social feed should render a public club post');
+ await social.locator('[data-follow="88888888-8888-4888-8888-888888888888"]').click();
+ assert.equal(state.socialFollowPayload.followed_club_id,'88888888-8888-4888-8888-888888888888','Follow action must target the selected club');
+ await social.locator('#postBody').fill('خبر جدید از باشگاه آزمایشی');
+ await social.locator('#publishPost').click();
+ assert.equal(state.socialPostPayload.body,'خبر جدید از باشگاه آزمایشی','Social composer must publish the post body');
+ await social.locator('form[data-comment] input').fill('دیدگاه آزمایشی');
+ await social.locator('form[data-comment] button').click();
+ assert.equal(state.socialCommentPayload.body,'دیدگاه آزمایشی','Social comment must be sent to the backend');
+ await social.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
  admin.on('pageerror',e=>errors.push('admin: '+e.message));

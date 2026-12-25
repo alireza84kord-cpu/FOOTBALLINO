@@ -1,34 +1,72 @@
 # Footballino motion-capture and animation assets
 
-## Licensing and acquisition status
+## 21-clip soccer pack
 
-- **Soccer mocap pack (21 clips, Anderson Rohr):** acquired through a verified $0 Gumroad checkout on 2026-12-25; archive `Mocap_Pack_05_Soccer.zip` (129.5 MB), FBX at 60 fps with Rokoko Default, iClone and UE5 Manny skeleton variants. Gumroad confirmed the free order and emailed the delivery details. The archive has **not yet been imported into this repository, inspected, retargeted or runtime-validated**.
-- **CC0 starter pack (35 humanoid game animations, KinemIQ/Quaternius):** free for commercial use under CC0 1.0. This is a general game-animation pack, **not a soccer-specific motion-capture pack**. Eight useful locomotion/recovery/jump clips have been downloaded into `assets/3d/animations/kinemiq-cc0/` and wired to the match runtime.
-- **Rokoko sports pack (12 clips):** free for commercial projects, FBX, Mixamo skeleton; access requires a registration form. Not downloaded.
-- **167-clip paid pack:** not purchased and will not be purchased without explicit budget approval.
+The user supplied `Mocap_Pack_05_Soccer.zip`. Its archive was opened successfully and contains 21 soccer-specific motion clips in three FBX skeleton variants:
 
-## Imported CC0 clips
+- `mocap/Rokoko_Default/`
+- `mocap/iClone/`
+- `mocap/UE5/`
 
-- Idle relaxed
-- Jog forward
-- Sprint
-- Walk forward
-- Get up from ground
-- Jump take-off
-- Jump in air
-- Jump landing
+The runtime integration targets the Rokoko Default FBX variant. The 21 source clips are:
 
-The upstream animations use a 66-bone humanoid rig. Footballino's match-player GLBs use a 53-bone rig. The runtime maps animation tracks to matching bone names case-insensitively, drops unmatched helper/finger tracks, and keeps quaternion tracks so the match simulation remains responsible for player world-position and ball movement. Each imported clip is attached to each home/away player mixer when its model becomes ready.
+1. Dribble 01
+2. Dribble 02
+3. Dribble 03
+4. Juggling 01
+5. Juggling 02
+6. Juggling 03
+7. Throw-in
+8. Side-foot kick
+9. Power kick
+10. Penalty kick 01
+11. Penalty kick 02
+12. Goal celebration 01
+13. Goal celebration 02
+14. Goal celebration 03
+15. Goalkeeper save 01
+16. Goalkeeper save 02
+17. Goalkeeper save 03
+18. Defending 01
+19. Defending 02
+20. Yellow card
+21. Yellow and red card
 
-## Import and validation pipeline
+## Runtime integration
 
-1. Preserve the original source archive and CC0 license notice.
-2. Inspect the source skeleton and clip names before importing.
-3. Retarget each clip to both match-player rigs and validate root motion, foot contact, facing direction and scale.
-4. Use looping clips for idle/jog/walk and one-shot clips for recovery/jump/event actions.
-5. Blend transitions and enforce one active locomotion state per player; event clips must not remain in an infinite loop.
-6. Test all 22 players on mobile and desktop, including low-performance fallback.
+`match3d.js` now uses Three.js `FBXLoader` for the 21 named FBX clips and connects them to the existing player `AnimationMixer` pipeline. It normalizes common Mixamo/Rokoko bone-name prefixes, keeps quaternion bone tracks, and intentionally drops FBX root-position tracks so the match simulation remains authoritative for world movement and ball interaction.
 
-## Runtime status
+The clips are mapped to football events/states:
 
-The current Three.js match scene has an external GLB animation loader and a retargeter for the eight CC0 clips above. The bundled player GLBs also contain 15 prototype clips; project documentation identifies those clips as procedural rather than real mocap. The 21-clip soccer-specific real mocap pack has been acquired at $0, but its archive is not yet present in this repository. Do not report soccer mocap integration as complete until the FBX archive is inspected, converted/retargeted to Footballino's rig, and validated on all 22 players in a live match.
+- Dribble clips → ball carrier
+- Side-foot kick → pass/kick
+- Power kick → shot
+- Penalty clips → penalty action alias
+- Goal celebrations → goal event
+- Goalkeeper saves → save event
+- Defending clips → tackle/defending event
+- Card clips → yellow/red-card events
+- Juggling and throw-in → callable action aliases
+
+The runtime exposes `window.FOOTBALLINO_ANIMATION_PACK_STATUS` with loaded/retargeted/retargetedRigs/expectedRetargets/total/ready/enabled values and records missing FBX URLs in `window.FOOTBALLINO_MOCAP_ERRORS`. Existing GLB/procedural animations remain as fallbacks when a clip or rig cannot be loaded.
+
+## Required asset placement
+
+The archive's FBX binaries are not committed in this code change. Extract the 21 files from `mocap/Rokoko_Default/` into:
+
+`assets/3d/mocap/Rokoko_Default/`
+
+Keep the filenames unchanged. The application must be served from the repository root over HTTP(S), not opened through `file://`. After the 21 files are present, set `window.FOOTBALLINO_ENABLE_SOCCER_MOCAP = true` before `match3d.js` runs. The pack is intentionally disabled by default while the FBX binaries are absent, preventing 21 failed network requests.
+
+## Validation status
+
+- Archive readability and the 21 clip filenames: verified.
+- Runtime FBX loader, manifest, event aliases and fallback wiring: committed on the feature branch.
+- FBX-to-GLB bone compatibility: **not yet validated**. The source FBX binaries must be placed at the paths above and the browser runtime must report all 21 clips loaded and retargeted.
+- Foot contact, facing direction, root-motion drift, transition quality, 22-player performance and real Android FPS: **pending live browser/device testing**.
+
+Do not mark the 21 mocap clips fully integrated until the runtime status is ready and the visual checks pass on both home and away player rigs.
+
+## Existing CC0 locomotion pack
+
+The eight general-purpose CC0 clips under `assets/3d/animations/kinemiq-cc0/` remain available as fallback locomotion/recovery animations. They are not soccer-specific motion capture and must not be described as such.

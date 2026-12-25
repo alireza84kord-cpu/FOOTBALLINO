@@ -45,3 +45,9 @@
 این مخزن هنوز یک نمونهٔ فرانت‌اند است و داده‌ها در `localStorage` همان مرورگر ذخیره می‌شوند. پنل فعلی احراز هویت مدیر، چندکاربره، پایگاه‌دادهٔ مشترک، ثبت تراکنش سمت سرور، بازار آنلاین واقعی یا اتصال پرداخت ندارد. تغییر موجودی در ابزار مرورگر قابل دست‌کاری است؛ بنابراین نباید برای پول واقعی یا اقتصاد آنلاین منتشر شود.
 
 برای نسخهٔ عمومی باید احراز هویت و نقش مدیر، API سمت سرور، پایگاه‌دادهٔ تراکنش‌ها، کنترل اتمیک موجودی و جلوگیری از تقلب پیاده‌سازی شود. منطق قیمت‌گذاری و جدول قیمت‌ها برای انتقال به آن backend آماده و مستقل نگه داشته شده‌اند.
+
+
+## Stadium match-day economy
+- Home fixtures credit the home club after the fixture first transitions to `played` or `forfeit`. Attendance is `min(supporters, stadium capacity)`; capacities follow the nine stadium tiers (5,000 / 9,000 / 15,000 / 22,000 / 30,000 / 38,000 / 46,000 / 56,000 / 70,000).
+- Default ticket price: 25 coins per attendee. The value is stored in `economy_config.ticket_price_coins`.
+- Weekly stadium maintenance: `stadium level × 250 coins`, stored as `economy_config.stadium_weekly_maintenance_per_level`. It is collected by the weekly payroll job; insufficient balance leaves a separate maintenance debt.

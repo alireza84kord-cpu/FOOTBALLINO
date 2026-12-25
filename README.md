@@ -28,6 +28,20 @@
 ## پنل مدیریت اقتصاد
 پس از فعال‌سازی نقش مدیر، فایل `admin.html` را باز کنید. قیمت سکه و الماس هر ۹ سطح ورزشگاه، پارامترهای قیمت‌گذاری بازیکنان و اطلاعات تماس پشتیبانی از این صفحه در پایگاه‌دادهٔ مشترک ذخیره می‌شوند. موجودی کیف پول در این صفحه فقط خواندنی است. جزئیات در `docs/ECONOMY.md` آمده است.
 
+## لیگ آنلاین و هرم رقابت‌ها
+
+صفحهٔ لیگ از مسیر `league.html` در دسترس است و اطلاعات جدول، برنامه، دسته‌ها و تاریخچه را از Supabase می‌خواند.
+
+- هر گروه ۱۰ باشگاه دارد؛ قرعه‌کشی رفت‌وبرگشت ۹ دور و ۴۵ مسابقه تولید می‌کند؛ در هر دور ۵ مسابقه برگزار می‌شود.
+- برنامه در روزهای شنبه تا پنجشنبه و ساعت محلی تهران بین ۱۴:۰۰ تا ۱۹:۵۹ تنظیم می‌شود؛ بعضی روزها دو دور و بعضی روزها یک دور دارند.
+- ثبت نتیجهٔ دور بعد تا تکمیل همهٔ بازی‌های دور قبل مسدود است.
+- جدول زنده با ترتیب امتیاز، تفاضل گل، رودررو و سپس کارت زرد محاسبه می‌شود.
+- شروع فصل، ثبت نتایج مسابقه‌ها (با قفل ترتیب دورها) و بستن فصل فقط از طریق RPCهای امن مدیر انجام می‌شود؛ جدول نهایی و افتخارات فصل در پایگاه‌داده آرشیو می‌شوند.
+- خروج باشگاه از لیگ، حضور آن در فصل جاری را حذف نمی‌کند؛ باشگاه پس از تکمیل فصل وارد فصل بعد نمی‌شود.
+- مقصد صعود و سقوط بین گروه‌های پیکربندی‌شدهٔ طبقات مختلف توزیع می‌شود.
+
+در دیتابیس فعلی، لیگ برتر و فصل اول ساخته شده‌اند. تولید برنامه به حضور ۱۰ باشگاه در گروه و اجرای فرمان مدیر نیاز دارد. مدیر می‌تواند از خود صفحهٔ لیگ گروه‌ها و طبقات پایین‌تر را تعریف کند؛ هر گروه ظرفیت ۱۰ تیم دارد و سهمیه‌های صعود و سقوط جداگانه تنظیم می‌شوند. تعداد و نام گروه‌ها به‌صورت پیش‌فرض حدس زده نشده است.
+
 ## دارایی‌های سه‌بعدی
 دارایی‌های دانلودشده و مجوزها در `assets/3d/DOWNLOADED_ASSETS.md` و `assets/3d/THIRD_PARTY_ASSETS.md` ثبت شده‌اند. بستهٔ زمین و امکانات باشگاه ۷۲ مدل CC0 دارد؛ مدل‌های بازیکن و ورزشگاه نیز در پوشهٔ دارایی‌ها قرار دارند.
 
@@ -38,7 +52,7 @@
 - این نسخه یک SPA ایستا است و توکن نشست را در فضای ذخیره‌سازی مدیریت‌شدهٔ Supabase JS مرورگر نگه می‌دارد، نه کوکی HttpOnly؛ برای الزام کوکی HttpOnly باید یک BFF/SSR و عبور همهٔ درخواست‌های حساس از سرور مستقر شود.
 - شماره موبایل هنگام ثبت‌نام پیامک نمی‌شود و `phone_verified=false` باقی می‌ماند؛ شماره در پروفایل یکتا و از سمت کاربر غیرقابل‌ویرایش است. نشانی پشتیبانی را مدیر از پنل ثبت می‌کند.
 - ۹ سطح ورزشگاه اکنون ۹ ظاهر مستقل دارند: ۷ مدل GLB و ۲ ورزشگاه اختصاصی رویه‌ای؛ سطح ۸ از مدل معماری سنگین‌تر استفاده می‌کند و باید روی گوشی‌های ضعیف از نظر حافظه و FPS بررسی شود.
-- بازیکنان زنده همچنان از GLBهای ریگ‌شده استفاده می‌کنند. مدل‌های استاتیک CC0 بازیکن، مربی، پزشک و داور به کتابخانه افزوده شده‌اند؛ مربی و پزشک در حاشیهٔ زمین نمایش داده می‌شوند. این مدل‌ها اسکن فوتورئال نیستند و جایگزین بازیکنان ریگ‌شده نمی‌شوند. بستهٔ ۲۱ کلیپی فوتبال موشن‌کپچر واقعی است، اما برای دریافت رایگان به ایمیل در Gumroad نیاز دارد و هنوز retarget و در موتور ادغام نشده است.
+- بازیکنان زنده از GLBهای ریگ‌شده استفاده می‌کنند. مدل‌های استاتیک CC0 بازیکن، مربی، پزشک و داور نیز در کتابخانه هستند. لودر FBX و نگاشت ۲۱ حرکت اختصاصی فوتبال به رویدادهای مسابقه در شاخهٔ توسعه اضافه شده‌اند؛ فایل‌های FBX هنوز باید در مسیر مستندشده قرار گیرند و retarget روی هر دو ریگ میزبان/میهمان و دستگاه واقعی اعتبارسنجی شود. جزئیات در `assets/3d/mocap/README.md` است.
 - تماشاگران عمدتاً رویه‌ای هستند و مدل ایستای تشویق‌کننده به‌عنوان جزئیات نزدیک افزوده شده است.
 - تست Chromium در CI وجود دارد؛ تست روی گوشی واقعی Android، عملکرد حرارتی و FPS دستگاه‌های ضعیف هنوز باید انجام شود.
 - تمرین و درمان پایه از طریق RPC امن سرور انجام می‌شوند؛ سامانه کامل مصدومیت‌های مسابقه، تقویم پزشکی، برنامه تمرینی چندروزه و پیشرفت بلندمدت هنوز نیاز به توسعه دارد.
@@ -49,3 +63,35 @@
 - اعتبارسنجی سربرگ GLBها و دارایی‌های بسته‌شده
 - تست واحد منطق اقتصاد و خرید ورزشگاه
 - تست مرورگر Chromium برای ورود و ماندگاری نشست، ثبت‌نام چهار‌فیلدی بدون پیامک، بازیابی پشتیبانی، خروج و پاک‌شدن نشست، صحنهٔ سه‌بعدی، فهرست ۲۲ بازیکن، کیف پول، بازار، تمرین، درمان، ریکاوری و قیمت‌گذاری پنل
+
+
+## Transfer market and player contracts
+
+- Public active player listings with instant purchase or negotiated offers.
+- Buyers can send offers in the listing currency and propose weekly wage and a 30–730 day contract.
+- Sellers can accept or reject incoming offers; buyers can withdraw pending offers.
+- Offer acceptance is a single database transaction: it locks the offer/listing, validates ownership and funds, transfers the player, settles both wallets, records the ledger entries, closes competing offers and activates the agreed player contract.
+- Offers expire after 72 hours; expired offers are displayed as expired and stale offers are closed before a replacement bid from the same club.
+- Player contracts store weekly wage, signing date and expiry; clubs can renew/update contract terms.
+- New players and player transfers receive a default 180-day contract. Weekly wage is currently recorded as a contract term; automatic weekly payroll is not yet enabled.
+- New tables have RLS enabled; offer records are readable only by buyer/seller clubs and contracts only by the owning club. Mutations use authenticated server-side RPC functions.
+
+
+## Knockout cup
+
+- A dedicated cup page is available at `cup.html` and linked from the main club dashboard and league hub.
+- Admins can create a cup; all active clubs are entered automatically.
+- The bracket expands to the next power of two; unpaired clubs receive a first-round bye and are advanced into the next bracket slot.
+- Admins record results; tied matches require a non-tied penalty shootout score.
+- Winners advance to the next round; the final winner is stored as the cup champion.
+- Cup, entry and fixture tables have RLS enabled and are read-only to authenticated clients. Mutations are guarded by admin-only SECURITY DEFINER RPCs.
+- A live cup was not seeded in the test database because it currently has no active clubs. End-to-end result progression needs a multi-club test dataset.
+
+
+## مسابقات دوستانه
+
+- صفحهٔ `friendly.html` برای ارسال و مدیریت دعوت‌نامهٔ بازی دوستانه اضافه شده است.
+- دعوت به باشگاه فعال، تعیین زمان بین ۳۰ دقیقه تا ۳۰ روز آینده و پیام کوتاه اختیاری.
+- دعوت‌شونده می‌تواند درخواست را قبول یا رد کند؛ درخواست‌دهنده می‌تواند درخواست در انتظار را لغو کند.
+- هر دو باشگاه فقط مسابقات و دعوت‌نامه‌های مربوط به خود را می‌بینند؛ جدول مستقل با RLS فعال است و عملیات از RPCهای اعتبارسنجی‌شده انجام می‌شود.
+- اتصال نتیجه و اجرای مسابقه به موتور شبیه‌سازی هنوز مرحلهٔ بعدی است؛ نتیجهٔ دستی به بازیکنان ارائه نشده تا از دستکاری نتایج جلوگیری شود.

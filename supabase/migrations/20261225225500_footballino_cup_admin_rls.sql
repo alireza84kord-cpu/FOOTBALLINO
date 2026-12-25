@@ -1,0 +1,14 @@
+alter function public.footballino_admin_create_cup(text,text) security invoker;
+alter function public.footballino_cup_record_result(uuid,int,int,int,int) security invoker;
+grant insert on public.cup_competitions,public.cup_entries,public.cup_fixtures to authenticated;
+grant update on public.cup_fixtures,public.cup_competitions to authenticated;
+drop policy if exists cup_competitions_admin_insert on public.cup_competitions;
+create policy cup_competitions_admin_insert on public.cup_competitions for insert to authenticated with check(public.footballino_is_admin() and created_by=auth.uid());
+drop policy if exists cup_competitions_admin_update on public.cup_competitions;
+create policy cup_competitions_admin_update on public.cup_competitions for update to authenticated using(public.footballino_is_admin()) with check(public.footballino_is_admin());
+drop policy if exists cup_entries_admin_insert on public.cup_entries;
+create policy cup_entries_admin_insert on public.cup_entries for insert to authenticated with check(public.footballino_is_admin());
+drop policy if exists cup_fixtures_admin_insert on public.cup_fixtures;
+create policy cup_fixtures_admin_insert on public.cup_fixtures for insert to authenticated with check(public.footballino_is_admin());
+drop policy if exists cup_fixtures_admin_update on public.cup_fixtures;
+create policy cup_fixtures_admin_update on public.cup_fixtures for update to authenticated using(public.footballino_is_admin()) with check(public.footballino_is_admin());

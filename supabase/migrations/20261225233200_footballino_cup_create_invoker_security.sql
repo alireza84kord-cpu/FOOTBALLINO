@@ -1,0 +1,1 @@
+alter function public.footballino_admin_create_cup(text,text) security invoker;
