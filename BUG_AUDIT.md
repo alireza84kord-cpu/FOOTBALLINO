@@ -102,3 +102,10 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Added static regression checks to CI. The latest CI runs were still in progress when this audit was written; do not mark the new browser/static suite passed until Actions completes.
 - Scope boundary: staff effects and payroll are not wired into training/medical/economy yet. No real multi-user test can run because the project currently has no active club rows.
 - Security Advisor reports the expected generic SECURITY DEFINER RPC warning for the new authenticated RPCs, alongside the existing alliance RPCs. These functions are intentionally callable by authenticated owners and perform explicit auth/ownership checks; anon execution is revoked. Review the function bodies and policy tests before production.
+
+## Follow-up audit — staff effects and payroll
+- Enabled pg_cron and scheduled `footballino-weekly-payroll` for Sundays at 00:00 UTC. Verified the cron job exists.
+- Added per-club finance state with payroll cursor and outstanding debt; payroll includes active player-contract wages and active staff wages. Insufficient balance leaves the amount as debt rather than silently losing it.
+- Restricted the client-facing payroll settlement RPC to the authenticated user's own active club. The global cron processor remains private and is not executable by client roles.
+- Coach tiers increase training gains; doctor tiers reduce treatment cost. UI displays weekly wage estimates, payroll debt, and actual training/treatment result values.
+- No live club accounts exist in this Supabase project (zero active clubs at audit time), so player training, injury treatment, and real wallet debits could not be exercised end-to-end against a real club. Static and SQL-level checks are being run.
