@@ -29,6 +29,12 @@ The upstream animations use a 66-bone humanoid rig. Footballino's match-player G
 5. Blend transitions and enforce one active locomotion state per player; event clips must not remain in an infinite loop.
 6. Test all 22 players on mobile and desktop, including low-performance fallback.
 
+## Synchronized match simulation
+
+- A shared physics core now integrates ball velocity with frame-rate-independent rolling drag and spin curve, separates overlapping player capsules, and arbitrates loose-ball claims.
+- The 2D simulation publishes per-player velocity plus ball velocity/spin/target to the 3D scene. The 3D scene derives locomotion intent from simulation state and cross-fades action changes rather than treating animation as an independent source of movement.
+- Passes, shots, crosses and dribbles now emit explicit match events; the 3D ball's arc responds to simulated ball speed. Collision separation runs across the 22 active players each simulation frame.
+
 ## Runtime status
 
 The current Three.js match scene has an external GLB animation loader and a retargeter for the eight CC0 clips above. The bundled player GLBs also contain 15 prototype clips; project documentation identifies those clips as procedural rather than real mocap. The 21-clip soccer-specific real mocap pack has been acquired at $0, but its archive is not yet present in this repository. Do not report soccer mocap integration as complete until the FBX archive is inspected, converted/retargeted to Footballino's rig, and validated on all 22 players in a live match.
