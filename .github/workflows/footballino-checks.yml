@@ -40,6 +40,7 @@ jobs:
           node --check --input-type=module < league-live.js
           node --check --input-type=module < social-live.js
           node --check scripts/social-test.mjs
+          node --check scripts/staff-academy-test.mjs
           node --check scripts/league-test.cjs
           deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts
       - name: Check HTML and engine wiring
@@ -47,6 +48,7 @@ jobs:
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
           node scripts/league-test.cjs
+          node scripts/staff-academy-test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
