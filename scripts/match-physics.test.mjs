@@ -18,6 +18,13 @@ test('player separation prevents overlapping teammates and opponents',()=>{
  const n=physics.separatePlayers(p,{width:1000,height:525});
  assert.ok(n>0);assert.ok(Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)>=22.9);
 });
+test('player collision transfers normal momentum instead of allowing ghosting',()=>{
+ const a={x:100,y:100,vx:60,vy:0},b={x:120,y:100,vx:-60,vy:0};
+ physics.separatePlayers([a,b],{width:1000,height:525,restitution:.12});
+ assert.ok(a.vx<b.vx,'the approaching players must exchange normal momentum');
+ assert.ok(a.vx<60&&b.vx>-60,'collision must reduce the closing speed');
+ assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=22.9,'collision must resolve body overlap');
+});
 test('loose ball can only be claimed inside radius and below speed threshold',()=>{
  const ball={x:10,y:10,vx:0,vy:0},p=[{id:1,x:15,y:10},{id:2,x:80,y:10}];
  assert.equal(physics.claimLooseBall(ball,p)?.id,1);
