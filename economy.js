@@ -1,0 +1,23 @@
+(() => {
+'use strict';
+const SETTINGS_KEY='footballino-economy-settings-v1',WALLET_KEY='footballino-wallet-v1';
+const DEFAULTS={stadiumPrices:[{coins:0,diamonds:0},{coins:25000,diamonds:10},{coins:60000,diamonds:20},{coins:120000,diamonds:35},{coins:220000,diamonds:60},{coins:350000,diamonds:90},{coins:520000,diamonds:130},{coins:750000,diamonds:180},{coins:1000000,diamonds:250}],playerPricing:{basePrice:2500,ratingExponent:2.15,primeAge:27,agePenaltyPercent:1.8,potentialPremiumPercent:30,minimumPrice:250}};
+const copy=v=>JSON.parse(JSON.stringify(v));
+function readJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):copy(fallback)}catch{return copy(fallback)}}
+const num=(v,d,min=0,max=Number.MAX_SAFE_INTEGER)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):d};
+function getSettings(){
+ const s=readJson(SETTINGS_KEY,DEFAULTS),prices=Array.isArray(s.stadiumPrices)?s.stadiumPrices:DEFAULTS.stadiumPrices,p=s.playerPricing||{};
+ return {stadiumPrices:Array.from({length:9},(_,i)=>{const v=prices[i]||DEFAULTS.stadiumPrices[i];return {coins:Math.floor(num(v.coins,DEFAULTS.stadiumPrices[i].coins)),diamonds:Math.floor(num(v.diamonds,DEFAULTS.stadiumPrices[i].diamonds))}}),playerPricing:{basePrice:num(p.basePrice,2500,1),ratingExponent:num(p.ratingExponent,2.15,.5,4),primeAge:num(p.primeAge,27,16,40),agePenaltyPercent:num(p.agePenaltyPercent,1.8,0,10),potentialPremiumPercent:num(p.potentialPremiumPercent,30,0,200),minimumPrice:Math.floor(num(p.minimumPrice,250))}};
+}
+function saveSettings(next){
+ const old=getSettings(),prices=Array.from({length:9},(_,i)=>{const v=next.stadiumPrices?.[i]||old.stadiumPrices[i];return {coins:Math.floor(num(v.coins,0)),diamonds:Math.floor(num(v.diamonds,0))}}),p={...old.playerPricing,...(next.playerPricing||{})};
+ const clean={stadiumPrices:prices,playerPricing:{basePrice:num(p.basePrice,2500,1),ratingExponent:num(p.ratingExponent,2.15,.5,4),primeAge:num(p.primeAge,27,16,40),agePenaltyPercent:num(p.agePenaltyPercent,1.8,0,10),potentialPremiumPercent:num(p.potentialPremiumPercent,30,0,200),minimumPrice:Math.floor(num(p.minimumPrice,250))}};
+ try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(clean))}catch{return {ok:false,error:'ذخیره تنظیمات در این مرورگر ممکن نشد.'}}
+ window.dispatchEvent(new CustomEvent('footballino:economy-settings-change',{detail:clean}));return {ok:true,settings:getSettings()};
+}
+function getWallet(){const w=readJson(WALLET_KEY,{coins:100000,diamonds:100});return {coins:Math.floor(num(w.coins,100000)),diamonds:Math.floor(num(w.diamonds,100))}}
+function setWallet(w){const clean={coins:Math.floor(num(w.coins,0)),diamonds:Math.floor(num(w.diamonds,0))};try{localStorage.setItem(WALLET_KEY,JSON.stringify(clean));window.dispatchEvent(new CustomEvent('footballino:wallet-change',{detail:clean}));return {ok:true,wallet:clean}}catch{return {ok:false,error:'ذخیره موجودی ممکن نشد.'}}}
+function quotePlayer({overall=50,age=25,potential=overall}={}){const p=getSettings().playerPricing,rating=num(overall,50,1,100),years=num(age,25,15,50),upside=num(potential,rating,rating,100),ageFactor=Math.max(.35,1-Math.max(0,years-p.primeAge)*p.agePenaltyPercent/100),potentialFactor=1+((upside-rating)/100)*(p.potentialPremiumPercent/100);return Math.max(p.minimumPrice,Math.round(p.basePrice*Math.pow(rating/50,p.ratingExponent)*ageFactor*potentialFactor))}
+function purchaseStadium(currentLevel,targetLevel,currency='coins'){const current=Math.floor(num(currentLevel,1,1,9)),target=Math.floor(Number(targetLevel)||0);if(target!==current+1)return {ok:false,error:'فقط می‌توانی ورزشگاه را یک سطح بالاتر ارتقا بدهی.'};if(!['coins','diamonds'].includes(currency))return {ok:false,error:'واحد پرداخت نامعتبر است.'};const price=getSettings().stadiumPrices[target-1][currency];if(price<=0)return {ok:false,error:'برای این سطح، قیمت این واحد پول در پنل مدیریت تعیین نشده است.'};const wallet=getWallet();if(wallet[currency]<price)return {ok:false,error:'موجودی '+(currency==='coins'?'سکه':'الماس')+' کافی نیست.'};wallet[currency]-=price;const saved=setWallet(wallet);if(!saved.ok)return saved;try{localStorage.setItem('footballino-home-stadium-v1',String(target))}catch{return {ok:false,error:'ثبت سطح ورزشگاه ممکن نشد.'}}window.dispatchEvent(new CustomEvent('footballino:home-stadium-change',{detail:{level:target,currency,price}}));return {ok:true,level:target,currency,price,wallet}}
+window.FOOTBALLINO_ECONOMY={getSettings,saveSettings,getWallet,setWallet,quotePlayer,purchaseStadium,defaults:copy(DEFAULTS)};
+})();
