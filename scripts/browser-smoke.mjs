@@ -83,6 +83,9 @@ try{
  await authPage.locator('#loginSubmit').click();
  try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
+ await authPage.reload({waitUntil:'commit'});
+ await authPage.waitForTimeout(300);
+ assert.match(authPage.url(),/index\.html$/,'Persisted session must survive a browser reload');
  await authPage.close();
 
  const registerPage=await browser.newPage({viewport:{width:390,height:844}});
