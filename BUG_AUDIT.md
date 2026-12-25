@@ -73,3 +73,9 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Displayed computed player valuations on the squad list using the same shared pricing function.
 - Added economy regression tests and expanded Chromium tests for the 3D boot, stadium purchase, wallet deduction and admin price persistence.
 - Important: this is still browser-local `localStorage`, not secure server-side economy. It is not multi-user, does not authenticate administrators and must not be used for real payments until a backend transaction ledger and authorization layer exist.
+
+
+## CI verification after economy/admin work
+- Run `51756295658` completed successfully: static checks and Chromium runtime passed. The browser test booted the 3D scene, checked all 11 home squad price labels, bought a level-2 stadium using coins, verified wallet deduction, opened the admin page, checked all nine tiers and both currency inputs, changed a stadium price and verified persistence.
+- Run `51756353638` includes the atomic purchase and crowd initialization regression guard; its static-smoke job passed. Chromium job was still running at the time of this note.
+- Android physical-device testing remains outstanding. The local admin/economy prototype is not a secure backend.
