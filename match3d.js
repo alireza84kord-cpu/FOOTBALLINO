@@ -189,7 +189,7 @@ if(wrap){
   function buildProceduralSoccerClips(model){
     const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o)});
     const classify=name=>{const n=name.toLowerCase();if(/head|neck/.test(n))return'head';if(/spine|chest|torso/.test(n))return'torso';if(/hips|pelvis|root/.test(n))return'hips';if(/upperarm|arm.?up|shoulder/.test(n))return'upperArm';if(/lowerarm|forearm|elbow/.test(n))return'lowerArm';if(/thigh|upleg|upperleg/.test(n))return'thigh';if(/calf|shin|lowerleg/.test(n))return'calf';if(/foot|ankle|toe/.test(n))return'foot';return''};
-    const isLeft=name=>/(?:^|[_\\-.])(?:left|l)(?:$|[_\\-.])/i.test(name);const rig=bones.map(b=>({bone:b,role:classify(b.name),baseQuaternion:b.quaternion.clone()})).filter(x=>x.role);
+    const isLeft=name=>/(?:^|_)(?:left|l)(?:$|_)/i.test(name);const rig=bones.map(b=>({bone:b,role:classify(b.name),baseQuaternion:b.quaternion.clone()})).filter(x=>x.role);
     if(!rig.length)return[];
     const specs=[
       ['soccer_idle','idle',1.8],['soccer_walk','walk',1.0],['soccer_jog','run',.78],['soccer_sprint','sprint',.58],
