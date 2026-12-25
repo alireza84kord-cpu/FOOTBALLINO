@@ -1,0 +1,49 @@
+import { supabase } from './supabase-client.js';
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('fa-IR');
+let club=null,players=[],wallet=null,market=[];
+function msg(id,text,error=false){const el=$(id);if(el){el.textContent=text;el.classList.toggle('error',error)}}
+async function refresh(){
+ const [{data:{user},error:userError},{data:w,error:walletError},{data:c,error:clubError},{data:sp,error:priceError},{data:ec,error:configError}]=await Promise.all([
+  supabase.auth.getUser(),supabase.from('wallets').select('*').single(),supabase.from('clubs').select('*').single(),
+  supabase.from('stadium_prices').select('level,coins,diamonds').order('level'),
+  supabase.from('economy_config').select('*').eq('id','global').single()
+ ]);
+ if(userError)throw userError;if(walletError)throw walletError;if(clubError)throw clubError;if(priceError)throw priceError;if(configError)throw configError;
+ wallet=w;club=c;
+ const {data:p,error:playersError}=await supabase.from('players').select('*').eq('club_id',club.id).order('shirt_number');
+ if(playersError)throw playersError;players=p||[];
+ const {data:ml,error:marketError}=await supabase.from('market_listings').select('id,player_id,seller_club_id,asking_price,currency,status,created_at,players(full_name,role,overall,age,potential,shirt_number)').eq('status','active').order('created_at',{ascending:false}).limit(60);
+ if(marketError)throw marketError;market=ml||[];
+ const economy=window.FOOTBALLINO_ECONOMY;
+ if(economy){economy.saveSettings({stadiumPrices:sp.map(x=>({coins:x.coins,diamonds:x.diamonds})),playerPricing:{basePrice:ec.player_base_price,ratingExponent:ec.rating_exponent,primeAge:ec.prime_age,agePenaltyPercent:ec.age_penalty_percent,potentialPremiumPercent:ec.potential_premium_percent,minimumPrice:ec.minimum_price}});economy.setWallet({coins:w.coins,diamonds:w.diamonds})}
+ localStorage.setItem('footballino-home-stadium-v1',String(club.stadium_level));
+ localStorage.setItem('footballino-home-fans-v1',String(club.supporters));
+ window.dispatchEvent(new CustomEvent('footballino:home-stadium-change',{detail:{level:club.stadium_level}}));
+ window.dispatchEvent(new CustomEvent('footballino:home-fans-change',{detail:{fans:club.supporters}}));
+ const clubTitle=document.querySelector('.club-card b');if(clubTitle)clubTitle.textContent=club.name;
+ const clubSub=document.querySelector('.club-card small');if(clubSub)clubSub.textContent='باشگاه سطح '+club.stadium_level;
+ const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);
+ const fans=$('homeFans');if(fans)fans.value=club.supporters;
+ renderPlayerControls();renderMarket();
+ if(window.FOOTBALLINO_APPLY_CLOUD_SQUAD)window.FOOTBALLINO_APPLY_CLOUD_SQUAD(players);
+ window.FOOTBALLINO_CLOUD_STATE={user,club,players,wallet,market};
+ return {user,club,players,wallet,market};
+}
+function renderPlayerControls(){
+ const options=players.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.full_name)+' · '+p.shirt_number+'</option>').join('');
+ ['marketPlayer','trainingPlayer','medicalPlayer'].forEach(id=>{const el=$(id);if(el)el.innerHTML=options});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderMarket(){
+ const root=$('marketListings');if(!root)return;root.innerHTML='';
+ if(!market.length){root.textContent='هنوز بازیکنی در بازار ثبت نشده است.';return}
+ market.forEach(l=>{const card=document.createElement('article');card.className='market-row';const p=l.players||{};const title=document.createElement('b');title.textContent=p.full_name||'بازیکن';const detail=document.createElement('span');detail.textContent=(p.role||'')+' · قدرت '+(p.overall||'—')+' · سن '+(p.age||'—');const price=document.createElement('strong');price.textContent=fmt(l.asking_price)+' '+(l.currency==='coins'?'سکه':'الماس');const buy=document.createElement('button');buy.className='primary';buy.textContent='خرید بازیکن';buy.addEventListener('click',async()=>{buy.disabled=true;try{const {error}=await supabase.rpc('footballino_buy_player',{p_listing_id:l.id});if(error)throw error;msg('marketStatus','بازیکن با موفقیت به باشگاه اضافه شد.');await refresh()}catch(e){msg('marketStatus',friendly(e),true)}finally{buy.disabled=false}});card.append(title,detail,price,buy);root.append(card)});
+}
+function friendly(e){const s=e?.message||String(e);const map={INSUFFICIENT_FUNDS:'موجودی کافی نیست.',LISTING_NOT_FOUND:'این آگهی دیگر فعال نیست.',CANNOT_BUY_OWN_PLAYER:'نمی‌توانی بازیکن خودت را بخری.',PLAYER_NOT_OWNED:'این بازیکن متعلق به باشگاه تو نیست.',TRAINING_COOLDOWN:'این بازیکن امروز تمرین کرده است.',PLAYER_NEEDS_RECOVERY:'استقامت بازیکن پایین است؛ ابتدا ریکاوری کن.',PLAYER_NOT_INJURED:'این بازیکن مصدوم نیست.',ADMIN_REQUIRED:'دسترسی مدیر لازم است.'};return Object.keys(map).find(k=>s.includes(k))?map[Object.keys(map).find(k=>s.includes(k))]:s}
+document.addEventListener('click',async e=>{
+ const buy=e.target.closest('#buyStadiumBtn');if(buy){e.preventDefault();e.stopImmediatePropagation();buy.disabled=true;const target=Number($('stadiumTier')?.value),currency=$('stadiumCurrency')?.value||'coins';try{const {data,error}=await supabase.rpc('footballino_purchase_stadium',{p_target_level:target,p_currency:currency});if(error)throw error;msg('stadiumPurchaseMessage','ورزشگاه به سطح '+data.level+' ارتقا یافت. هزینه: '+fmt(data.price)+' '+(currency==='coins'?'سکه':'الماس'));await refresh();$('stadiumTier').value=String(data.level)}catch(err){msg('stadiumPurchaseMessage',friendly(err),true)}finally{buy.disabled=false}}
+},true);
+$('marketListBtn')?.addEventListener('click',async()=>{const btn=$('marketListBtn');btn.disabled=true;try{const {data,error}=await supabase.rpc('footballino_create_listing',{p_player_id:$('marketPlayer').value,p_price:Number($('marketPrice').value),p_currency:$('marketCurrency').value});if(error)throw error;msg('marketStatus','بازیکن در بازار قرار گرفت.');await refresh()}catch(e){msg('marketStatus',friendly(e),true)}finally{btn.disabled=false}});
+$('trainingBtn')?.addEventListener('click',async()=>{const btn=$('trainingBtn');btn.disabled=true;try{const {data,error}=await supabase.rpc('footballino_train_player',{p_player_id:$('trainingPlayer').value,p_skill:$('trainingSkill').value});if(error)throw error;msg('trainingStatus','تمرین ثبت شد؛ یک واحد به مهارت اضافه و ۵۰۰ سکه کسر شد.');await refresh()}catch(e){msg('trainingStatus',friendly(e),true)}finally{btn.disabled=false}});
+$('medicalBtn')?.addEventListener('click',async()=>{const btn=$('medicalBtn');btn.disabled=true;try{const {data,error}=await supabase.rpc('footballino_treat_player',{p_player_id:$('medicalPlayer').value});if(error)throw error;msg('medicalStatus','درمان انجام شد.');await refresh()}catch(e){msg('medicalStatus',friendly(e),true)}finally{btn.disabled=false}});
+try{await refresh();window.FOOTBALLINO_CLOUD={supabase,refresh,get state(){return window.FOOTBALLINO_CLOUD_STATE}}}catch(e){console.error('Cloud data could not be loaded',e);const overlay=$('cloudStatus');if(overlay)overlay.textContent='ارتباط با سرور برقرار نشد: '+friendly(e)}
