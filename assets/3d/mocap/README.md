@@ -48,7 +48,7 @@ The clips are mapped to football events/states:
 - Card clips → yellow/red-card events
 - Juggling and throw-in → callable action aliases
 
-The runtime exposes `window.FOOTBALLINO_ANIMATION_PACK_STATUS` with loaded/retargeted/total/ready values and records missing FBX URLs in `window.FOOTBALLINO_MOCAP_ERRORS`. Existing GLB/procedural animations remain as fallbacks when a clip or rig cannot be loaded.
+The runtime exposes `window.FOOTBALLINO_ANIMATION_PACK_STATUS` with loaded/retargeted/retargetedRigs/expectedRetargets/total/ready/enabled values and records missing FBX URLs in `window.FOOTBALLINO_MOCAP_ERRORS`. Existing GLB/procedural animations remain as fallbacks when a clip or rig cannot be loaded.
 
 ## Required asset placement
 
@@ -56,7 +56,7 @@ The archive's FBX binaries are not committed in this code change. Extract the 21
 
 `assets/3d/mocap/Rokoko_Default/`
 
-Keep the filenames unchanged. The application must be served from the repository root over HTTP(S), not opened through `file://`.
+Keep the filenames unchanged. The application must be served from the repository root over HTTP(S), not opened through `file://`. After the 21 files are present, set `window.FOOTBALLINO_ENABLE_SOCCER_MOCAP = true` before `match3d.js` runs. The pack is intentionally disabled by default while the FBX binaries are absent, preventing 21 failed network requests.
 
 ## Validation status
 
