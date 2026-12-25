@@ -40,10 +40,10 @@ jobs:
             echo "Downloaded $destination ($(stat -c%s "$destination") bytes)"
           }
 
-          # Full-scale two-tier 42k-seat football venue, CC0.
+          # Assembled club-ground starter scene (pitch, goals, flags, dugouts and stand bays), CC0.
           download_glb \
-            'https://www.innerscene.com/api/library/football-stadium-f7b93967/download' \
-            'assets/3d/stadium/footballino-stadium-42k.glb' 5000000
+            'https://cdn.3dassets.dev/assets/19143/v1/model.glb' \
+            'assets/3d/stadium/footballino-club-ground-starter.glb' 200000
 
           # Regulation 105 x 68 m pitch with LOD0 grass/markings, CC0.
           download_glb \
@@ -72,7 +72,7 @@ jobs:
             -H 'User-Agent: Footballino-Asset-Bootstrap/1.0' \
             'https://3dassets.dev/api/v1/packs/football-soccer-club-grounds' \
             --output "$manifest"
-          jq -e '.data.license.slug == "cc0-1.0" and (.data.assets | length == 72)' "$manifest"
+          jq -e '.data.licenseLabel == "CC0 1.0 Universal" and (.data.assets | length == 72) and all(.data.assets[]; .license.slug == "cc0-1.0")' "$manifest"
           jq -r '.data.assets[] | [.slug, .cdnUrl] | @tsv' "$manifest" | while IFS=$'\t' read -r slug url; do
             test -n "$slug" && test -n "$url"
             download_glb "$url" "assets/3d/club-grounds/$slug.glb" 100
@@ -92,7 +92,7 @@ jobs:
 
           | Asset group | Local path | Source | License / notes |
           | --- | --- | --- | --- |
-          | Full two-tier football stadium (~42,000 seats) | `stadium/footballino-stadium-42k.glb` | https://www.innerscene.com/tools/library/3d-parts/football-stadium-f7b93967 | CC0 1.0 |
+          | Assembled club-ground starter scene | `stadium/footballino-club-ground-starter.glb` | https://3dassets.dev/assets/football-soccer-club-grounds-assembled-c-a701b13a-starter-scene | CC0 1.0; low-poly scene kit |
           | FIFA pitch, LOD0 | `pitch/footballino-pitch-fifa.glb` | https://tevy.dev/models/football-pitch | CC0 1.0 |
           | Cheering supporter | `crowd/footballino-cheering-fan-static.glb` | https://mint.gg/free-3d-models/cheering-soccer-fan | CC0 1.0; static pose, no skeleton |
           | Soccer player / footballer / goalkeeper reference models | `player-library/*.glb` | https://mint.gg/free-3d-soccer-models | CC0 1.0; static meshes, not replacements for rigged match players |
