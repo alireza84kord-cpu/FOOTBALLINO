@@ -59,7 +59,7 @@
     }
     if(player.role==='GK'&&state?.ball?.owner<0&&Math.abs((state.ball?.x||0)-(player.team===0?30:970))<125)return 'ready';
     if(state?.ball?.owner===player.id)return 'dribble';
-    const velocity=player.velocity||{x:0,y:0};
+    const velocity=player.velocity||{x:player.vx||0,y:player.vy||0};
     const speed=Math.hypot(velocity.x||0,velocity.y||0);
     return speed>85?'sprint':speed>7?'run':'idle';
   }
