@@ -40,6 +40,7 @@ Deno.serve(async (req:Request) => {
    const id=String(body.user_id||""); const banned=!!body.banned;
    const {data,error}=await db.auth.admin.getUserById(id); if(error||!data.user) throw new Error("USER_NOT_FOUND");
    if(id===caller.id || data.user.app_metadata?.role==="admin") throw new Error("CANNOT_MODERATE_ADMIN");
+   if(data.user.app_metadata?.is_ai_team && !banned) throw new Error("AI_TEAM_LOGIN_DISABLED");
    const {error:updateError}=await db.auth.admin.updateUserById(id,{ban_duration:banned?"876000h":"none"}); if(updateError) throw updateError;
    await db.from("profiles").update({account_status:banned?"blocked":"active",updated_at:new Date().toISOString()}).eq("user_id",id);
    await audit(caller.id,banned?"user_banned":"user_unbanned",id,{});
@@ -50,6 +51,7 @@ Deno.serve(async (req:Request) => {
    if(password.length<10||password.length>128) return reply({error:"PASSWORD_LENGTH"},400);
    const {data,error}=await db.auth.admin.getUserById(id); if(error||!data.user) throw new Error("USER_NOT_FOUND");
    if(data.user.app_metadata?.role==="admin" && id!==caller.id) throw new Error("CANNOT_CHANGE_ADMIN_PASSWORD");
+   if(data.user.app_metadata?.is_ai_team) throw new Error("AI_TEAM_LOGIN_DISABLED");
    const {error:updateError}=await db.auth.admin.updateUserById(id,{password}); if(updateError) throw updateError;
    await audit(caller.id,"password_reset",id,{sessions_revoked:true});
    return reply({ok:true,sessions_revoked:true});
@@ -77,6 +79,7 @@ Deno.serve(async (req:Request) => {
    const {data:club,error:clubError}=await db.from("clubs").select("id,name").eq("owner_id",user.id).single();
    if(clubError||!club) throw (clubError||new Error("AI_CLUB_CREATE_FAILED"));
    const {error:flagError}=await db.from("clubs").update({is_ai_team:true}).eq("id",club.id); if(flagError) throw flagError;
+   const {error:profileBlockError}=await db.from("profiles").update({account_status:"blocked"}).eq("user_id",user.id); if(profileBlockError) throw profileBlockError;
    if(seasonId) {
     const {data:season,error:seasonError}=await db.from("league_seasons").select("id,division_id,status").eq("id",seasonId).single();
     if(seasonError||!season||season.status==="completed") throw new Error("INVALID_LEAGUE_SEASON");
