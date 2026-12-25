@@ -23,8 +23,8 @@ function normalizePhone(value: string) {
 }
 function normalizeClub(value: string) {
   return value.trim().toLowerCase()
-    .replace(/[يك]/g, c => c === "ي" ? "ی" : "ک")
-    .replace(/[أإآ]/g, "ا").replace(/[ةۀ]/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ی")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[أإآٱ]/g, "ا").replace(/[ةۀھ]/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ی")
     .replace(/[\s\u200c\u200d\p{P}\p{S}\p{N}]+/gu, "");
 }
 function editDistance(a: string, b: string) {
