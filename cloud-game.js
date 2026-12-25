@@ -10,7 +10,7 @@ async function refresh(){
   supabase.from('game_feature_prices').select('feature_key,amount,currency,enabled')
  ]);
  if(userError)throw userError;if(walletError)throw walletError;if(clubError)throw clubError;if(priceError)throw priceError;if(configError)throw configError;if(featurePriceError)throw featurePriceError;
- wallet=w;club=c;featurePrices=Object.fromEntries((fp||[]).map(x=>[x.feature_key,x]));
+ wallet=w;club=c;featurePrices=Object.fromEntries((Array.isArray(fp)?fp:[]).map(x=>[x.feature_key,x]));
  const [{data:p,error:playersError},{data:ml,error:marketError},{data:tx,error:txError}]=await Promise.all([
   supabase.from('players').select('*').eq('club_id',club.id).order('shirt_number'),
   supabase.from('market_listings').select('id,player_id,seller_club_id,asking_price,currency,status,created_at,players(full_name,role,overall,age,potential,shirt_number)').eq('status','active').order('created_at',{ascending:false}).limit(60),
