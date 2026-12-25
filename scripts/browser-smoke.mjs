@@ -49,6 +49,8 @@ const errors=[];
 try{
  const authPage=await browser.newPage({viewport:{width:390,height:844}});
  authPage.on('pageerror',e=>errors.push('auth: '+e.message));
+ authPage.on('console',m=>{if(m.type()==='error')errors.push('auth console: '+m.text())});
+ authPage.on('response',r=>{if(r.status()>=400)errors.push('auth HTTP '+r.status()+' '+r.url())});
  await mockSupabase(authPage);
  await authPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
  await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
@@ -77,7 +79,7 @@ try{
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- await authPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'domcontentloaded'});
+ try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'domcontentloaded'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.close();
 
