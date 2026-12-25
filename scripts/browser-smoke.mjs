@@ -25,7 +25,7 @@ async function mockSupabase(page){
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
-  if(path==='/rest/v1/market_listings')return json([]);
+  if(path==='/rest/v1/market_listings')return json([]);\n  if(path==='/rest/v1/wallet_transactions')return json([]);
   if(path==='/rest/v1/rpc/footballino_purchase_stadium'){
    const a=route.request().postDataJSON();const p=state.prices[a.p_target_level-1];
    if(a.p_target_level!==state.club.stadium_level+1)return json({message:'INVALID_STADIUM_LEVEL'},400);
@@ -81,7 +81,7 @@ try{
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
- assert.equal(await page.locator('#marketListings').count(),1);
+ assert.equal(await page.locator('#marketListings').count(),1);\n assert.equal(await page.locator('#cloudRoster .cloud-roster-row').count(),22,'All 22 server players should render');\n assert.equal(await page.locator('#walletHistory').count(),1,'Wallet transaction history should render');
  assert.equal(await page.locator('#trainingBtn').count(),1);
  assert.equal(await page.locator('#recoveryBtn').count(),1);
  await page.locator('#stadiumTier').selectOption('2');
