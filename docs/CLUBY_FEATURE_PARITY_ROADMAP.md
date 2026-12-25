@@ -47,3 +47,5 @@ E. رویدادها، مأموریت‌ها، راهنمای درون‌بازی
 
 - Staff effects and payroll are now wired: active coach tier increases training gains (tiers 1–2: +1, 3–4: +2, 5: +3 total skill points per session); active doctor tiers 1–5 discount treatment cost by 10% per tier (capped at 50%). Staff weekly wages are tier × 1,500 coins.
 - Weekly payroll covers active player contracts plus active staff. Supabase pg_cron runs the global payroll processor weekly; the signed-in dashboard RPC is scoped to the caller's own club. Unpaid payroll is retained as debt and retried on later processing.
+
+- Privileged club-management RPCs were moved behind `private`-schema SECURITY DEFINER implementations with thin SECURITY INVOKER public wrappers. The payroll client endpoint only resolves and processes the caller's own club; the all-club weekly processor remains private.
