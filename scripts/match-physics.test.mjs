@@ -40,3 +40,39 @@ test('goalkeeper reacts to a save event with a dive intent',()=>{
  const keeper={id:0,team:0,role:'GK',velocity:{x:0,y:0}};
  assert.equal(physics.animationIntent({event:{player:0,type:'save'},ball:{x:50,y:260,owner:-1}},keeper),'dive');
 });
+
+test('tactical positioning reacts to possession, role and selected tactic',()=>{
+ const players=[
+  {id:1,team:0,role:'ATT',homeX:620,homeY:190,x:620,y:190},
+  {id:2,team:0,role:'DEF',homeX:230,homeY:190,x:230,y:190},
+  {id:3,team:1,role:'MID',homeX:590,homeY:300,x:590,y:300}
+ ];
+ const ball={x:720,y:260,owner:1};
+ const attack=physics.tacticalTarget(players[0],{players,ball,tactics:['attack','balanced']});
+ const defend=physics.tacticalTarget(players[2],{players,ball,tactics:['attack','balanced']});
+ const press=physics.tacticalTarget(players[2],{players,ball,tactics:['attack','press']});
+ assert.ok(attack.x>players[0].homeX,'attacker should offer forward support');
+ assert.ok(Math.hypot(defend.x-ball.x,defend.y-ball.y)<Math.hypot(press.x-ball.x,press.y-ball.y)+80,'press tactic should keep defenders engaged around the ball');
+});
+test('goalkeeper target tracks ball laterally but remains in the goal area',()=>{
+ const keeper={id:0,team:0,role:'GK',homeX:58,homeY:262,x:58,y:262};
+ const target=physics.tacticalTarget(keeper,{players:[keeper],ball:{x:820,y:410,owner:-1}},{width:1000,height:525});
+ assert.ok(target.x<110);assert.ok(target.y>=525*.36&&target.y<=525*.64);
+});
+test('steering accelerates smoothly without teleporting and reaches a target',()=>{
+ const p={x:100,y:100,vx:0,vy:0};
+ const first=physics.steerPlayer(p,{x:300,y:100},1/60,{maxSpeed:110,acceleration:300});
+ assert.ok(p.x>100&&p.x<110,'first frame must accelerate gradually');
+ assert.ok(first>0&&first<110);
+ for(let i=0;i<180;i++)physics.steerPlayer(p,{x:300,y:100},1/60,{maxSpeed:110,acceleration:300});
+ assert.ok(Math.abs(p.x-300)<4,'player should settle near target');
+ assert.ok(Math.abs(p.y-100)<1);
+});
+test('steering slows near target and responds to a changed tactical target',()=>{
+ const p={x:100,y:100,vx:90,vy:0};
+ physics.steerPlayer(p,{x:110,y:100},1/30,{maxSpeed:110,acceleration:300});
+ assert.ok(p.x<115,'nearby target should not be overshot');
+ const oldX=p.x;
+ physics.steerPlayer(p,{x:oldX,y:180},1/30,{maxSpeed:110,acceleration:300});
+ assert.ok(p.y>100,'player should turn toward the new target');
+});
