@@ -18,12 +18,12 @@ Deno.serve(async (req: Request) => {
     const username = String(body?.username ?? "").trim().toLowerCase();
     const password = String(body?.password ?? "");
     const ip = (req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown").trim().slice(0, 100);
-    const ipHash = await sha("footballino-ip:" + ip);
-    const ipKey = await sha("footballino-ip-limit:" + ip);
+    const ipHash = await sha("footballino-ip:" + SERVICE_KEY + ":" + ip);
+    const ipKey = await sha("footballino-ip-limit:" + SERVICE_KEY + ":" + ip);
     const ipLimit = await consume(ipKey, 40);
     if (!ipLimit.allowed) { await audit(null, "login_blocked", ipHash); return json({ error: "RATE_LIMITED", retry_after: ipLimit.retry_after }, 429); }
     if (!/^[a-z0-9_]{3,24}$/.test(username) || password.length < 1 || password.length > 128) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
-    const usernameKey = await sha("footballino-user:" + username);
+    const usernameKey = await sha("footballino-user:" + SERVICE_KEY + ":" + username);
     const userLimit = await consume(usernameKey, 8);
     if (!userLimit.allowed) { await audit(null, "login_blocked", ipHash); return json({ error: "RATE_LIMITED", retry_after: userLimit.retry_after }, 429); }
     const { data: profile, error: profileError } = await admin.from("profiles").select("user_id,phone,account_status").eq("username", username).maybeSingle();
