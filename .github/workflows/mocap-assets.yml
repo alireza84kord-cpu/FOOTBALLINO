@@ -5,7 +5,7 @@ on:
       - feat/mocap-pipeline-auto-kickoff
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch-free-assets:
     runs-on: ubuntu-latest
@@ -39,3 +39,26 @@ jobs:
           path: staging/
           if-no-files-found: error
           retention-days: 7
+      - name: Commit selected CC0 locomotion clips to feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/3d/animations/kinemiq-cc0
+          cp staging/selected-for-review/*.glb assets/3d/animations/kinemiq-cc0/
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/Kinemiq/free-game-animations/main/LICENSE -o assets/3d/animations/kinemiq-cc0/LICENSE-CC0-1.0.txt
+          cat > assets/3d/animations/kinemiq-cc0/SOURCE.md <<'EOF'
+          Source: https://github.com/Kinemiq/free-game-animations
+          Pack: 35 Free CC0 Game Animations, GLB release v1.0
+          Upstream license: CC0 1.0 (public domain dedication)
+          These are general humanoid game animations, not soccer-specific motion-capture recordings.
+          Only locomotion/recovery/jump clips are included here; the 21-clip soccer mocap pack remains a separate pending acquisition.
+          EOF
+          git add assets/3d/animations/kinemiq-cc0
+          if git diff --cached --quiet; then
+            echo "No new animation assets to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add free CC0 locomotion animation clips"
+          git push
