@@ -233,7 +233,7 @@ if(wrap){
     if(!tracks.length)return null;
     return new THREE.AnimationClip(name,sourceClip.duration,tracks,sourceClip.blendMode);
   }
-  function updateAnimationPackStatus(){const loaded=soccerMocapSources.size,retargetedRigs=retargetedAnimationNames.size,retargeted=new Set([...retargetedAnimationNames].map(key=>key.slice(key.indexOf(':')+1))).size;window.FOOTBALLINO_ANIMATION_PACK_STATUS={loaded,retargeted,retargetedRigs,total:soccerMocapFiles.length,expectedRetargets:soccerMocapFiles.length*2,ready:loaded===soccerMocapFiles.length&&retargetedRigs===soccerMocapFiles.length*2};}
+  function updateAnimationPackStatus(){const loaded=soccerMocapSources.size,retargetedRigs=retargetedAnimationNames.size,retargeted=new Set([...retargetedAnimationNames].map(key=>key.slice(key.indexOf(':')+1))).size;window.FOOTBALLINO_ANIMATION_PACK_STATUS={loaded,retargeted,retargetedRigs,total:soccerMocapFiles.length,expectedRetargets:soccerMocapFiles.length*2,ready:loaded===soccerMocapFiles.length&&retargetedRigs===soccerMocapFiles.length*2,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP===true};}
   function loadExternalMotionPack(){
     externalMotionFiles.forEach(file=>gltfLoader.load(file.path,gltf=>{
       if(disposed)return;const sourceClip=gltf.animations?.[0];if(!sourceClip)return;
