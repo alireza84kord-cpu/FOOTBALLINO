@@ -92,6 +92,12 @@ Deno.serve(async (req:Request) => {
     if(metaError) throw metaError;
     const {data:club,error:clubError}=await db.from("clubs").select("id,name").eq("owner_id",user.id).single();
     if(clubError||!club) throw (clubError||new Error("AI_CLUB_CREATE_FAILED"));
+    const {error:extraPlayersError}=await db.from("players").insert([
+     {club_id:club.id,full_name:"دروازه‌بان ذخیره ۲",shirt_number:23,role:"GK",overall:54,age:21,potential:68,speed:40,passing:50,shooting:18,dribbling:28,defending:35,goalkeeping:58,stamina:100},
+     {club_id:club.id,full_name:"مدافع ذخیره ۴",shirt_number:24,role:"DEF",overall:55,age:22,potential:70,speed:62,passing:50,shooting:28,dribbling:42,defending:58,goalkeeping:10,stamina:100},
+     {club_id:club.id,full_name:"هافبک ذخیره ۴",shirt_number:25,role:"MID",overall:54,age:20,potential:74,speed:60,passing:61,shooting:40,dribbling:53,defending:48,goalkeeping:10,stamina:100},
+     {club_id:club.id,full_name:"مهاجم ذخیره ۵",shirt_number:26,role:"ATT",overall:53,age:19,potential:75,speed:70,passing:46,shooting:55,dribbling:59,defending:24,goalkeeping:10,stamina:100}
+    ]); if(extraPlayersError) throw extraPlayersError;
     const {error:flagError}=await db.from("clubs").update({is_ai_team:true}).eq("id",club.id); if(flagError) throw flagError;
     const {error:profileBlockError}=await db.from("profiles").update({account_status:"blocked"}).eq("user_id",user.id); if(profileBlockError) throw profileBlockError;
     if(season) {
@@ -99,7 +105,7 @@ Deno.serve(async (req:Request) => {
      if(entryError) throw entryError;
     }
     await audit(caller.id,"ai_team_created",user.id,{club_id:club.id,name,season_id:seasonId||null,passive:true});
-    return reply({ok:true,user_id:user.id,club_id:club.id,name,players_seeded:22});
+    return reply({ok:true,user_id:user.id,club_id:club.id,name,players_seeded:26});
    } catch(error) {
     if(createdUserId) {
      await db.from("league_entries").delete().eq("owner_id",createdUserId);
