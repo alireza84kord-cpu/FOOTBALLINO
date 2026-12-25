@@ -63,7 +63,7 @@ assert(adminHtml.includes('id="stadiumPriceRows"') && adminHtml.includes('id="pl
 assert(adminJs.includes('economy.saveSettings'), 'Admin panel must persist pricing changes');
 assert(authHtml.includes('id="loginUsername"') && authHtml.includes('id="loginPassword"') && authHtml.includes('id="registerTab"'), 'Username/password login form missing');
 assert(authHtml.includes('id="phone"') && authHtml.includes('id="otp"') && authHtml.includes('id="forgotPassword"'), 'Phone-verified registration or support recovery missing');
-assert(authJs.includes("functions.invoke('username-login'") && authJs.includes('auth.signUp') && authJs.includes('verifyOtp'), 'Username login and phone-verified signup flow missing');
+assert(authJs.includes("'/functions/v1/username-login'") && authJs.includes('SUPABASE_PUBLISHABLE_KEY') && authJs.includes('auth.signUp') && authJs.includes('verifyOtp'), 'Username login and phone-verified signup flow missing');
 assert(authJs.includes('setSession') && authJs.includes('support_contact_url'), 'Secure session persistence or admin support link missing');
 assert(usernameLogin.includes('signInWithPassword') && usernameLogin.includes('footballino_login_rate_limit') && usernameLogin.includes('account_status'), 'Server-side password verification, lockout or account status validation missing');
 assert(!usernameLogin.includes('console.log') && !usernameLogin.includes('console.error'), 'Authentication function must not log secrets or credentials');
