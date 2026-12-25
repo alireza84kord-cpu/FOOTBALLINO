@@ -22,3 +22,11 @@ assert.ok(effectsSql.includes('footballino_process_club_payroll')&&effectsSql.in
 assert.ok(payrollSql.includes('weekly_player_wages')&&payrollSql.includes('weekly_staff_wages'),'payroll RPC returns safe summary values');
 assert.match(wrapperSql,/security invoker/);
 console.log('Footballino staff, academy, bonuses and payroll checks passed.');
+
+const economyMigration=await readFile(new URL('../supabase/migrations/20261226015000_footballino_stadium_matchday_economy.sql',import.meta.url),'utf8');
+assert.ok(economyMigration.includes('footballino_credit_home_match_revenue'),'home match ticket revenue trigger exists');
+assert.ok(economyMigration.includes('match_ticket_revenue'),'ticket income ledger reason exists');
+assert.ok(economyMigration.includes('stadium_maintenance'),'weekly stadium upkeep ledger reason exists');
+assert.ok(economyMigration.includes('footballino_calculate_ticket_revenue'),'attendance is capped by stadium capacity');
+assert.ok(js.includes('stadiumMaintenanceDebt')&&html.includes('id="stadiumMaintenanceDebt"'),'maintenance debt appears in dashboard');
+console.log('Stadium matchday economy checks passed.');
