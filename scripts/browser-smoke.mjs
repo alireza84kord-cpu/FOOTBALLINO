@@ -34,6 +34,8 @@ async function mockSupabase(page){
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
   if(path==='/rest/v1/market_listings')return json([]);
+  if(path==='/rest/v1/market_offers')return json([]);
+  if(path==='/rest/v1/player_contracts')return json([]);
   if(path==='/rest/v1/wallet_transactions')return json([]);
   if(path==='/rest/v1/rpc/footballino_purchase_stadium'){
    const a=route.request().postDataJSON();state.stadiumRpcCalled=true;state.stadiumRpcArgs=a;const p=state.prices[a.p_target_level-1];
@@ -146,6 +148,9 @@ try{
  assert.equal(await page.locator('#pitch').count(),1);
  assert.equal(await page.locator('#startBtn').count(),1);
  assert.equal(await page.locator('#squadList .player-row').count(),11);
+ assert.equal(await page.locator('#marketOffers').count(),1,'Transfer offer inbox should render');
+ assert.equal(await page.locator('#playerContracts').count(),1,'Player contract list should render');
+ assert.equal(await page.locator('#contractSaveBtn').count(),1,'Contract renewal action should be available');
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  const mocapRuntime=await page.evaluate(()=>({status:window.FOOTBALLINO_ANIMATION_PACK_STATUS??null,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP??null,playerCount:window.FOOTBALLINO_3D_PLAYER_COUNT??null}));
