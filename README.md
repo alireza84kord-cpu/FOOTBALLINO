@@ -75,3 +75,14 @@
 - Player contracts store weekly wage, signing date and expiry; clubs can renew/update contract terms.
 - New players and player transfers receive a default 180-day contract. Weekly wage is currently recorded as a contract term; automatic weekly payroll is not yet enabled.
 - New tables have RLS enabled; offer records are readable only by buyer/seller clubs and contracts only by the owning club. Mutations use authenticated server-side RPC functions.
+
+
+## Knockout cup
+
+- A dedicated cup page is available at `cup.html` and linked from the main club dashboard and league hub.
+- Admins can create a cup; all active clubs are entered automatically.
+- The bracket expands to the next power of two; unpaired clubs receive a first-round bye and are advanced into the next bracket slot.
+- Admins record results; tied matches require a non-tied penalty shootout score.
+- Winners advance to the next round; the final winner is stored as the cup champion.
+- Cup, entry and fixture tables have RLS enabled and are read-only to authenticated clients. Mutations are guarded by admin-only SECURITY DEFINER RPCs.
+- A live cup was not seeded in the test database because it currently has no active clubs. End-to-end result progression needs a multi-club test dataset.
