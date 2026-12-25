@@ -43,6 +43,8 @@ assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
 
 assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
 assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(match.includes('let gameDt=dt*speed*.3;'), 'A full 90-minute match must run for five real-time minutes at normal speed');
+assert(match.includes("$('pauseBtn').textContent='▶ ادامه'"), 'Paused matches must be resumable without exposing manual kickoff');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
 assert(match.includes("$('startBtn').disabled=true;$('startBtn').textContent='مسابقه پایان یافت'"), 'Completed match must not expose a manual restart button');
 assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
