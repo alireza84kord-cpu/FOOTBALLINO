@@ -77,23 +77,42 @@ if(wrap){
     for(const armSide of [-1,1]){const baseRot=armSide*(.35+((n+row)%5)*.12);specD.position.set(x+armSide*.105,y+.18,z);specD.rotation.set(0,0,baseRot);specD.scale.set(1,1,1);specD.updateMatrix();spectatorArms.setMatrixAt(armIndex++,specD.matrix);spectatorArmBase.push({x:x+armSide*.105,y:y+.18,z,rot:baseRot,phase:n*.31+row*.7+armSide});}
   }
   spectatorHeads.count=headIndex;spectatorBodies.count=headIndex;spectatorArms.count=armIndex;spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorBodies,spectatorArms);
+  // Footballino nine-tier stadium progression. Each club's saved home ground is used whenever it hosts.
+  const stadiumTierData=[
+    {name:'زمین محلی',capacity:5000,bonus:2,scale:.82},
+    {name:'ورزشگاه شهری',capacity:9000,bonus:4,scale:.88},
+    {name:'ورزشگاه منطقه‌ای',capacity:15000,bonus:6,scale:.94},
+    {name:'ورزشگاه استاندارد',capacity:22000,bonus:8,scale:1},
+    {name:'ورزشگاه حرفه‌ای',capacity:30000,bonus:10,scale:1.04},
+    {name:'ورزشگاه بزرگ',capacity:38000,bonus:12,scale:1.08},
+    {name:'ورزشگاه ممتاز',capacity:46000,bonus:14,scale:1.12},
+    {name:'ورزشگاه بین‌المللی',capacity:56000,bonus:16,scale:1.16},
+    {name:'ورزشگاه افسانه‌ای',capacity:70000,bonus:18,scale:1.2}
+  ];
+  let homeStadiumLevel=1;try{homeStadiumLevel=Math.max(1,Math.min(9,Number(localStorage.getItem('footballino-home-stadium-v1')||1)))}catch{}
+  const homeStadium=stadiumTierData[homeStadiumLevel-1];window.FOOTBALLINO_HOME_STADIUM={level:homeStadiumLevel,...homeStadium};
+  // Scale architectural dressing and home-crowd density by the selected ground tier.
+  legacyStadiumPieces.forEach((piece,i)=>{if(piece&&piece.isGroup)piece.scale.set(1,1+homeStadiumLevel*.035,1+homeStadiumLevel*.018)});
+  const crowdTierTint=new THREE.Color().setHSL(.34+homeStadiumLevel*.004,.42,.42);
+  spectatorBodies.material.color.lerp(crowdTierTint,.12);
+  window.dispatchEvent(new CustomEvent('footballino:home-stadium-ready',{detail:window.FOOTBALLINO_HOME_STADIUM}));
   // Licensed stadium bowl asset (CC BY 4.0); pitch mesh stays in our match coordinate system.
   const stadiumAssetUrl=window.FOOTBALLINO_STADIUM_URL||'assets/3d/stadium/footballino-stadium.glb';
   window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;const stadiumLoader=new GLTFLoader();stadiumLoader.setCrossOrigin('anonymous');stadiumLoader.load(stadiumAssetUrl,gltf=>{
-    if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.23);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;});
+    if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}const bowl=gltf.scene;bowl.name='FootballinoLicensedStadium';bowl.scale.setScalar(.23*homeStadium.scale);bowl.position.set(0,-.08,0);legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;});
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
     scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));
   },undefined,e=>{if(disposed)return;window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);window.dispatchEvent(new CustomEvent('footballino:stadium-error',{detail:window.FOOTBALLINO_STADIUM_ERROR}));console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
   // Optional high-detail CC0 stadium architecture kit (233k triangles, 51.5 MB).
   // Load on desktop high/ultra presets only; mobile retains the lighter football-specific stadium.
-  if(!isMobile&&(qualityPreset==='high'||qualityPreset==='ultra')){
+  if(!isMobile&&(qualityPreset==='high'||qualityPreset==='ultra'||homeStadiumLevel>=6)){
     const detailLoader=new GLTFLoader();
     detailLoader.load('assets/3d/stadium/footballino-stadium-detail.glb',gltf=>{
       if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}
       const detail=gltf.scene;detail.name='FootballinoDetailedVenueKit';
       detail.traverse(o=>{if(!o.isMesh)return;const label=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|stage/.test(label))o.visible=false;o.castShadow=true;o.receiveShadow=true;});
       detail.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(detail),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-      const scale=Math.min(50/Math.max(size.x,.001),36/Math.max(size.z,.001),.24);detail.scale.setScalar(scale);detail.position.set(-center.x*scale,-bounds.min.y*scale-.5,-center.z*scale);detail.updateMatrixWorld(true);scene.add(detail);window.FOOTBALLINO_DETAIL_STADIUM_READY=true;window.dispatchEvent(new CustomEvent('footballino:detail-stadium-ready'));
+      const scale=Math.min(50/Math.max(size.x,.001),36/Math.max(size.z,.001),.24)*(1+Math.max(0,homeStadiumLevel-5)*.035);detail.scale.setScalar(scale);detail.position.set(-center.x*scale,-bounds.min.y*scale-.5,-center.z*scale);detail.updateMatrixWorld(true);scene.add(detail);window.FOOTBALLINO_DETAIL_STADIUM_READY=true;window.dispatchEvent(new CustomEvent('footballino:detail-stadium-ready'));
     },undefined,error=>{window.FOOTBALLINO_DETAIL_STADIUM_ERROR=String(error?.message||error);console.warn('Optional high-detail stadium kit unavailable; football-specific stadium remains active.',error);});
   }
   const crowdMotion=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count===160)crowdMotion.push(o)});
