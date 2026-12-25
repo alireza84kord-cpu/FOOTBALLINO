@@ -4,6 +4,10 @@ do $$
 begin
  if not (select relrowsecurity from pg_class where oid='public.wallets'::regclass) then raise exception 'wallets RLS is disabled'; end if;
  if not (select relrowsecurity from pg_class where oid='public.players'::regclass) then raise exception 'players RLS is disabled'; end if;
+ if has_column_privilege('authenticated','public.profiles','phone','update') then raise exception 'users can edit their registered phone'; end if;
+ if has_column_privilege('authenticated','public.profiles','username','update') then raise exception 'users can edit their username'; end if;
+ if has_column_privilege('authenticated','public.profiles','account_status','update') then raise exception 'users can edit their account status'; end if;
+ if has_column_privilege('authenticated','public.profiles','last_login','update') then raise exception 'users can edit last login timestamp'; end if;
  if has_table_privilege('anon','public.wallets','select') then raise exception 'anon can read wallets'; end if;
  if has_table_privilege('authenticated','public.wallets','update') then raise exception 'authenticated can directly change wallet balance'; end if;
  if has_table_privilege('authenticated','public.stadium_prices','update') then raise exception 'authenticated can directly edit stadium prices'; end if;
