@@ -1,28 +1,35 @@
-# Footballino Bug Audit — 2026-12-25
+# Footballino Bug Audit — 2026-12-25 (latest pass)
 
-## Scope
-Source-level audit of `index.html`, `match.js`, `match3d.js`, `style.css`, and the repository smoke-check workflow. This is not a browser/device runtime certification.
+## Scope and limits
+Reviewed the current default-branch source for `index.html`, `match.js`, `match3d.js`, `scripts/smoke-check.mjs`, and the GitHub Actions workflow. Parsed JavaScript syntax in an isolated runtime and ran source-level DOM/reference checks. No browser runtime or Android device was available; Desktop Commander reported that no devices are connected.
 
-## Findings and fixes in this pass
-- **WebGL startup could abort the 3D module:** `THREE.WebGLRenderer` construction was unguarded. It is now wrapped in a try/catch; when WebGL initialization fails, the 3D CSS mode is removed so the existing 2D pitch canvas is visible.
-- **Stadium replacement did not hide Group objects:** the previous filter hid only individual Mesh instances, leaving procedural stand Groups visible beside the imported stadium. Successful stadium loading now hides every registered legacy stadium root, including Groups.
-- **Duplicate spectator geometry:** two separate crowd systems were being rendered together. The earlier 8 × 160 crowd batch was removed; the detailed heads, bodies and arms remain. Detailed bodies and heads now receive subtle motion, while arm waving remains throttled to every other frame.
-- **Player appearance variety:** the procedural players already varied skin tone, hair color, eye color and facial hair; this pass adds subtle per-player body scale variation. This is not a substitute for unique professionally authored player models.
+## Newly found and fixed
+- **Render loop continued scheduling frames while the tab was hidden.** The old loop requested another animation frame before checking `document.hidden`, so it kept waking the CPU/GPU while hidden. It now cancels the RAF on visibility loss and resumes on visibility return.
+- **No complete Three.js teardown.** The renderer, render lists, GPU context, geometries, materials, textures, animation mixers, resize observer and event listeners had no unified cleanup path. Added idempotent `dispose3D()`, disconnects observer/listeners, stops mixers, disposes scene resources and renderer, and releases the WebGL context on `pagehide`.
+- **Late GLB callbacks after teardown.** Player and stadium loader callbacks now check the disposed flag before mutating the scene.
+- Existing fixes remain: WebGL init fallback, duplicate crowd removal, hide all legacy stadium roots (including Groups), and crowd body/head motion throttling.
 
-## Static checks
-- HTML IDs referenced by the match scripts exist and there are no duplicate HTML IDs.
-- The 2D match script loads before the 3D module.
-- The 3D render loop, WebGL initialization fallback, GLB loader, stadium Group hiding, detailed crowd animation, distinct motion-clip aliases, and hidden-tab pause are checked by `scripts/smoke-check.mjs`.
-- Latest source syntax was parsed successfully for `match.js`, `match3d.js` (after removing its browser-module import for parser-only validation), and `scripts/smoke-check.mjs`. The GitHub Actions run on the earlier intermediate commit failed because the first WebGL fallback draft used an illegal top-level `return`; that was corrected afterward. A fresh Actions result for the corrected head commit is not yet available.
-- GitHub Actions runs JavaScript syntax checks and the smoke script on pushes and pull requests.
+## Validation performed on latest code
+- JavaScript parser checks passed for `match.js`, `match3d.js`, and `scripts/smoke-check.mjs`.
+- HTML ID check: no duplicate IDs; no missing IDs referenced by `match.js`.
+- Static assertions pass for renderer disposal, observer cleanup, RAF pause/resume and asynchronous loader guards.
+- GitHub Actions run list query for the latest smoke-test commit returned no run. Do not treat this as an Actions pass.
 
-## Remaining risks / required real-device tests
-- Android browser runtime testing has not been performed in this pass; no connected Android device was available to the remote test environment.
-- External GLB URLs still depend on network availability and CORS. Test both successful and failed downloads on Android.
-- The default home and away player GLB URLs still point to the same base asset. Separate team assets can be supplied through `window.FOOTBALLINO_ASSETS`; bespoke per-player photoreal models have not yet been added.
-- The character animation system maps imported clip names to idle, run, dribble, pass, shot, tackle, goalkeeper dive and celebration actions when matching clips exist. Real motion-capture clips are not currently bundled, so procedural motion remains the fallback.
-- The stadium uses a remotely loaded bowl asset plus procedural details/crowd; exact fit, materials, and frame rate need visual browser testing.
-- Run a complete match on Android: kickoff, pause/resume, player drag, goal/replay, resize/orientation change, WebGL unavailable, and external asset failure.
+## Asset and licensing audit
+- The default home and away character URL still points to the same external GLB. This is a known defect, not resolved in this pass.
+- The Vinish footballer GLB is advertised as rigged with Idle/Walk/Run and CC BY 4.0; it is not photoreal and does not provide the full soccer action set.
+- Mint's soccer player / footballer / goalkeeper GLBs are CC0 but documented as static meshes with no skeleton or animation clips; they are unsuitable as the animated match player base without rigging.
+- Anderson Rohr's soccer mocap pack contains 21 FBX animations at 60 fps and permits personal/commercial use, but its download requires completing the creator's $0+ Gumroad checkout. It has not been downloaded or integrated.
+- The Innerscene stadium GLB is CC0 and described as a complete 42,000-seat, two-tier bowl; the existing project currently references its external download URL. It has not been copied into the repository.
+- The smaller Mint Football Stadium GLB is CC0 but is a lightly detailed background/set-dressing model, not a photoreal stadium replacement.
+
+## Remaining required work
+1. Download, verify, and commit licensed GLB/FBX files into `assets/3d/`; preserve source URLs, license text, creator, file hashes, and modification notes in an asset manifest.
+2. Obtain distinct rigged home/away player models and goalkeeper model; ensure animation skeleton compatibility or retarget mocap clips.
+3. Convert/retarget the 21 soccer FBX mocap clips to the chosen player rig; map run, dribble, pass, shot, tackle/defend, keeper saves, throw-in, cards and celebrations. Verify root motion and foot/ball contact.
+4. Replace external stadium dependency with a locally bundled, scaled and tested stadium; inspect model orientation, field aperture, pitch scale, crowd placement, lighting and occlusion.
+5. Add runtime browser tests for kickoff, pause/resume, match events, replay, resize/orientation, asset load failure, WebGL unavailable, pagehide teardown and return-from-background.
+6. Run Android tests on at least a mid-range and a lower-end device; measure FPS, memory, load time and thermal behavior.
 
 ## Product scope note
-The current app is still a prototype. The transfer, medical, stadium-management and training panels are presentation-only; club data is not connected to accounts or a backend.
+The app remains a prototype. Transfer, medical, stadium-management and training panels are presentation-only; club data is not connected to accounts or a backend.
