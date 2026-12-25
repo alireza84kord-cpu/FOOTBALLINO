@@ -11,7 +11,7 @@
 <section class="panel admin-panel console-section" id="campaign-manager"><div class="panel-title"><div><h2>مدیریت مأموریت‌ها و چالش‌ها</h2><p>ساخت، ویرایش، حذف، زمان‌بندی و تعیین پاداش.</p></div></div><div class="console-form-grid">
 <label>نوع<select id="campaignKind"><option value="mission">مأموریت</option><option value="challenge">چالش</option></select></label><label>عنوان<input id="campaignTitle" maxlength="90"></label>
 <label class="wide">توضیحات<textarea id="campaignDescription" rows="2"></textarea></label>
-<label class="wide">شرط تکمیل (JSON)<textarea id="campaignObjective" rows="3">{ "type": "win_matches", "target": 3 }</textarea></label>
+<p class="campaign-objective-help">نوع هدف‌های پشتیبانی‌شده: play_league_matches، win_league_matches، train_players، scout_academy، upgrade_stadium، reach_fans. مقدار هدف را با target یا level مشخص کن.</p><label class="wide">شرط تکمیل (JSON)<textarea id="campaignObjective" rows="3">{ "type": "win_league_matches", "target": 3 }</textarea></label>
 <label class="wide">پاداش (JSON)<textarea id="campaignReward" rows="2">{ "coins": 1000, "diamonds": 0 }</textarea></label>
 <label>شروع<input id="campaignStarts" type="datetime-local"></label><label>پایان<input id="campaignEnds" type="datetime-local"></label><label class="check-line"><input id="campaignActive" type="checkbox" checked> فعال باشد</label></div>
 <div class="console-actions"><button class="primary" id="saveCampaign">ثبت مأموریت / چالش</button><button id="resetCampaign" type="button">فرم جدید</button><span id="campaignStatus" class="console-status" role="status"></span></div><input id="campaignId" type="hidden"><div id="campaignList" class="console-list">در حال بارگذاری…</div></section>
