@@ -27,10 +27,34 @@ async function refresh(){
  const clubSub=document.querySelector('.club-card small');if(clubSub)clubSub.textContent='باشگاه سطح '+club.stadium_level;
  const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);
  const fans=$('homeFans');if(fans)fans.value=club.supporters;
- renderPlayerControls();renderMarket();renderCloudRoster();renderFeaturePrices();window.FOOTBALLINO_REFRESH_HOME_STADIUM_UI?.();window.FOOTBALLINO_REFRESH_STADIUM_PRICE_PREVIEW?.();
+ renderPlayerControls();renderMarket();renderCloudRoster();renderFeaturePrices();renderPlayerCampaigns().catch(e=>msg('cloudStatus','بارگذاری مأموریت‌ها ناموفق بود: '+friendly(e),true));window.FOOTBALLINO_REFRESH_HOME_STADIUM_UI?.();window.FOOTBALLINO_REFRESH_STADIUM_PRICE_PREVIEW?.();
  if(window.FOOTBALLINO_APPLY_CLOUD_SQUAD)window.FOOTBALLINO_APPLY_CLOUD_SQUAD(players);
  window.FOOTBALLINO_CLOUD_STATE={user,club,players,wallet,market};
  return {user,club,players,wallet,market};
+}
+async function renderPlayerCampaigns(){
+ const root=$('playerCampaignList');if(!root)return;
+ const {data,error}=await supabase.rpc('footballino_list_campaigns');if(error)throw error;
+ root.innerHTML='';const items=Array.isArray(data)?data:[];
+ if(!items.length){root.textContent='در حال حاضر مأموریت یا چالش فعالی وجود ندارد.';return}
+ const types={play_league_matches:'انجام مسابقات لیگ',win_league_matches:'برد در مسابقات لیگ',train_players:'تمرین بازیکنان',scout_academy:'استعدادیابی آکادمی',upgrade_stadium:'ارتقای ورزشگاه',reach_fans:'افزایش هواداران'};
+ items.forEach(item=>{
+  const card=document.createElement('article');card.className='player-campaign-card';
+  const head=document.createElement('div');head.className='campaign-card-head';
+  const title=document.createElement('b');title.textContent=(item.kind==='mission'?'مأموریت · ':'چالش · ')+item.title;
+  const desc=document.createElement('p');desc.textContent=item.description||types[item.objective?.type]||'هدف باشگاه';
+  head.append(title,desc);
+  const progress=document.createElement('div');progress.className='campaign-progress';
+  const label=document.createElement('span');label.textContent=(types[item.objective?.type]||'پیشرفت')+' · '+fmt(item.progress)+' / '+fmt(item.target);
+  const bar=document.createElement('div');bar.className='campaign-progress-track';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.max(0,Number(item.progress)/Math.max(1,Number(item.target))*100))+'%';bar.append(fill);progress.append(label,bar);
+  const reward=document.createElement('small');reward.textContent='پاداش: '+fmt(item.reward?.coins)+' سکه · '+fmt(item.reward?.diamonds)+' الماس';
+  const claim=document.createElement('button');claim.className='primary';claim.type='button';
+  const ready=Number(item.progress)>=Number(item.target);
+  claim.textContent=item.claimed?'پاداش دریافت شده':ready?'دریافت پاداش':'در انتظار تکمیل';
+  claim.disabled=item.claimed||!ready;
+  claim.addEventListener('click',async()=>{claim.disabled=true;try{const {error}=await supabase.rpc('footballino_claim_campaign_reward',{p_campaign_id:item.id});if(error)throw error;await refresh();msg('cloudStatus','پاداش مأموریت دریافت شد.')}catch(e){msg('cloudStatus',friendly(e),true);claim.disabled=false}});
+  card.append(head,progress,reward,claim);root.append(card);
+ });
 }
 function renderFeaturePrices(){
  const apply=(id,key,label)=>{const button=$(id),item=featurePrices[key];if(!button)return;if(!item||!item.enabled){button.textContent=label+' · غیرفعال';button.disabled=true;return}button.disabled=false;button.textContent=label+' · '+fmt(item.amount)+' '+(item.currency==='diamonds'?'الماس':'سکه')};
