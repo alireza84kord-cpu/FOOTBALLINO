@@ -18,4 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test scripts/match-physics.test.mjs
+      - name: Validate JavaScript syntax
+        run: node --check match.js && node --check match3d.js && node --check match-physics.js
+      - name: Run physics regression tests
+        run: node --test scripts/match-physics.test.mjs
+      - name: Verify shared engine loads before match simulation
+        run: node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(!(h.indexOf('match-physics.js')<h.indexOf('match.js')))process.exit(1)"
