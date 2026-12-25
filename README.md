@@ -63,3 +63,15 @@
 - اعتبارسنجی سربرگ GLBها و دارایی‌های بسته‌شده
 - تست واحد منطق اقتصاد و خرید ورزشگاه
 - تست مرورگر Chromium برای ورود و ماندگاری نشست، ثبت‌نام چهار‌فیلدی بدون پیامک، بازیابی پشتیبانی، خروج و پاک‌شدن نشست، صحنهٔ سه‌بعدی، فهرست ۲۲ بازیکن، کیف پول، بازار، تمرین، درمان، ریکاوری و قیمت‌گذاری پنل
+
+
+## Transfer market and player contracts
+
+- Public active player listings with instant purchase or negotiated offers.
+- Buyers can send offers in the listing currency and propose weekly wage and a 30–730 day contract.
+- Sellers can accept or reject incoming offers; buyers can withdraw pending offers.
+- Offer acceptance is a single database transaction: it locks the offer/listing, validates ownership and funds, transfers the player, settles both wallets, records the ledger entries, closes competing offers and activates the agreed player contract.
+- Offers expire after 72 hours; expired offers are displayed as expired and stale offers are closed before a replacement bid from the same club.
+- Player contracts store weekly wage, signing date and expiry; clubs can renew/update contract terms.
+- New players and player transfers receive a default 180-day contract. Weekly wage is currently recorded as a contract term; automatic weekly payroll is not yet enabled.
+- New tables have RLS enabled; offer records are readable only by buyer/seller clubs and contracts only by the owning club. Mutations use authenticated server-side RPC functions.
