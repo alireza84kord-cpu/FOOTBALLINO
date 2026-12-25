@@ -29,13 +29,19 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } = await admin.from("profiles").select("user_id,phone,account_status").eq("username", username).maybeSingle();
     if (profileError || !profile || profile.account_status !== "active" || !profile.phone) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
     const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(profile.user_id);
-    if (authUserError || !authUser.user?.phone_confirmed_at || authUser.user.phone !== profile.phone) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
+    if (authUserError || !authUser.user) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
+    const email = authUser.user.email || "";
+    const isNoSmsAccount = email.endsWith("@accounts.footballino.invalid");
     const client = createClient(URL, PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    const { data, error } = await client.auth.signInWithPassword({ phone: profile.phone, password });
-    if (error || !data.session) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
+    const credentials = isNoSmsAccount
+      ? await client.auth.signInWithPassword({ email, password })
+      : authUser.user.phone_confirmed_at && authUser.user.phone === profile.phone
+        ? await client.auth.signInWithPassword({ phone: profile.phone, password })
+        : { data: { session: null }, error: new Error("AUTH_FAILED") };
+    if (credentials.error || !credentials.data.session) { await audit(null, "login_failed", ipHash); return json({ error: generic }, 401); }
     await admin.from("profiles").update({ last_login: new Date().toISOString() }).eq("user_id", profile.user_id);
     await audit(profile.user_id, "login_success", ipHash);
     await admin.rpc("footballino_clear_login_attempts", { p_key_hashes: [usernameKey, ipKey] });
-    return json({ session: data.session });
+    return json({ session: credentials.data.session });
   } catch (_error) { return json({ error: "SERVER_TEMPORARY_ERROR" }, 503); }
 });
