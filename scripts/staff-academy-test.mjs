@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const [html,js,sql,financeSql]=await Promise.all([
+const [html,js,sql,effectsSql,financeSql]=await Promise.all([
  readFile(new URL('../index.html',import.meta.url),'utf8'),
  readFile(new URL('../cloud-game.js',import.meta.url),'utf8'),
  readFile(new URL('../supabase/migrations/20261226001000_footballino_staff_and_academy.sql',import.meta.url),'utf8'),\n readFile(new URL('../supabase/migrations/20261226010000_footballino_staff_effects_and_weekly_payroll.sql',import.meta.url),'utf8')
