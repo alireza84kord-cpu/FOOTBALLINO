@@ -84,6 +84,18 @@ if(wrap){
     bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
     scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));
   },undefined,e=>{if(disposed)return;window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);window.dispatchEvent(new CustomEvent('footballino:stadium-error',{detail:window.FOOTBALLINO_STADIUM_ERROR}));console.warn('Footballino stadium asset unavailable; procedural stadium retained.',e);});
+  // Optional high-detail CC0 stadium architecture kit (233k triangles, 51.5 MB).
+  // Load on desktop high/ultra presets only; mobile retains the lighter football-specific stadium.
+  if(!isMobile&&(qualityPreset==='high'||qualityPreset==='ultra')){
+    const detailLoader=new GLTFLoader();
+    detailLoader.load('assets/3d/stadium/footballino-stadium-detail.glb',gltf=>{
+      if(disposed){gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>{for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()})}});return;}
+      const detail=gltf.scene;detail.name='FootballinoDetailedVenueKit';
+      detail.traverse(o=>{if(!o.isMesh)return;const label=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|stage/.test(label))o.visible=false;o.castShadow=true;o.receiveShadow=true;});
+      detail.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(detail),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+      const scale=Math.min(50/Math.max(size.x,.001),36/Math.max(size.z,.001),.24);detail.scale.setScalar(scale);detail.position.set(-center.x*scale,-bounds.min.y*scale-.5,-center.z*scale);detail.updateMatrixWorld(true);scene.add(detail);window.FOOTBALLINO_DETAIL_STADIUM_READY=true;window.dispatchEvent(new CustomEvent('footballino:detail-stadium-ready'));
+    },undefined,error=>{window.FOOTBALLINO_DETAIL_STADIUM_ERROR=String(error?.message||error);console.warn('Optional high-detail stadium kit unavailable; football-specific stadium remains active.',error);});
+  }
   const crowdMotion=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count===160)crowdMotion.push(o)});
   const crowdBase=crowdMotion.map(mesh=>{const a=[];const dummy=new THREE.Object3D();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);a.push({x:dummy.position.x,y:dummy.position.y,z:dummy.position.z,sx:dummy.scale.x,sy:dummy.scale.y,sz:dummy.scale.z})}return a});let crowdFrame=0;let lastCrowdUpdate=0;
   // Professional character pipeline: accepts licensed photoreal GLB assets and motion-capture clips.
