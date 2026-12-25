@@ -12,10 +12,10 @@
 - Added asset provenance and license notes in `assets/3d/THIRD_PARTY_ASSETS.md`.
 
 ## Important character limitations
-The imported character is rigged (53 bones) and has 15 embedded animation clips. Its source documentation explicitly says those clips are baked from a procedural pose model, not captured by a motion-capture performer. It is a useful animated fictional prototype character, not a photoreal scan or genuine mocap. The currently configured match LOD is applied to the home team; the away side still uses its separate procedural fallback until a distinct rigged model and material/retarget pipeline are ready.
+The imported character is rigged (53 bones) and has 15 embedded animation clips. Its source documentation explicitly says those clips are baked from a procedural pose model, not captured by a motion-capture performer. It is a useful animated fictional prototype character, not a photoreal scan or genuine mocap. The currently configured match LOD is applied to the home team; the away side still uses its separate procedural fallback until a distinct rigged model and material/retarget pipeline are ready. Each rigged instance now receives small deterministic physique proportions, while the procedural fallback varies skin, hair and face details.
 
 ## Stadium download status
-A GitHub Actions asset-bootstrap workflow downloaded and committed the CC0 Mint Football Stadium GLB into `assets/3d/stadium/footballino-stadium.glb`. The file was verified through GitHub: GLB magic header `glTF`, base64 payload length 2,725,700 characters (~2.0 MB). This is a lightly detailed 18,770-triangle stadium, not a photoreal stadium; it is a local base model that still needs substantial geometry/material/crowd work. The runtime prefers the local stadium path and retains its fallback if the file is absent.
+A GitHub Actions workflow is now configured to replace the existing ~2 MB, 18,770-triangle Mint blockout with Innerscene's CC0 11 MB stadium (two-tier, estimated 42,000 seats, roof trusses, hospitality ring and 92 floodlights). The replacement is pending the workflow's download, GLB validation and commit; it is not yet counted as installed. The runtime prefers the local stadium path and retains its fallback if the file is absent.
 
 ## Test status
 - Static source checks passed on the earlier CI commit, including JavaScript syntax and DOM wiring.
@@ -33,3 +33,14 @@ A GitHub Actions asset-bootstrap workflow downloaded and committed the CC0 Mint 
 
 ## Product scope note
 Transfer, medical, stadium-management and training panels remain presentation-only; club data is not connected to accounts or a backend. The current match simulation remains a prototype, not a complete commercial football simulation.
+
+
+## Latest character variation change
+- Added deterministic per-instance body proportion variation to rigged player clones. This is a lightweight variation pass, not 22 independently authored photoreal player scans.
+- Procedural fallback continues to provide varied skin tones, hairstyles and facial details for the other team.
+
+## Photoreal and mocap honesty
+- The bundled MakeHuman-based fictional player is a game-ready rigged prototype, not photoreal scanned talent.
+- The existing 15 embedded clips are procedural-baked animations, not true motion capture.
+- Genuine soccer mocap still requires obtaining the Anderson Rohr 21-clip FBX pack via its $0+ checkout and retargeting the clips to the chosen 53-bone player skeleton. The source permits use in commercial projects but prohibits standalone redistribution; integrate only within the game after reviewing the terms.
+- Real-device Android and successful Chromium runtime tests remain unverified.
