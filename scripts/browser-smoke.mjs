@@ -144,7 +144,8 @@ try{
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
- assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
+ const animationStatus=await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS);assert.equal(animationStatus.loaded,8,'All eight free clips must load');assert.equal(animationStatus.retargeted,8,'All eight clips must map at least one rig');assert.equal(animationStatus.rigs,22,'All 22 player rigs must have mixers');assert.equal(animationStatus.rigRetargeted,176,'Every one of 22 rigs must receive all eight clips');assert.equal(animationStatus.expectedRigRetargeted,176);assert.equal(animationStatus.ready,true,'All 22 rigs must be fully retargeted');
+ await page.waitForFunction(()=>window.FOOTBALLINO_PLAYER_SCENE_STATUS?.created===22&&window.FOOTBALLINO_PLAYER_SCENE_STATUS?.glbApplied===22,{timeout:20000});assert.equal(await page.evaluate(()=>window.FOOTBALLINO_PLAYER_SCENE_STATUS.rigged),22,'All 22 player models must have animation mixers');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
