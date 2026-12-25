@@ -146,6 +146,21 @@ try{
  const mocapRuntime=await page.evaluate(()=>({status:window.FOOTBALLINO_ANIMATION_PACK_STATUS??null,enabled:window.FOOTBALLINO_ENABLE_SOCCER_MOCAP??null,playerCount:window.FOOTBALLINO_3D_PLAYER_COUNT??null}));
  assert.deepEqual(mocapRuntime.status,{loaded:0,retargeted:0,retargetedRigs:0,total:21,expectedRetargets:42,ready:false,enabled:false},'Unexpected soccer mocap runtime state: '+JSON.stringify(mocapRuntime));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_PLAYER_COUNT),22,'All 22 3D player models must be created');
+ const liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
+ assert.ok(liveState,'Match simulation state must be published to the 3D renderer');
+ assert.equal(liveState.players.length,22,'Match engine must publish all 22 player entities');
+ assert.equal(liveState.running,true,'Automatic kickoff must start the match simulation');
+ const beforeMove=liveState.players.map(p=>[p.x,p.y]);
+ await page.waitForTimeout(900);
+ const afterMove=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
+ assert.ok(afterMove.players.some((p,i)=>Math.hypot(p.x-beforeMove[i][0],p.y-beforeMove[i][1])>.01),'AI players must move during live simulation');
+ await page.locator('#pauseBtn').click();
+ await page.waitForTimeout(120);
+ assert.equal(await page.evaluate(()=>window.__FOOTBALLINO_STATE__.running),false,'Pause must stop the match simulation');
+ await page.locator('#pauseBtn').click();
+ await page.waitForTimeout(120);
+ assert.equal(await page.evaluate(()=>window.__FOOTBALLINO_STATE__.running),true,'Resume must restart the match simulation');
+
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,undefined,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
