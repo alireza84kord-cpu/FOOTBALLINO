@@ -86,3 +86,12 @@
 - Winners advance to the next round; the final winner is stored as the cup champion.
 - Cup, entry and fixture tables have RLS enabled and are read-only to authenticated clients. Mutations are guarded by admin-only SECURITY DEFINER RPCs.
 - A live cup was not seeded in the test database because it currently has no active clubs. End-to-end result progression needs a multi-club test dataset.
+
+
+## مسابقات دوستانه
+
+- صفحهٔ `friendly.html` برای ارسال و مدیریت دعوت‌نامهٔ بازی دوستانه اضافه شده است.
+- دعوت به باشگاه فعال، تعیین زمان بین ۳۰ دقیقه تا ۳۰ روز آینده و پیام کوتاه اختیاری.
+- دعوت‌شونده می‌تواند درخواست را قبول یا رد کند؛ درخواست‌دهنده می‌تواند درخواست در انتظار را لغو کند.
+- هر دو باشگاه فقط مسابقات و دعوت‌نامه‌های مربوط به خود را می‌بینند؛ جدول مستقل با RLS فعال است و عملیات از RPCهای اعتبارسنجی‌شده انجام می‌شود.
+- اتصال نتیجه و اجرای مسابقه به موتور شبیه‌سازی هنوز مرحلهٔ بعدی است؛ نتیجهٔ دستی به بازیکنان ارائه نشده تا از دستکاری نتایج جلوگیری شود.
