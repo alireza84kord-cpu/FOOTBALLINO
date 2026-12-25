@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - feat/mocap-pipeline-auto-kickoff
-    paths:
-      - .github/workflows/mocap-assets.yml
   workflow_dispatch:
 permissions:
   contents: read
