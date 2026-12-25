@@ -36,7 +36,18 @@
         let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
         if(d>=radius*2||d<.001)continue;
         const overlap=(radius*2-d)*.5, nx=dx/d,ny=dy/d;
-        a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;contacts++;
+        a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+        // Equal-mass normal impulse prevents players from continuing to push through
+        // each other. Only approaching bodies receive an impulse.
+        const avx=Number(a.vx)||0,avy=Number(a.vy)||0,bvx=Number(b.vx)||0,bvy=Number(b.vy)||0;
+        const relativeNormal=(bvx-avx)*nx+(bvy-avy)*ny;
+        if(relativeNormal<0){
+          const restitution=clamp(field.restitution??.12,0,.35);
+          const impulse=-(1+restitution)*relativeNormal*.5;
+          a.vx=avx-impulse*nx;a.vy=avy-impulse*ny;
+          b.vx=bvx+impulse*nx;b.vy=bvy+impulse*ny;
+        }
+        contacts++;
       }
     }
     for(const p of players){if(!p||p.red)continue;p.x=clamp(p.x,20,width-20);p.y=clamp(p.y,20,height-20);}
