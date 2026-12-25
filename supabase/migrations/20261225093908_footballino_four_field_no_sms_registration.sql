@@ -25,7 +25,6 @@ alter table public.clubs alter column normalized_name set not null;
 create unique index if not exists profiles_username_lower_uidx on public.profiles(lower(username));
 create unique index if not exists profiles_phone_uidx on public.profiles(phone) where phone is not null and phone<>'';
 create unique index if not exists clubs_normalized_name_uidx on public.clubs(normalized_name);
-create unique index if not exists clubs_owner_uidx on public.clubs(owner_id);
 alter table public.profiles drop constraint if exists profiles_username_format_check;
 alter table public.profiles add constraint profiles_username_format_check check(username ~ '^[a-z0-9_]{3,24}$');
 
