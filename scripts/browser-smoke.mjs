@@ -8,11 +8,26 @@ const jwt='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTQx
 const session={access_token:jwt,token_type:'bearer',expires_in:7200,expires_at:now+7200,refresh_token:Buffer.from('footballino-refresh-token').toString('base64url'),user};
 const club={id:'22222222-2222-4222-8222-222222222222',owner_id:user.id,name:'فوتبالینو تست',supporters:12000,stadium_level:1};
 const wallet={user_id:user.id,coins:100000,diamonds:100};
+const divisionRows=[
+ {id:'d1',name:'لیگ برتر',tier:1,club_limit:10,promotion_slots:0,relegation_slots:4,is_active:true},
+ {id:'d2a',name:'لیگ دسته یک - گروه الف',tier:2,club_limit:10,promotion_slots:2,relegation_slots:4,is_active:true},
+ {id:'d2b',name:'لیگ دسته یک - گروه ب',tier:2,club_limit:10,promotion_slots:2,relegation_slots:4,is_active:true},
+ {id:'d3a',name:'لیگ دسته دو - گروه الف',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3b',name:'لیگ دسته دو - گروه ب',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3c',name:'لیگ دسته دو - گروه ج',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3d',name:'لیگ دسته دو - گروه د',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true}
+];
+const seasonRows=divisionRows.map((d,i)=>({id:'s'+(i+1),division_id:d.id,season_no:1,status:'scheduled'}));
+const entryRows=Array.from({length:9},(_,i)=>({id:'e'+i,season_id:'s4',division_id:'d3a',club_id:'club-'+i,owner_id:'owner-'+i,entry_status:'active',points:18-i,played:9,wins:5,draws:3,losses:1,goals_for:15-i,goals_against:6,final_rank:i+1,promoted:false,relegated:false}));
+const fixtureRows=[
+ {id:'fx1',season_id:'s4',division_id:'d3a',round_no:1,home_club_id:'club-0',away_club_id:'club-1',kickoff_at:'2026-12-27T15:00:00Z',status:'played',home_goals:2,away_goals:1,played_at:'2026-12-20T15:00:00Z'},
+ {id:'fx2',season_id:'s4',division_id:'d3a',round_no:2,home_club_id:'club-2',away_club_id:'club-3',kickoff_at:'2026-12-28T15:00:00Z',status:'scheduled'}
+];
 const prices=Array.from({length:9},(_,i)=>({level:i+1,coins:[0,25000,60000,120000,220000,350000,520000,750000,1000000][i],diamonds:[0,10,20,35,60,90,130,180,250][i]}));
 const config={id:'global',player_base_price:2500,rating_exponent:2.15,prime_age:27,age_penalty_percent:1.8,potential_premium_percent:30,minimum_price:250};
 const roles=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','GK','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','ATT'];
 const players=Array.from({length:22},(_,i)=>({id:'33333333-3333-4333-8333-'+String(i+1).padStart(12,'0'),club_id:club.id,full_name:'بازیکن آزمایشی '+(i+1),shirt_number:i+1,role:roles[i],overall:60+i%15,age:19+i%10,potential:70+i%20,speed:55+i%10,passing:58+i%10,shooting:54+i%12,dribbling:56+i%10,defending:52+i%12,goalkeeping:i<1?70:10,stamina:100}));
-const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config},stadiumRpcCalled:false,stadiumRpcArgs:null};
+const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config},stadiumRpcCalled:false,stadiumRpcArgs:null,competitionJoinCalled:false};
 players[1].stamina=65;players[1].injury_until=new Date(Date.now()+86400000).toISOString();
 async function mockSupabase(page){
  await page.route(supabaseHost+'/**',async route=>{
@@ -24,7 +39,12 @@ async function mockSupabase(page){
   if(path==='/functions/v1/username-signup'){const body=route.request().postDataJSON();state.signupPayload=body;if(body.club_name==='English Club')return json({error:'INVALID_CLUB_NAME'},400);if(body.username==='qa_existing')return json({error:'USERNAME_TAKEN'},409);if(body.phone==='+989121234568')return json({error:'PHONE_TAKEN'},409);if(body.password==='short1')return json({error:'INVALID_PASSWORD'},400);return json({session,user_id:user.id},201);}
   if(path==='/rest/v1/app_settings')return json({support_contact_url:'https://support.example.test/contact',support_contact_label:'ارتباط با پشتیبانی'});
   if(path==='/rest/v1/wallets')return json(state.wallet);
-  if(path==='/rest/v1/clubs')return json(state.club);
+  if(path==='/rest/v1/clubs')return json(u.searchParams.get('status')==='eq.active'?[state.club,...Array.from({length:9},(_,i)=>({id:'club-'+i,name:'باشگاه آزمایشی '+(i+1),status:'active'}))]:state.club);
+  if(path==='/rest/v1/league_divisions')return json(divisionRows);
+  if(path==='/rest/v1/league_seasons')return json(seasonRows);
+  if(path==='/rest/v1/league_entries')return json(entryRows);
+  if(path==='/rest/v1/league_fixtures')return json(fixtureRows);
+  if(path==='/rest/v1/cup_competitions'||path==='/rest/v1/cup_fixtures'||path==='/rest/v1/alliances'||path==='/rest/v1/alliance_members')return json([]);
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
@@ -40,6 +60,7 @@ async function mockSupabase(page){
   if(path==='/rest/v1/rpc/footballino_admin_update_economy'){
    const a=route.request().postDataJSON();state.prices=a.p_stadium_prices.map((x,i)=>({level:i+1,...x}));state.config={...state.config,player_base_price:a.p_player_base_price,rating_exponent:a.p_rating_exponent,prime_age:a.p_prime_age,age_penalty_percent:a.p_age_penalty_percent,potential_premium_percent:a.p_potential_premium_percent,minimum_price:a.p_minimum_price};return json(true);
   }
+  if(path==='/rest/v1/rpc/footballino_join_league'){state.competitionJoinCalled=true;return json({ok:true,division_id:'d3a',tier:3});}
   if(path.startsWith('/rest/v1/rpc/'))return json({ok:true});
   return json({},200);
  });
@@ -142,6 +163,13 @@ try{
  assert.equal(await page.locator('#startBtn').count(),1);
  assert.equal(await page.locator('#squadList .player-row').count(),11);
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
+ assert.equal(await page.locator('#footballino-competition-hub').count(),1,'Competition hub should mount');
+ assert.ok(await page.locator('#footballino-comp-body .comp-card').count()>=5,'League pyramid, table and fixture cards should render');
+ assert.equal(await page.locator('#join-league').count(),1,'New club should be able to join an open bottom-tier group');
+ assert.ok(await page.locator('#footballino-comp-body .comp-fixture').count()>=2,'Played and upcoming league fixtures should render');
+ await page.locator('#join-league').click();
+ await page.waitForFunction(()=>document.querySelector('#footballino-comp-message')?.textContent.includes('ثبت‌نام'));
+ assert.equal(state.competitionJoinCalled,true,'League registration must call the secure server RPC');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');

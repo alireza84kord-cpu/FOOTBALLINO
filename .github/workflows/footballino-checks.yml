@@ -29,6 +29,7 @@ jobs:
           node --check --input-type=module < admin-cloud.js
           node --check --input-type=module < admin-guard.js
           node --check --input-type=module < cloud-game.js
+          node --check --input-type=module < competition-hub.js
           node --check --input-type=module < admin-cloud.js
           node --check --input-type=module < supabase-client.js
           node --check --input-type=module < match3d.js
