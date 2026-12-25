@@ -23,8 +23,11 @@ jobs:
           node --check --input-type=module < match3d.js
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
+          node --check scripts/economy-test.mjs
       - name: Check HTML and engine wiring
-        run: node scripts/smoke-check.mjs
+        run: |
+          node scripts/smoke-check.mjs
+          node scripts/economy-test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
