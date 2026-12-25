@@ -12,7 +12,7 @@ const prices=Array.from({length:9},(_,i)=>({level:i+1,coins:[0,25000,60000,12000
 const config={id:'global',player_base_price:2500,rating_exponent:2.15,prime_age:27,age_penalty_percent:1.8,potential_premium_percent:30,minimum_price:250};
 const roles=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','GK','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','ATT'];
 const players=Array.from({length:22},(_,i)=>({id:'33333333-3333-4333-8333-'+String(i+1).padStart(12,'0'),club_id:club.id,full_name:'بازیکن آزمایشی '+(i+1),shirt_number:i+1,role:roles[i],overall:60+i%15,age:19+i%10,potential:70+i%20,speed:55+i%10,passing:58+i%10,shooting:54+i%12,dribbling:56+i%10,defending:52+i%12,goalkeeping:i<1?70:10,stamina:100}));
-const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config}};
+const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config},stadiumRpcCalled:false,stadiumRpcArgs:null};
 players[1].stamina=65;players[1].injury_until=new Date(Date.now()+86400000).toISOString();
 async function mockSupabase(page){
  await page.route(supabaseHost+'/**',async route=>{
@@ -32,7 +32,7 @@ async function mockSupabase(page){
   if(path==='/rest/v1/market_listings')return json([]);
   if(path==='/rest/v1/wallet_transactions')return json([]);
   if(path==='/rest/v1/rpc/footballino_purchase_stadium'){
-   const a=route.request().postDataJSON();const p=state.prices[a.p_target_level-1];
+   const a=route.request().postDataJSON();state.stadiumRpcCalled=true;state.stadiumRpcArgs=a;const p=state.prices[a.p_target_level-1];
    if(a.p_target_level!==state.club.stadium_level+1)return json({message:'INVALID_STADIUM_LEVEL'},400);
    const cost=p[a.p_currency];if(state.wallet[a.p_currency]<cost)return json({message:'INSUFFICIENT_FUNDS'},400);
    state.wallet[a.p_currency]-=cost;state.club.stadium_level=a.p_target_level;
@@ -154,8 +154,11 @@ try{
  await page.locator('#recoveryBtn').click();
  await page.waitForFunction(()=>document.querySelector('#medicalStatus').textContent.includes('ریکاوری انجام شد'));
  await page.locator('#stadiumTier').selectOption('2');
+ assert.equal(await page.locator('#stadiumTier').inputValue(),'2','Stadium target level selection failed');
  await page.locator('#buyStadiumBtn').click();
  await page.waitForTimeout(300);
+ assert.equal(state.stadiumRpcCalled,true,'Server-side stadium purchase RPC was not called; message='+await page.locator('#stadiumPurchaseMessage').textContent());
+ assert.equal(state.stadiumRpcArgs.p_target_level,2,'Stadium RPC received the wrong target level');
  assert.equal(state.club.stadium_level,2,'Server-side stadium purchase was not called');
  assert.equal(state.wallet.coins,75000,'Server wallet was not debited');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
