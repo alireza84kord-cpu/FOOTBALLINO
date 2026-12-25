@@ -1,0 +1,1 @@
+Temporary asset-review marker. The free CC0 source pack is reviewed in the mocap README.
