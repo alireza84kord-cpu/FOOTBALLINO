@@ -4,6 +4,8 @@ import { strict as assert } from 'node:assert';
 const html = readFileSync('index.html', 'utf8');
 const match = readFileSync('match.js', 'utf8');
 const match3d = readFileSync('match3d.js', 'utf8');
+const playerGlb = readFileSync('assets/3d/players/footballino-player-match.glb');
+const playerLowGlb = readFileSync('assets/3d/players/footballino-player-low.glb');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
@@ -22,6 +24,9 @@ assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
 
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
+assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player must be a valid GLB container');
+assert.equal(playerLowGlb.toString('ascii', 0, 4), 'glTF', 'Bundled low LOD player must be a valid GLB container');
+assert(match3d.includes("'assets/3d/players/footballino-player-match.glb'"), 'Bundled player LOD must be the default home player asset');
 assert(match3d.includes('crowdFrame++%2'), 'Crowd update throttling missing');
 assert(match3d.includes('function pauseRender()') && match3d.includes('if(document.hidden)pauseRender()'), 'Hidden-tab RAF cancellation missing');
 assert(match3d.includes('loadCharacterTemplate'), 'GLB character loader missing');
