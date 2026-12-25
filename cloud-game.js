@@ -24,7 +24,7 @@ async function refresh(){
  const clubSub=document.querySelector('.club-card small');if(clubSub)clubSub.textContent='باشگاه سطح '+club.stadium_level;
  const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);
  const fans=$('homeFans');if(fans)fans.value=club.supporters;
- renderPlayerControls();renderMarket();
+ renderPlayerControls();renderMarket();renderCloudRoster();window.FOOTBALLINO_REFRESH_HOME_STADIUM_UI?.();window.FOOTBALLINO_REFRESH_STADIUM_PRICE_PREVIEW?.();
  if(window.FOOTBALLINO_APPLY_CLOUD_SQUAD)window.FOOTBALLINO_APPLY_CLOUD_SQUAD(players);
  window.FOOTBALLINO_CLOUD_STATE={user,club,players,wallet,market};
  return {user,club,players,wallet,market};
@@ -34,6 +34,8 @@ function renderPlayerControls(){
  ['marketPlayer','trainingPlayer','medicalPlayer'].forEach(id=>{const el=$(id);if(el)el.innerHTML=options});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCloudRoster(){const root=$('cloudRoster');if(!root)return;root.innerHTML='';players.forEach(p=>{const row=document.createElement('div');row.className='cloud-roster-row';const title=document.createElement('b');title.textContent=p.shirt_number+'. '+p.full_name;const stats=document.createElement('span');stats.textContent=(p.role==='GK'?'دروازه‌بان':p.role==='DEF'?'مدافع':p.role==='MID'?'هافبک':'مهاجم')+' · قدرت '+p.overall+' · سن '+p.age+' · پتانسیل '+p.potential+' · استقامت '+p.stamina+'٪';const price=document.createElement('strong');price.textContent=(window.FOOTBALLINO_ECONOMY?.quotePlayer({overall:p.overall,age:p.age,potential:p.potential})||0).toLocaleString('fa-IR')+' سکه';row.append(title,stats,price);if(p.injury_until&&new Date(p.injury_until)>new Date()){const injury=document.createElement('em');injury.textContent='مصدوم تا '+new Date(p.injury_until).toLocaleString('fa-IR');row.append(injury)}root.append(row)})}
+function renderWalletHistory(rows){const root=$('walletHistory');if(!root)return;root.innerHTML='';if(!rows.length){root.textContent='هنوز تراکنشی ثبت نشده است.';return}rows.forEach(t=>{const row=document.createElement('div');row.className='wallet-history-row';const reason=document.createElement('span');const names={stadium_upgrade:'ارتقای ورزشگاه',market_purchase:'خرید بازیکن',market_sale:'فروش بازیکن',player_training:'تمرین بازیکن',medical_treatment:'درمان بازیکن',player_recovery:'ریکاوری'};reason.textContent=names[t.reason]||t.reason;const amount=document.createElement('b');amount.textContent=(t.amount>0?'+':'')+Number(t.amount).toLocaleString('fa-IR')+' '+(t.currency==='coins'?'سکه':'الماس');amount.className=t.amount>0?'credit':'debit';const date=document.createElement('small');date.textContent=new Date(t.created_at).toLocaleString('fa-IR');row.append(reason,amount,date);root.append(row)})}
 function renderMarket(){
  const root=$('marketListings');if(!root)return;root.innerHTML='';
  if(!market.length){root.textContent='هنوز بازیکنی در بازار ثبت نشده است.';return}
