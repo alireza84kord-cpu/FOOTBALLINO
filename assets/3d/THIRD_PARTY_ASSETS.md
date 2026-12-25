@@ -16,12 +16,14 @@ The files were copied without modification. Keep this notice with the assets. Th
 
 ## Not yet bundled
 
-- The nine stadium levels are being separated into distinct venue assets: five new Mint CC0 stadium models, the existing Mint football stadium, the detailed 3D FreeGameUI venue kit, the 3DAssets club-ground scene, and a custom procedural elite stadium. The five new GLBs are only considered installed after the asset-bootstrap workflow commits and validates them.
+- The nine active stadium tiers now use seven distinct bundled GLB venues and two separately generated Three.js stadiums. Level 1 uses the small football stadium; level 2 the existing Football Stadium; level 3 the low-poly football stadium; level 4 the Soccer Stadium; level 5 the 3DAssets club-ground scene; level 6 the domed sports stadium; level 7 a custom oval football stadium; level 8 the detailed 3D FreeGameUI venue kit; and level 9 a custom elite football stadium. A fifth newly downloaded American-football arena GLB is kept as an alternate asset, not used as a football tier.
 - Anderson Rohr's 21-clip soccer motion-capture pack is free for personal and commercial use at $0+ through Gumroad. The source prohibits redistributing/repackaging it as a standalone pack. It has not yet been downloaded because Gumroad checkout requires a purchaser contact/delivery step; no personal email was supplied. It is not yet integrated or retargeted.
 - The 167-clip paid pack has not been purchased. No paid motion pack or Mint-generated model was purchased.
 - The current match characters remain rigged CC0 prototypes, not photoreal scans; distinct team kits, a dedicated goalkeeper rig and fully retargeted soccer mocap are still outstanding.
 
 ## Stadium GLB
+
+Five additional CC0 stadium GLBs are bundled under `assets/3d/stadium/tiers/`: small football (19,628 triangles), low-poly football (19,762), soccer (19,188), domed sports (19,664), and American football arena (19,120). All are static GLBs with embedded textures from Mint's CC0 stadium collection. The American-football model is retained as an alternate, not assigned to a soccer tier.
 
 - `assets/3d/stadium/footballino-stadium.glb` — downloaded and bundled from Mint's Football Stadium model page.
 - License: CC0 1.0, according to the asset page.
