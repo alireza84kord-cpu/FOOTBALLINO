@@ -35,7 +35,7 @@ jobs:
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
-          deno check supabase/functions/username-login/index.ts supabase/functions/logout-audit/index.ts
+          deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
