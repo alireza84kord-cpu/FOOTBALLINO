@@ -8,38 +8,32 @@
     <div class="auth-heading"><p class="eyebrow">به لیگ خوش آمدی</p><h1 id="authTitle">ورود به فوتبالینو</h1><p id="authSubtitle">با نام کاربری و رمز عبورت وارد باشگاه شو.</p></div>
     <div class="auth-tabs" role="tablist" aria-label="نوع حساب"><button type="button" class="active" id="loginTab" role="tab" aria-selected="true">ورود</button><button type="button" id="registerTab" role="tab" aria-selected="false">ثبت‌نام</button></div>
     <form id="loginForm" novalidate>
-      <label for="loginUsername">نام کاربری</label><input id="loginUsername" name="username" autocomplete="username" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="نام کاربری حساب" required>
-      <label for="loginPassword">رمز عبور</label><div class="password-wrap"><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="رمز عبور" required><button class="password-toggle" type="button" data-toggle="loginPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
+      <label for="loginUsername">نام کاربری</label><input id="loginUsername" name="username" autocomplete="username" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="فقط حروف انگلیسی، عدد و _" required>
+      <label for="loginPassword">رمز عبور</label><div class="password-wrap"><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز عبور" required><button class="password-toggle" type="button" data-toggle="loginPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
       <button class="primary auth-submit" id="loginSubmit" type="submit">ورود به حساب</button>
       <button class="auth-link" type="button" id="forgotPassword">رمز عبور را فراموش کرده‌ام</button>
       <p class="auth-switch">حساب کاربری ندارید؟ <button type="button" id="goRegister">ثبت‌نام کنید</button></p>
     </form>
     <form id="registerForm" hidden novalidate>
-      <label for="fullName">نام و نام خانوادگی</label><input id="fullName" autocomplete="name" maxlength="60" placeholder="نام کامل شما" required>
-      <label for="clubName">نام باشگاه</label><input id="clubName" maxlength="40" placeholder="مثلاً عقاب‌های زاگرس" required>
-      <label for="registerUsername">نام کاربری</label><input id="registerUsername" autocomplete="username" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="فقط حروف انگلیسی، عدد و _" required>
-      <p class="auth-hint">۳ تا ۲۴ نویسه؛ حروف انگلیسی، عدد و زیرخط. نام کاربری پس از ثبت‌نام قابل تغییر نیست.</p>
-      <label for="phone">شماره موبایل</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+989121234567" required>
-      <p class="auth-hint">شماره فقط برای تأیید مالکیت حساب و پشتیبانی است؛ پس از ثبت‌نام قابل ویرایش نیست.</p>
-      <label for="registerPassword">رمز عبور</label><div class="password-wrap"><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="حداقل ۱۰ نویسه، حروف کوچک و بزرگ، عدد و نماد" required><button class="password-toggle" type="button" data-toggle="registerPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
-      <label for="confirmPassword">تکرار رمز عبور</label><div class="password-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="رمز عبور را دوباره وارد کن" required><button class="password-toggle" type="button" data-toggle="confirmPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
-      <button class="primary auth-submit" id="registerSubmit" type="submit">ثبت‌نام و ارسال کد تأیید</button>
+      <label for="clubName">۱. نام باشگاه</label><input id="clubName" name="club_name" maxlength="32" autocomplete="organization" placeholder="مثلاً عقاب‌های زاگرس" required>
+      <p class="auth-hint">۳ تا ۳۲ نویسه؛ فقط حروف فارسی، فاصله و عدد. نام‌های تکراری یا بسیار مشابه پذیرفته نمی‌شوند.</p>
+      <label for="registerUsername">۲. نام کاربری</label><input id="registerUsername" name="username" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" dir="ltr" placeholder="مثلاً ali_football24" required>
+      <p class="auth-hint">۳ تا ۲۴ نویسه؛ فقط حروف انگلیسی کوچک، عدد انگلیسی و زیرخط. نام کاربری یکتا است.</p>
+      <label for="registerPassword">۳. رمز عبور</label><div class="password-wrap"><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" dir="ltr" placeholder="حداقل ۸ کاراکتر؛ انگلیسی و عدد" required><button class="password-toggle" type="button" data-toggle="registerPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
+      <p class="auth-hint">حداقل ۸ و حداکثر ۶۴ کاراکتر؛ فقط حروف انگلیسی و اعداد انگلیسی و شامل حداقل یک حرف و یک عدد.</p>
+      <label for="phone">۴. شماره موبایل</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="18" placeholder="09121234567 یا +989121234567" required>
+      <p class="auth-hint">بدون پیامک و کد تأیید ذخیره می‌شود؛ پس از ثبت‌نام قابل تغییر یا حذف نیست.</p>
+      <button class="primary auth-submit" id="registerSubmit" type="submit">ساخت حساب و باشگاه</button>
       <p class="auth-switch">قبلاً حساب ساخته‌ای؟ <button type="button" id="goLogin">وارد شو</button></p>
     </form>
-    <form id="otpForm" hidden novalidate>
-      <label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="۱۲۳۴۵۶" dir="ltr" required>
-      <p class="auth-hint" id="otpTarget"></p>
-      <button class="primary auth-submit" type="submit" id="verifyCode">تأیید شماره و ساخت باشگاه</button>
-      <button class="auth-secondary" type="button" id="changeSignup">بازگشت به ثبت‌نام</button>
-    </form>
     <section id="forgotPanel" class="forgot-panel" hidden>
-      <h2>بازیابی رمز عبور</h2><p>برای حفظ امنیت حساب، بازیابی رمز فقط توسط پشتیبانی فوتبالینو انجام می‌شود. شماره موبایل ثبت‌شده برای احراز مالکیت حساب استفاده خواهد شد.</p>
+      <h2>بازیابی رمز عبور</h2><p>بازیابی فقط با تأیید پشتیبانی فوتبالینو انجام می‌شود. شماره موبایل ثبت‌شده برای بررسی مالکیت حساب استفاده خواهد شد.</p>
       <a id="supportLink" class="primary support-link" hidden target="_blank" rel="noopener noreferrer">ارتباط با پشتیبانی</a>
       <p id="supportUnavailable" class="auth-hint">اطلاعات تماس پشتیبانی هنوز توسط مدیریت ثبت نشده است.</p>
       <button type="button" class="auth-secondary" id="backToLogin">بازگشت به ورود</button>
     </section>
     <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
-    <div class="auth-security"><span>🔒</span><p>رمز عبور فقط از طریق ارتباط امن به سرویس احراز هویت ارسال و به‌صورت هش‌شده نگهداری می‌شود؛ در مرورگر یا گزارش‌ها ذخیره نمی‌شود.</p></div>
+    <div class="auth-security"><span>🔒</span><p>رمز عبور فقط در سرویس احراز هویت هش می‌شود و به‌صورت متن ساده در پایگاه داده ذخیره نمی‌شود. شماره موبایل بدون تأیید پیامکی ثبت خواهد شد.</p></div>
   </section>
   <footer class="auth-footer">FOOTBALLINO · حساب کاربری امن</footer>
 </main>
