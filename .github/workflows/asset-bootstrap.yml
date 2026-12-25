@@ -1,9 +1,5 @@
 name: Footballino asset bootstrap
 
-concurrency:
-  group: footballino-asset-bootstrap-${{ github.ref }}
-  cancel-in-progress: false
-
 on:
   push:
     branches: [main]
@@ -89,13 +85,10 @@ jobs:
             download_glb "$url" "assets/3d/club-grounds/$slug.glb" 100
           done
 
-          # Keep a checksum inventory for every downloaded binary.
-          find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds \
-            -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
-
       - name: Record sources and licenses
         shell: bash
         run: |
+          git pull --rebase origin main
           cat > assets/3d/DOWNLOADED_ASSETS.md <<'EOF'
           # Footballino downloaded 3D assets
 
@@ -113,6 +106,7 @@ jobs:
 
           Existing rigged player GLBs and the procedural animated crowd remain in place. The new static character/fan models are supplementary assets and must not be described as motion-captured or animated. The five Mint stadium models are independent static venue assets. The 21-clip Anderson Rohr soccer mocap pack is free at $0+ but requires a Gumroad checkout; it is not redistributed as a standalone ZIP and is not yet retargeted. The 167-clip paid pack has not been purchased.
           EOF
+          find assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds -type f -name '*.glb' -print0 | sort -z | xargs -0 sha256sum > assets/3d/DOWNLOADED_ASSETS.sha256
 
       - name: Commit downloaded assets
         shell: bash
@@ -120,6 +114,6 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/3d/stadium/footballino-club-ground-starter.glb assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/DOWNLOADED_ASSETS.md assets/3d/DOWNLOADED_ASSETS.sha256
+          git add assets/3d/stadium assets/3d/pitch assets/3d/crowd assets/3d/player-library assets/3d/club-grounds assets/3d/DOWNLOADED_ASSETS.md assets/3d/DOWNLOADED_ASSETS.sha256
           git commit -m 'assets: download CC0 football stadium, pitch, fans and player library [skip ci]' || exit 0
           git push
