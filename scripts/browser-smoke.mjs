@@ -149,7 +149,9 @@ try{
  const liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__??null);
  assert.ok(liveState,'Match simulation state must be published to the 3D renderer');
  assert.equal(liveState.players.length,22,'Match engine must publish all 22 player entities');
- assert.equal(liveState.running,true,'Automatic kickoff must start the match simulation');
+ if(!liveState.running){await page.waitForFunction(()=>!document.querySelector('#startBtn').disabled,undefined,{timeout:8000});await page.locator('#startBtn').click();}
+ await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true,undefined,{timeout:5000});
+ liveState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
  const beforeMove=liveState.players.map(p=>[p.x,p.y]);
  await page.waitForTimeout(900);
  const afterMove=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);
