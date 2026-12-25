@@ -7,7 +7,7 @@ const ensureAdmin=async()=>{const {data:{user},error}=await supabase.auth.getUse
 const escDate=v=>v?new Date(v).toISOString().slice(0,16):'';
 const isoDate=v=>v?new Date(v).toISOString():null;
 if(await ensureAdmin()){
- let campaigns=[],divisions=[],seasons=[],fixtures=[],cups=[],cupFixtures=[],clubNames={};
+ let campaigns=[],divisions=[],seasons=[],fixtures=[],cups=[],cupFixtures=[],clubNames={},adminUsers=[],moderators=[],selectedAdminUser=null,adminPlayers=[];
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const fillSelect=(node,items,label,value,empty='— انتخاب کنید —')=>{node.replaceChildren();node.add(new Option(empty,''));items.forEach(x=>node.add(new Option(label(x),value(x))))};
  async function loadPrices(){
@@ -38,7 +38,7 @@ if(await ensureAdmin()){
   if(d.error)throw d.error;if(s.error)throw s.error;if(c.error)throw c.error;
   divisions=Array.isArray(d.data)?d.data:[];seasons=Array.isArray(s.data)?s.data:[];clubNames=Object.fromEntries((Array.isArray(c.data)?c.data:[]).map(x=>[x.id,x.name]));
   fillSelect($('seasonDivision'),divisions,x=>'سطح '+x.tier+' · '+x.name,x=>x.id);
-  fillSelect($('fixtureSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id);
+  fillSelect($('fixtureSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id);\n  fillSelect($('aiTeamSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id,'بدون ثبت در لیگ');
   const list=$('seasonList');list.replaceChildren();
   seasons.forEach(s=>{const d=divisions.find(x=>x.id===s.division_id);const row=el('div','console-list-row');row.append(el('b','',(d?.name||'لیگ')+' · فصل '+s.season_no),el('small','','وضعیت: '+s.status+' · شناسه: '+s.id.slice(0,8)));list.append(row)});
   if(!seasons.length)list.append(el('p','muted','فصلی ثبت نشده است.'));
@@ -72,5 +72,75 @@ if(await ensureAdmin()){
  $('cupSelect').addEventListener('change',()=>loadCupFixtures().catch(e=>fail('cupStatus',e)));
  $('createCup').addEventListener('click',async()=>{const b=$('createCup');b.disabled=true;try{const {data,error}=await supabase.rpc('footballino_admin_create_cup',{p_name:$('cupName').value.trim(),p_season_label:$('cupSeasonLabel').value.trim()});if(error)throw error;await loadCups();$('cupSelect').value=data;await loadCupFixtures();status('cupStatus','جام ساخته شد و قرعه‌کشی اولیه انجام شد.')}catch(e){fail('cupStatus',e)}finally{b.disabled=false}});
  $('saveCupResult').addEventListener('click',async()=>{const f=cupFixtures.find(x=>x.id===$('cupFixture').value);if(!f)return status('cupStatus','مسابقه انتخاب نشده است.');if(!confirm('نتیجه این بازی جام ثبت شود؟'))return;try{const ga=Number($('cupGoalsA').value),gb=Number($('cupGoalsB').value),pa=$('cupPenaltiesA').value===''?null:Number($('cupPenaltiesA').value),pb=$('cupPenaltiesB').value===''?null:Number($('cupPenaltiesB').value);const {error}=await supabase.rpc('footballino_cup_record_result',{p_fixture_id:f.id,p_goals_a:ga,p_goals_b:gb,p_penalties_a:pa,p_penalties_b:pb});if(error)throw error;await loadCups();status('cupStatus','نتیجه جام ثبت و برنده به مرحله بعد منتقل شد.')}catch(e){fail('cupStatus',e)}});
- try{await Promise.all([loadPrices(),loadCampaigns(),loadLeague(),loadCups()]);resetCampaign()}catch(e){console.error(e);alert('بارگذاری پنل مدیریت کامل نشد: '+(e.message||e))}
+
+ async function adminAction(action,extra={}){const {data,error}=await supabase.functions.invoke('footballino-admin',{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
+ function userTitle(u){return (u.profile?.full_name||u.club?.name||u.profile?.username||u.email||u.id)+' · '+(u.profile?.username?'@'+u.profile.username:'بدون نام کاربری')}
+ function renderAdminUsers(){
+  const box=$('adminUserList');box.replaceChildren();const q=$('adminUserSearch').value.trim().toLowerCase();
+  const filtered=adminUsers.filter(u=>[u.email,u.profile?.username,u.profile?.full_name,u.club?.name,u.id].some(x=>String(x||'').toLowerCase().includes(q)));
+  filtered.slice(0,250).forEach(u=>{const row=el('div','admin-user-row');const info=el('div');info.append(el('b','',userTitle(u)),el('small','',((u.club?.is_ai_team?'تیم هوش مصنوعی · ':'')+(u.profile?.account_status||'بدون پروفایل')+' · '+fmt(u.wallet?.coins)+' سکه · '+fmt(u.wallet?.diamonds)+' الماس')));const btn=el('button',selectedAdminUser?.id===u.id?'primary':'','مدیریت');btn.addEventListener('click',()=>selectAdminUser(u));row.append(info,btn);box.append(row)});
+  if(!filtered.length)box.append(el('p','muted','کاربری با این عبارت پیدا نشد.'));
+  if(filtered.length>250)box.append(el('p','muted','برای سرعت، ۲۵۰ نتیجه اول نمایش داده شده است؛ جست‌وجو را دقیق‌تر کنید.'));
+ }
+ async function loadAdminUsers(keepSelected=true){
+  status('adminUserStatus','در حال دریافت اطلاعات حساب‌ها…');
+  const data=await adminAction('list_users');adminUsers=Array.isArray(data.users)?data.users:[];moderators=Array.isArray(data.moderators)?data.moderators:[];
+  fillSelect($('moderatorUser'),adminUsers.filter(u=>u.profile?.account_status!=='blocked'),userTitle,u=>u.id);
+  renderAdminUsers();renderModerators();renderAiTeams();
+  if(keepSelected&&selectedAdminUser){const found=adminUsers.find(x=>x.id===selectedAdminUser.id);if(found)await selectAdminUser(found)}
+  status('adminUserStatus',adminUsers.length+' حساب بارگذاری شد.');
+ }
+ async function selectAdminUser(u){
+  selectedAdminUser=u;$('selectedAdminUserId').value=u.id;
+  $('editProfileName').value=u.profile?.full_name||'';$('editProfileUsername').value=u.profile?.username||'';$('editProfileAvatar').value=u.profile?.avatar_url||'';
+  $('editWalletCoins').value=u.wallet?.coins??0;$('editWalletDiamonds').value=u.wallet?.diamonds??0;
+  $('editClubName').value=u.club?.name||'';$('editClubStatus').value=u.club?.status||'active';$('editClubSupporters').value=u.club?.supporters??0;$('editClubStadium').value=u.club?.stadium_level??1;$('editClubBadge').value=u.club?.badge_url||'';
+  $('toggleUserBan').textContent=u.profile?.account_status==='blocked'?'رفع مسدودی حساب':'مسدودسازی حساب';
+  $('toggleUserBan').disabled=u.id===adminUsers.find(x=>x.app_role==='admin'&&x.id===u.id)?.id||u.app_role==='admin';
+  status('adminUserStatus','انتخاب شد: '+userTitle(u));
+  await loadAdminPlayers();
+  renderAdminUsers();
+ }
+ const playerFields=[['full_name','نام بازیکن','text'],['shirt_number','شماره پیراهن','number'],['role','پست','select'],['overall','قدرت کلی','number'],['age','سن','number'],['potential','پتانسیل','number'],['speed','سرعت','number'],['passing','پاس','number'],['shooting','شوت','number'],['dribbling','دریبل','number'],['defending','دفاع','number'],['goalkeeping','دروازه‌بانی','number'],['stamina','استقامت','number']];
+ function renderPlayerEditor(p){
+  const box=$('adminPlayerEditor');box.replaceChildren();if(!p)return;
+  playerFields.forEach(([key,label,type])=>{const wrap=el('label','',label);let input;
+   if(type==='select'){input=document.createElement('select');[['GK','دروازه‌بان'],['DEF','دفاع'],['MID','هافبک'],['ATT','مهاجم']].forEach(([v,t])=>input.add(new Option(t,v)))}else{input=document.createElement('input');input.type=type;if(type==='number'){input.min=key==='stamina'?'0':key==='age'?'15':'1';input.max=key==='stamina'?'100':key==='age'?'45':key==='shirt_number'?'99':'100'}}
+   input.dataset.playerField=key;input.value=p[key]??'';wrap.append(input);box.append(wrap);
+  });
+ }
+ async function loadAdminPlayers(){
+  adminPlayers=[];const club=selectedAdminUser?.club;const select=$('adminPlayerSelect');select.replaceChildren();
+  if(!club){select.add(new Option('این حساب باشگاه ندارد',''));renderPlayerEditor(null);return}
+  const {data,error}=await supabase.from('players').select('*').eq('club_id',club.id).order('shirt_number');if(error)throw error;
+  adminPlayers=Array.isArray(data)?data:[];adminPlayers.forEach(p=>select.add(new Option('#'+p.shirt_number+' · '+p.full_name+' · قدرت '+p.overall,p.id)));
+  renderPlayerEditor(adminPlayers[0]||null);
+ }
+ function renderAiTeams(){
+  const box=$('aiTeamList');box.replaceChildren();
+  adminUsers.filter(u=>u.club?.is_ai_team).forEach(u=>{const row=el('div','console-list-row');row.append(el('b','',u.club.name),el('small','',u.club.status==='active'?'فعال · بی‌مربی · بدون فعالیت اجتماعی یا نقل‌وانتقال':'بایگانی/تعلیق‌شده'));const b=el('button','danger',u.club.status==='active'?'حذف از لیگ و بایگانی':'بایگانی‌شده');b.disabled=u.club.status!=='active';b.addEventListener('click',async()=>{if(!confirm('این تیم هوش مصنوعی از لیگ خارج و بایگانی شود؟'))return;b.disabled=true;try{await adminAction('archive_ai_team',{user_id:u.id});await loadAdminUsers(false);status('aiTeamStatus','تیم بایگانی شد.')}catch(e){fail('aiTeamStatus',e);b.disabled=false}});row.append(b);box.append(row)});
+  if(!box.children.length)box.append(el('p','muted','هنوز تیم هوش مصنوعی ساخته نشده است.'));
+ }
+ function renderModerators(){
+  const box=$('moderatorList');box.replaceChildren();const group=$('moderatorGroup').value;
+  moderators.filter(m=>m.group_key===group).forEach(m=>{const u=adminUsers.find(x=>x.id===m.user_id);box.append(el('div','console-list-row',(u?userTitle(u):m.user_id)+' · ناظر فعال'))});
+  if(!box.children.length)box.append(el('p','muted','برای این گروه ناظری انتخاب نشده است.'));
+ }
+ $('reloadAdminUsers').addEventListener('click',()=>loadAdminUsers().catch(e=>fail('adminUserStatus',e)));
+ $('adminUserSearch').addEventListener('input',renderAdminUsers);
+ $('saveAdminProfile').addEventListener('click',async()=>{if(!selectedAdminUser)return;try{const {error}=await supabase.rpc('footballino_admin_update_profile',{p_user_id:selectedAdminUser.id,p_full_name:$('editProfileName').value,p_username:$('editProfileUsername').value.trim().toLowerCase(),p_avatar_url:$('editProfileAvatar').value.trim()||null});if(error)throw error;await loadAdminUsers();status('adminUserStatus','پروفایل ذخیره شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('saveAdminWallet').addEventListener('click',async()=>{if(!selectedAdminUser)return;try{const {error}=await supabase.rpc('footballino_admin_update_wallet',{p_user_id:selectedAdminUser.id,p_coins:Number($('editWalletCoins').value),p_diamonds:Number($('editWalletDiamonds').value),p_reason:$('walletAdminReason').value});if(error)throw error;await loadAdminUsers();status('adminUserStatus','موجودی سکه و الماس ثبت شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('saveAdminClub').addEventListener('click',async()=>{if(!selectedAdminUser?.club)return;try{const {error}=await supabase.rpc('footballino_admin_update_club',{p_club_id:selectedAdminUser.club.id,p_name:$('editClubName').value,p_status:$('editClubStatus').value,p_supporters:Number($('editClubSupporters').value),p_stadium_level:Number($('editClubStadium').value),p_badge_url:$('editClubBadge').value.trim()||null});if(error)throw error;await loadAdminUsers();status('adminUserStatus','اطلاعات باشگاه ذخیره شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('toggleUserBan').addEventListener('click',async()=>{if(!selectedAdminUser)return;const banned=selectedAdminUser.profile?.account_status!=='blocked';if(!confirm(banned?'این حساب مسدود شود و تمام نشست‌هایش باطل شود؟':'مسدودی این حساب برداشته شود؟'))return;try{await adminAction('set_user_ban',{user_id:selectedAdminUser.id,banned});await loadAdminUsers();status('adminUserStatus',banned?'حساب مسدود شد.':'حساب فعال شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('revokeUserSessions').addEventListener('click',async()=>{if(!selectedAdminUser)return;if(!confirm('تمام نشست‌های این حساب بسته شوند؟'))return;try{const r=await adminAction('revoke_sessions',{user_id:selectedAdminUser.id});status('adminUserStatus','نشست‌های فعال باطل شدند: '+(r.sessions_deleted??0))}catch(e){fail('adminUserStatus',e)}});
+ $('resetUserPassword').addEventListener('click',async()=>{if(!selectedAdminUser)return;const password=$('adminNewPassword').value;if(password.length<10)return status('adminUserStatus','رمز جدید باید حداقل ۱۰ نویسه داشته باشد.');if(!confirm('رمز این حساب تغییر کند؟ کاربر از تمام نشست‌ها خارج می‌شود.'))return;try{await adminAction('set_password',{user_id:selectedAdminUser.id,password});$('adminNewPassword').value='';status('adminUserStatus','رمز عبور تغییر کرد و نشست‌های قبلی بسته شدند.')}catch(e){fail('adminUserStatus',e)}});
+ $('adminPlayerSelect').addEventListener('change',()=>renderPlayerEditor(adminPlayers.find(p=>p.id===$('adminPlayerSelect').value)));
+ $('saveAdminPlayer').addEventListener('click',async()=>{const p=adminPlayers.find(x=>x.id===$('adminPlayerSelect').value);if(!p)return;const val=key=>document.querySelector('[data-player-field="'+key+'"]').value;try{const args={p_player_id:p.id,p_full_name:val('full_name'),p_shirt_number:Number(val('shirt_number')),p_role:val('role'),p_overall:Number(val('overall')),p_age:Number(val('age')),p_potential:Number(val('potential')),p_speed:Number(val('speed')),p_passing:Number(val('passing')),p_shooting:Number(val('shooting')),p_dribbling:Number(val('dribbling')),p_defending:Number(val('defending')),p_goalkeeping:Number(val('goalkeeping')),p_stamina:Number(val('stamina'))};const {error}=await supabase.rpc('footballino_admin_update_player',args);if(error)throw error;await loadAdminPlayers();status('adminUserStatus','مشخصات بازیکن ذخیره شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('deleteAdminPlayer').addEventListener('click',async()=>{const p=adminPlayers.find(x=>x.id===$('adminPlayerSelect').value);if(!p||!confirm('بازیکن '+p.full_name+' حذف شود؟'))return;try{const {error}=await supabase.rpc('footballino_admin_delete_player',{p_player_id:p.id});if(error)throw error;await loadAdminPlayers();status('adminUserStatus','بازیکن حذف شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('createAdminPlayer').addEventListener('click',async()=>{if(!selectedAdminUser?.club)return;try{const {error}=await supabase.rpc('footballino_admin_create_player',{p_club_id:selectedAdminUser.club.id,p_full_name:$('newPlayerName').value,p_shirt_number:Number($('newPlayerNumber').value),p_role:$('newPlayerRole').value,p_overall:Number($('newPlayerOverall').value),p_age:Number($('newPlayerAge').value),p_potential:Number($('newPlayerPotential').value)});if(error)throw error;await loadAdminPlayers();status('adminUserStatus','بازیکن جدید اضافه شد.')}catch(e){fail('adminUserStatus',e)}});
+ $('createAiTeam').addEventListener('click',async()=>{const b=$('createAiTeam');b.disabled=true;try{const result=await adminAction('create_ai_team',{name:$('aiTeamName').value.trim(),season_id:$('aiTeamSeason').value||null});await loadAdminUsers(false);await loadLeague();status('aiTeamStatus','تیم '+result.name+' ساخته شد؛ '+result.players_seeded+' بازیکن خودکار ایجاد شد.')}catch(e){fail('aiTeamStatus',e)}finally{b.disabled=false}});
+ $('moderatorGroup').addEventListener('change',renderModerators);
+ async function setModerator(enabled){const userId=$('moderatorUser').value;if(!userId)return status('moderatorStatus','ابتدا کاربر را انتخاب کنید.');try{const {error}=await supabase.rpc('footballino_admin_set_group_moderator',{p_group_key:$('moderatorGroup').value,p_user_id:userId,p_enabled:enabled});if(error)throw error;await loadAdminUsers(false);status('moderatorStatus',enabled?'ناظر انتخاب شد.':'دسترسی نظارت لغو شد.')}catch(e){fail('moderatorStatus',e)}}
+ $('assignModerator').addEventListener('click',()=>setModerator(true));$('removeModerator').addEventListener('click',()=>setModerator(false));
+ try{await Promise.all([loadPrices(),loadCampaigns(),loadLeague(),loadCups(),loadAdminUsers(false)]);resetCampaign()}catch(e){console.error(e);alert('بارگذاری پنل مدیریت کامل نشد: '+(e.message||e))}
 }
