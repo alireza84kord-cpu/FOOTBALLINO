@@ -36,11 +36,14 @@ jobs:
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
           node --check scripts/mocap-manifest-test.mjs
+          node --check league-engine.js
+          node --check scripts/league-test.cjs
           deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
+          node scripts/league-test.cjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
