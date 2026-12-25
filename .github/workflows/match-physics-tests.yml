@@ -19,6 +19,9 @@ on:
       - 'match3d.js'
       - 'index.html'
       - 'scripts/match-physics.test.mjs'
+      - 'scripts/browser-smoke.mjs'
+      - 'scripts/smoke-check.mjs'
+      - 'scripts/economy-test.mjs'
 jobs:
   physics-tests:
     runs-on: ubuntu-latest
