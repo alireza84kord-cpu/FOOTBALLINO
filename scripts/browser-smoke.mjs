@@ -52,6 +52,9 @@ try{
  await mockSupabase(authPage);
  await authPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
  await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await authPage.setViewportSize({width:320,height:760});
+ assert.equal(await authPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Auth page must not overflow on narrow mobile');
+ await authPage.setViewportSize({width:390,height:844});
  assert.equal(await authPage.title(),'ورود و ثبت‌نام | فوتبالینو');
  assert.equal(await authPage.locator('#loginUsername').count(),1,'Username field missing');
  assert.equal(await authPage.locator('#loginPassword').count(),1,'Password field missing');
@@ -90,6 +93,9 @@ try{
  await registerPage.locator('#registerUsername').fill('qa_new_user');
  await registerPage.locator('#phone').fill('+989121234567');
  await registerPage.locator('#registerPassword').fill('StrongPass123!');
+ await registerPage.locator('#confirmPassword').fill('DifferentPass123!');
+ await registerPage.locator('#registerSubmit').click();
+ assert.match(await registerPage.locator('#authStatus').textContent(),/یکسان نیست/,'Password confirmation mismatch must be rejected');
  await registerPage.locator('#confirmPassword').fill('StrongPass123!');
  await registerPage.locator('#registerSubmit').click();
  await registerPage.waitForTimeout(250);
