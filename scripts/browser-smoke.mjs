@@ -33,6 +33,9 @@ async function mockSupabase(page){
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
+  if(path==='/rest/v1/social_follows'){if(method==='POST'){state.socialFollowPayload=route.request().postDataJSON();return json({})}if(method==='DELETE'){state.socialUnfollow=true;return json({})}return json([])}
+  if(path==='/rest/v1/social_posts'){if(method==='POST'){state.socialPostPayload=route.request().postDataJSON();return json({})}return json([{id:'99999999-9999-4999-8999-999999999999',club_id:'88888888-8888-4888-8888-888888888888',body:'نوشته آزمایشی باشگاه حریف',created_at:new Date().toISOString(),club:{name:'باشگاه حریف'},comments:[]}])}
+  if(path==='/rest/v1/social_comments'){if(method==='POST'){state.socialCommentPayload=route.request().postDataJSON();return json({})}return json([])}
   if(path==='/rest/v1/market_listings')return json([]);
   if(path==='/rest/v1/market_offers')return json([]);
   if(path==='/rest/v1/player_contracts')return json([]);
@@ -227,6 +230,23 @@ try{
  assert.match(await league.locator('#leagueApp').textContent(),/لیگ برتر/,'The seeded first division should be visible');
  assert.equal(await league.locator('#leagueApp #startLeague').count(),0,'Season must not start before the group has ten clubs');
  await league.close();
+
+ const social=await browser.newPage({viewport:{width:390,height:844}});
+ social.on('pageerror',e=>errors.push('social: '+e.message));
+ await social.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(social);
+ await social.goto(base+'/social.html',{waitUntil:'commit'});
+ await social.waitForFunction(()=>document.querySelector('.social-post')!==null,undefined,{timeout:10000});
+ assert.equal(await social.locator('.social-post').count(),1,'Social feed should render a public club post');
+ await social.locator('[data-follow="88888888-8888-4888-8888-888888888888"]').click();
+ assert.equal(state.socialFollowPayload.followed_club_id,'88888888-8888-4888-8888-888888888888','Follow action must target the selected club');
+ await social.locator('#postBody').fill('خبر جدید از باشگاه آزمایشی');
+ await social.locator('#publishPost').click();
+ assert.equal(state.socialPostPayload.body,'خبر جدید از باشگاه آزمایشی','Social composer must publish the post body');
+ await social.locator('form[data-comment] input').fill('دیدگاه آزمایشی');
+ await social.locator('form[data-comment] button').click();
+ assert.equal(state.socialCommentPayload.body,'دیدگاه آزمایشی','Social comment must be sent to the backend');
+ await social.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
  admin.on('pageerror',e=>errors.push('admin: '+e.message));
