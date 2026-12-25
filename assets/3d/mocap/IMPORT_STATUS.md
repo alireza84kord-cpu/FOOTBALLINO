@@ -1,0 +1,1 @@
+The 21-clip soccer mocap archive is a separate free $0+ Gumroad download requiring a delivery email. It is not yet imported. General CC0 locomotion clips are stored under assets/3d/animations/kinemiq-cc0 and must not be labelled as real soccer mocap.
