@@ -12,29 +12,30 @@ permissions:
   contents: write
 
 jobs:
-  fetch-detailed-cc0-stadium:
+  fetch-detailed-stadium-kit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download and validate detailed CC0 42k-seat stadium GLB
+      - name: Download CC0 realistic stadium architecture kit
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p assets/3d/stadium
           tmp="$(mktemp)"
           curl --fail --location --retry 3 --retry-all-errors \
-            'https://www.innerscene.com/api/library/football-stadium-f7b93967/download' \
+            -H 'User-Agent: Footballino-Asset-Bootstrap/1.0' \
+            'https://3d-api.freegameui.net/files/models/live-stadium-venue-kit/43bf7d204001/glb.glb?dl=1' \
             --output "$tmp"
           test "$(head -c 4 "$tmp")" = 'glTF'
-          test "$(stat -c%s "$tmp")" -gt 8000000
-          mv "$tmp" assets/3d/stadium/footballino-stadium.glb
-          sha256sum assets/3d/stadium/footballino-stadium.glb | tee assets/3d/stadium/footballino-stadium.sha256
+          test "$(stat -c%s "$tmp")" -gt 40000000
+          mv "$tmp" assets/3d/stadium/footballino-stadium-detail.glb
+          sha256sum assets/3d/stadium/footballino-stadium-detail.glb | tee assets/3d/stadium/footballino-stadium-detail.sha256
       - name: Commit bundled asset
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/3d/stadium/footballino-stadium.glb assets/3d/stadium/footballino-stadium.sha256
-          git commit -m 'chore: replace stadium blockout with detailed CC0 42k-seat stadium [skip ci]'
+          git add assets/3d/stadium/footballino-stadium-detail.glb assets/3d/stadium/footballino-stadium-detail.sha256
+          git commit -m 'chore: bundle CC0 detailed stadium architecture kit [skip ci]'
           git push
