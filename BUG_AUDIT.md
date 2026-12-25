@@ -77,5 +77,8 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 
 ## CI verification after economy/admin work
 - Run `51756295658` completed successfully: static checks and Chromium runtime passed. The browser test booted the 3D scene, checked all 11 home squad price labels, bought a level-2 stadium using coins, verified wallet deduction, opened the admin page, checked all nine tiers and both currency inputs, changed a stadium price and verified persistence.
-- Run `51756353638` includes the atomic purchase and crowd initialization regression guard; its static-smoke job passed. Chromium job was still running at the time of this note.
+- Run `51756353638` completed successfully: static smoke and Chromium runtime both passed, including the atomic purchase path and crowd initialization regression guard.
+- Run `51756593313` completed successfully: the expanded Chromium test also verified that buying a stadium updates the 3D stadium tier and crowd capacity immediately.
 - Android physical-device testing remains outstanding. The local admin/economy prototype is not a secure backend.
+
+- The newest run `51756647880` has passed static checks; its additional browser assertion for the editable player base price is still running.
