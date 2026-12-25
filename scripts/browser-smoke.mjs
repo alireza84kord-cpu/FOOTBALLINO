@@ -52,7 +52,7 @@ try{
  authPage.on('console',m=>{if(m.type()==='error')errors.push('auth console: '+m.text())});
  authPage.on('response',r=>{if(r.status()>=400)errors.push('auth HTTP '+r.status()+' '+r.url())});
  await mockSupabase(authPage);
- await authPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
+ await authPage.goto(base+'/auth.html',{waitUntil:'commit'});
  await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
  await authPage.setViewportSize({width:320,height:760});
  assert.equal(await authPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Auth page must not overflow on narrow mobile');
@@ -79,14 +79,14 @@ try{
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'domcontentloaded'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.close();
 
  const registerPage=await browser.newPage({viewport:{width:390,height:844}});
  registerPage.on('pageerror',e=>errors.push('register: '+e.message));
  await mockSupabase(registerPage);
- await registerPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
+ await registerPage.goto(base+'/auth.html',{waitUntil:'commit'});
  await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
  await registerPage.locator('#registerTab').click();
  for(const id of ['#fullName','#clubName','#registerUsername','#phone','#registerPassword','#confirmPassword'])assert.equal(await registerPage.locator(id).count(),1,'Missing signup field '+id);
@@ -104,11 +104,11 @@ try{
  assert.equal(await registerPage.locator('#otpForm').isVisible(),true,'Signup must advance to SMS OTP verification');
  await registerPage.locator('#otp').fill('123456');
  await registerPage.locator('#verifyCode').click();
- await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'domcontentloaded'});
+ await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
  assert.match(registerPage.url(),/index\.html$/,'Verified phone signup must enter the game');
  await registerPage.close();
  const unauth=await browser.newPage();
- await unauth.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+ await unauth.goto(base+'/index.html',{waitUntil:'commit'});
  await unauth.waitForURL('**/auth.html');
  assert.match(unauth.url(),/auth\.html$/,'Unauthenticated users must be redirected to username/password login');
  await unauth.close();
@@ -119,7 +119,7 @@ try{
  page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url())});
  await page.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
  await mockSupabase(page);
- await page.goto(base+'/index.html',{waitUntil:'domcontentloaded',timeout:30000});
+ await page.goto(base+'/index.html',{waitUntil:'commit',timeout:30000});
  await page.waitForTimeout(12000);
  assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
  assert.equal(await page.locator('#pitch').count(),1);
@@ -145,7 +145,7 @@ try{
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
- await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'domcontentloaded'});
+ await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  await page.close();
 
@@ -153,7 +153,7 @@ try{
  admin.on('pageerror',e=>errors.push('admin: '+e.message));
  await admin.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
  await mockSupabase(admin);
- await admin.goto(base+'/admin.html',{waitUntil:'domcontentloaded'});
+ await admin.goto(base+'/admin.html',{waitUntil:'commit'});
  await admin.waitForTimeout(300);
  assert.equal(await admin.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
  assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="coins"]').count(),9);
