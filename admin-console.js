@@ -13,7 +13,7 @@ if(await ensureAdmin()){
  async function loadPrices(){
   const {data,error}=await supabase.from('game_feature_prices').select('*').order('title');if(error)throw error;
   const body=$('featurePriceRows');body.replaceChildren();
-  data.forEach(p=>{const tr=el('tr');tr.dataset.key=p.feature_key;tr.append(el('td','',p.title));
+  (Array.isArray(data)?data:[]).forEach(p=>{const tr=el('tr');tr.dataset.key=p.feature_key;tr.append(el('td','',p.title));
    const currency=el('select');currency.dataset.field='currency';currency.add(new Option('سکه','coins'));currency.add(new Option('الماس','diamonds'));currency.value=p.currency;
    const amount=el('input');amount.type='number';amount.min='0';amount.step='1';amount.value=p.amount;amount.dataset.field='amount';
    const active=el('input');active.type='checkbox';active.checked=p.enabled;active.dataset.field='enabled';
@@ -30,13 +30,13 @@ if(await ensureAdmin()){
    actions.append(edit,del);row.append(info,meta,actions);box.append(row);
   });if(!campaigns.length)box.append(el('p','muted','هنوز مأموریت یا چالشی ثبت نشده است.'));
  }
- async function loadCampaigns(){const {data,error}=await supabase.from('game_campaigns').select('*').order('created_at',{ascending:false});if(error)throw error;campaigns=data||[];renderCampaigns()}
+ async function loadCampaigns(){const {data,error}=await supabase.from('game_campaigns').select('*').order('created_at',{ascending:false});if(error)throw error;campaigns=Array.isArray(data)?data:[];renderCampaigns()}
  $('saveCampaign').addEventListener('click',async()=>{const b=$('saveCampaign');b.disabled=true;try{const objective=JSON.parse($('campaignObjective').value||'{}'),reward=JSON.parse($('campaignReward').value||'{}');const {error}=await supabase.rpc('footballino_admin_upsert_campaign',{p_id:$('campaignId').value||null,p_kind:$('campaignKind').value,p_title:$('campaignTitle').value.trim(),p_description:$('campaignDescription').value,p_objective:objective,p_reward:reward,p_starts_at:isoDate($('campaignStarts').value),p_ends_at:isoDate($('campaignEnds').value),p_is_active:$('campaignActive').checked});if(error)throw error;await loadCampaigns();resetCampaign();status('campaignStatus','مأموریت / چالش روی سرور ذخیره شد.')}catch(e){fail('campaignStatus',e)}finally{b.disabled=false}});
  $('resetCampaign').addEventListener('click',resetCampaign);
  async function loadLeague(){
   const [d,s,c]=await Promise.all([supabase.from('league_divisions').select('*').order('tier').order('name'),supabase.from('league_seasons').select('*').order('season_no',{ascending:false}),supabase.from('clubs').select('id,name')]);
   if(d.error)throw d.error;if(s.error)throw s.error;if(c.error)throw c.error;
-  divisions=d.data||[];seasons=s.data||[];clubNames=Object.fromEntries((c.data||[]).map(x=>[x.id,x.name]));
+  divisions=Array.isArray(d.data)?d.data:[];seasons=Array.isArray(s.data)?s.data:[];clubNames=Object.fromEntries((Array.isArray(c.data)?c.data:[]).map(x=>[x.id,x.name]));
   fillSelect($('seasonDivision'),divisions,x=>'سطح '+x.tier+' · '+x.name,x=>x.id);
   fillSelect($('fixtureSeason'),seasons,x=>(divisions.find(d=>d.id===x.division_id)?.name||'لیگ')+' · فصل '+x.season_no+' · '+x.status,x=>x.id);
   const list=$('seasonList');list.replaceChildren();
@@ -47,7 +47,7 @@ if(await ensureAdmin()){
  async function loadLeagueFixtures(){
   const seasonId=$('fixtureSeason').value;const box=$('leagueFixtureList');box.replaceChildren();fixtures=[];
   if(!seasonId){box.append(el('p','muted','ابتدا یک فصل انتخاب کنید.'));fillSelect($('leagueFixture'),[],x=>x,x=>x);return}
-  const {data,error}=await supabase.from('league_fixtures').select('*').eq('season_id',seasonId).order('round_no').order('match_order');if(error)throw error;fixtures=data||[];
+  const {data,error}=await supabase.from('league_fixtures').select('*').eq('season_id',seasonId).order('round_no').order('match_order');if(error)throw error;fixtures=Array.isArray(data)?data:[];
   fillSelect($('leagueFixture'),fixtures,f=>'هفته '+f.round_no+' · '+(clubNames[f.home_club_id]||'میزبان')+' '+(f.home_goals??'—')+' : '+(f.away_goals??'—')+' '+(clubNames[f.away_club_id]||'میهمان')+' · '+f.status,f=>f.id);
   fixtures.forEach(f=>box.append(el('div','console-list-row','هفته '+f.round_no+' · '+(clubNames[f.home_club_id]||'میزبان')+' '+(f.home_goals??'—')+' : '+(f.away_goals??'—')+' '+(clubNames[f.away_club_id]||'میهمان')+' · '+f.status)));
  }
@@ -59,13 +59,13 @@ if(await ensureAdmin()){
  $('saveLeagueResult').addEventListener('click',async()=>{const f=fixtures.find(x=>x.id===$('leagueFixture').value);if(!f)return status('leagueOpsStatus','مسابقه انتخاب نشده است.');if(!confirm('نتیجه این مسابقه ثبت شود؟'))return;try{const {error}=await supabase.rpc('footballino_record_league_result',{p_fixture_id:f.id,p_home_goals:Number($('leagueHomeGoals').value),p_away_goals:Number($('leagueAwayGoals').value),p_home_yellow:Number($('leagueHomeYellow').value),p_away_yellow:Number($('leagueAwayYellow').value),p_home_red:Number($('leagueHomeRed').value),p_away_red:Number($('leagueAwayRed').value)});if(error)throw error;await loadLeagueFixtures();status('leagueOpsStatus','نتیجه مسابقه ثبت شد.')}catch(e){fail('leagueOpsStatus',e)}});
  $('finalizeSeason').addEventListener('click',async()=>{const season=seasons.find(x=>x.id===$('fixtureSeason').value);if(!season)return status('leagueOpsStatus','فصل انتخاب نشده است.');if(!confirm('پایان فصل شماره '+season.season_no+' و اعمال صعود و سقوط گروه‌های تکمیل‌شده اجرا شود؟'))return;try{const {data,error}=await supabase.rpc('footballino_finalize_league_pyramid',{p_season_no:season.season_no});if(error)throw error;await loadLeague();status('leagueOpsStatus','پایان فصل اجرا شد: '+JSON.stringify(data))}catch(e){fail('leagueOpsStatus',e)}});
  async function loadCups(){
-  const [c,cl]=await Promise.all([supabase.from('cup_competitions').select('*').order('created_at',{ascending:false}),supabase.from('clubs').select('id,name')]);if(c.error)throw c.error;if(cl.error)throw cl.error;cups=c.data||[];Object.assign(clubNames,Object.fromEntries((cl.data||[]).map(x=>[x.id,x.name])));
+  const [c,cl]=await Promise.all([supabase.from('cup_competitions').select('*').order('created_at',{ascending:false}),supabase.from('clubs').select('id,name')]);if(c.error)throw c.error;if(cl.error)throw cl.error;cups=Array.isArray(c.data)?c.data:[];Object.assign(clubNames,Object.fromEntries((Array.isArray(cl.data)?cl.data:[]).map(x=>[x.id,x.name])));
   fillSelect($('cupSelect'),cups,x=>x.name+' · '+x.season_label+' · '+x.status,x=>x.id);await loadCupFixtures();
  }
  async function loadCupFixtures(){
   const cupId=$('cupSelect').value;const box=$('cupFixtureList');box.replaceChildren();cupFixtures=[];
   if(!cupId){fillSelect($('cupFixture'),[],x=>x,x=>x);box.append(el('p','muted','جامی انتخاب نشده است.'));return}
-  const {data,error}=await supabase.from('cup_fixtures').select('*').eq('cup_id',cupId).order('round_no').order('match_no');if(error)throw error;cupFixtures=data||[];
+  const {data,error}=await supabase.from('cup_fixtures').select('*').eq('cup_id',cupId).order('round_no').order('match_no');if(error)throw error;cupFixtures=Array.isArray(data)?data:[];
   fillSelect($('cupFixture'),cupFixtures,f=>'مرحله '+f.round_no+' · '+(clubNames[f.club_a_id]||'—')+' '+(f.goals_a??'—')+' : '+(f.goals_b??'—')+' '+(clubNames[f.club_b_id]||'—')+' · '+f.status,f=>f.id);
   cupFixtures.forEach(f=>box.append(el('div','console-list-row','مرحله '+f.round_no+' · '+(clubNames[f.club_a_id]||'—')+' '+(f.goals_a??'—')+' : '+(f.goals_b??'—')+' '+(clubNames[f.club_b_id]||'—')+' · '+f.status)));
  }
