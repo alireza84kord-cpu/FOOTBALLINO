@@ -51,8 +51,8 @@ begin
    winner_club_id=case when 2*v_j>v_n then v_clubs[2*v_j-1] end
   where cup_id=v_cup and round_no=1 and match_no=v_j;
   if 2*v_j>v_n then
-   update public.cup_fixtures set club_a_id=v_clubs[2*v_j-1]
-   where cup_id=v_cup and round_no=2 and match_no=((v_j+1)/2);
+   if v_j%2=1 then update public.cup_fixtures set club_a_id=v_clubs[2*v_j-1] where cup_id=v_cup and round_no=2 and match_no=((v_j+1)/2);
+   else update public.cup_fixtures set club_b_id=v_clubs[2*v_j-1] where cup_id=v_cup and round_no=2 and match_no=(v_j/2); end if;
   end if;
  end loop;
  return v_cup;
