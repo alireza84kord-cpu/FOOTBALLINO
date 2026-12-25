@@ -61,8 +61,16 @@ assert(html.includes('id="stadiumCurrency"'), 'Stadium coin/diamond selector mis
 assert(html.includes('src="economy.js"'), 'Economy module must load before match logic');
 assert(adminHtml.includes('id="stadiumPriceRows"') && adminHtml.includes('id="playerBasePrice"'), 'Admin pricing controls missing');
 assert(adminJs.includes('economy.saveSettings'), 'Admin panel must persist pricing changes');
-assert(authHtml.includes('id=\"phone\"') && authHtml.includes('id=\"registerTab\"') && authHtml.includes('id=\"otp\"'), 'Phone login/signup and OTP screen missing');
-assert(authJs.includes('signInWithOtp') && authJs.includes('verifyOtp') && authJs.includes('shouldCreateUser'), 'Phone OTP login/signup flow missing');
+assert(authHtml.includes('id="loginUsername"') && authHtml.includes('id="loginPassword"') && authHtml.includes('id="registerTab"'), 'Username/password login form missing');
+assert(authHtml.includes('id="phone"') && authHtml.includes('id="otp"') && authHtml.includes('id="forgotPassword"'), 'Phone-verified registration or support recovery missing');
+assert(authJs.includes("functions.invoke('username-login'") && authJs.includes('auth.signUp') && authJs.includes('verifyOtp'), 'Username login and phone-verified signup flow missing');
+assert(authJs.includes('setSession') && authJs.includes('support_contact_url'), 'Secure session persistence or admin support link missing');
+assert(usernameLogin.includes('signInWithPassword') && usernameLogin.includes('footballino_login_rate_limit') && usernameLogin.includes('account_status'), 'Server-side password verification, lockout or account status validation missing');
+assert(!usernameLogin.includes('console.log') && !usernameLogin.includes('console.error'), 'Authentication function must not log secrets or credentials');
+assert(logoutAudit.includes('footballino_log_login_event') && logoutAudit.includes('auth.getUser'), 'Authenticated logout audit missing');
+assert(authGuard.includes("functions.invoke('logout-audit')") && authGuard.includes("signOut({scope:'local'})"), 'Logout must be audited and revoke the local session');
+assert(adminHtml.includes('id="supportContactUrl"') && adminHtml.includes('id="saveSupport"') && adminCloud.includes('footballino_admin_update_support_contact'), 'Admin-managed support contact missing');
+assert(cloudGame.includes("from('wallet_transactions')") && cloudGame.includes('renderWalletHistory(tx||[])'), 'Server wallet transaction history is not connected');
 assert(authGuard.includes('location.replace(\'auth.html\')'), 'Game must require a verified session');
 assert(cloudGame.includes('footballino_purchase_stadium') && cloudGame.includes('footballino_buy_player') && cloudGame.includes('footballino_train_player'), 'Cloud economy/market/training integration missing');
 assert(economy.includes('function purchaseStadium') && economy.includes('function quotePlayer'), 'Economy purchase and player valuation functions missing');
