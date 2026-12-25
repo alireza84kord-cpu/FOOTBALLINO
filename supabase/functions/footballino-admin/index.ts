@@ -62,36 +62,51 @@ Deno.serve(async (req:Request) => {
    return reply({ok:true,ready_for_session_revoke:true});
   }
   if(action==="create_ai_team") {
-   const name=String(body.name||"").trim(); const seasonId=String(body.season_id||"").trim();
-   if(name.length<3||name.length>32||!/[ء-يپچژگک]/.test(name)||/[A-Za-z]/.test(name)) return reply({error:"INVALID_AI_CLUB_NAME"},400);
-   const normalized=name.replace(/[\u064A\u0649]/g,"ی").replace(/\u0643/g,"ک").replace(/[\s\u200c\u200d\u200e\u200f\u06400-9۰-۹٠-٩_\-.,،؛:!?؟()\[\]{}]/g,"").toLowerCase();
-   const {data:existing}=await db.from("clubs").select("id").eq("normalized_name",normalized).maybeSingle();
-   if(existing) return reply({error:"CLUB_NAME_TAKEN"},409);
-   const username="ai_"+crypto.randomUUID().replaceAll("-","").slice(0,16);
-   const email="ai-"+crypto.randomUUID()+"@accounts.footballino.invalid";
-   const password=crypto.randomUUID()+crypto.randomUUID()+"A9!";
-   const phone="+989"+randomDigits(9);
-   const {data:created,error:createError}=await db.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{username,phone_number:phone,club_name:name,full_name:name}});
-   if(createError||!created.user) throw (createError||new Error("AI_ACCOUNT_CREATE_FAILED"));
-   const user=created.user;
-   const {error:metaError}=await db.auth.admin.updateUserById(user.id,{app_metadata:{...(user.app_metadata||{}),role:"ai_team",is_ai_team:true}});
-   if(metaError) throw metaError;
-   const {data:club,error:clubError}=await db.from("clubs").select("id,name").eq("owner_id",user.id).single();
-   if(clubError||!club) throw (clubError||new Error("AI_CLUB_CREATE_FAILED"));
-   const {error:flagError}=await db.from("clubs").update({is_ai_team:true}).eq("id",club.id); if(flagError) throw flagError;
-   const {error:profileBlockError}=await db.from("profiles").update({account_status:"blocked"}).eq("user_id",user.id); if(profileBlockError) throw profileBlockError;
-   if(seasonId) {
-    const {data:season,error:seasonError}=await db.from("league_seasons").select("id,division_id,status").eq("id",seasonId).single();
-    if(seasonError||!season||season.status==="completed") throw new Error("INVALID_LEAGUE_SEASON");
-    const {data:division,error:divisionError}=await db.from("league_divisions").select("club_limit").eq("id",season.division_id).single();
-    if(divisionError||!division) throw new Error("LEAGUE_DIVISION_NOT_FOUND");
-    const {count,error:countError}=await db.from("league_entries").select("id",{count:"exact",head:true}).eq("season_id",seasonId).eq("entry_status","active");
-    if(countError) throw countError; if((count||0)>=division.club_limit) throw new Error("LEAGUE_GROUP_FULL");
-    const {error:entryError}=await db.from("league_entries").insert({season_id:seasonId,division_id:season.division_id,club_id:club.id,owner_id:user.id,entry_status:"active"});
-    if(entryError) throw entryError;
+   let createdUserId:string|null=null;
+   try {
+    const name=String(body.name||"").trim(); const seasonId=String(body.season_id||"").trim();
+    if(name.length<3||name.length>32||!/[ء-يپچژگک]/.test(name)||/[A-Za-z]/.test(name)) return reply({error:"INVALID_AI_CLUB_NAME"},400);
+    const normalized=name.replace(/[\\u064A\\u0649]/g,"ی").replace(/\\u0643/g,"ک").replace(/[\\s\\u200c\\u200d\\u200e\\u200f\\u06400-9۰-۹٠-٩_\\-.,،؛:!?؟()\\[\\]{}]/g,"").toLowerCase();
+    const {data:existing}=await db.from("clubs").select("id").eq("normalized_name",normalized).maybeSingle();
+    if(existing) return reply({error:"CLUB_NAME_TAKEN"},409);
+    let season:any=null;
+    if(seasonId) {
+     const {data:s,error:se}=await db.from("league_seasons").select("id,division_id,status").eq("id",seasonId).single();
+     if(se||!s||s.status==="completed") throw new Error("INVALID_LEAGUE_SEASON");
+     season=s;
+     const {data:d,error:de}=await db.from("league_divisions").select("club_limit").eq("id",season.division_id).single();
+     if(de||!d) throw new Error("LEAGUE_DIVISION_NOT_FOUND");
+     const {count,error:ce}=await db.from("league_entries").select("id",{count:"exact",head:true}).eq("season_id",seasonId).eq("entry_status","active");
+     if(ce) throw ce; if((count||0)>=d.club_limit) throw new Error("LEAGUE_GROUP_FULL");
+     const {count:fixtureCount,error:fe}=await db.from("league_fixtures").select("id",{count:"exact",head:true}).eq("season_id",seasonId);
+     if(fe) throw fe; if((fixtureCount||0)>0) throw new Error("LEAGUE_FIXTURES_ALREADY_GENERATED");
+    }
+    const username="ai_"+crypto.randomUUID().replaceAll("-","").slice(0,16);
+    const email="ai-"+crypto.randomUUID()+"@accounts.footballino.invalid";
+    const password=crypto.randomUUID()+crypto.randomUUID()+"A9!";
+    const phone="+989"+randomDigits(9);
+    const {data:created,error:createError}=await db.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{username,phone_number:phone,club_name:name,full_name:name}});
+    if(createError||!created.user) throw (createError||new Error("AI_ACCOUNT_CREATE_FAILED"));
+    const user=created.user;createdUserId=user.id;
+    const {error:metaError}=await db.auth.admin.updateUserById(user.id,{app_metadata:{...(user.app_metadata||{}),role:"ai_team",is_ai_team:true}});
+    if(metaError) throw metaError;
+    const {data:club,error:clubError}=await db.from("clubs").select("id,name").eq("owner_id",user.id).single();
+    if(clubError||!club) throw (clubError||new Error("AI_CLUB_CREATE_FAILED"));
+    const {error:flagError}=await db.from("clubs").update({is_ai_team:true}).eq("id",club.id); if(flagError) throw flagError;
+    const {error:profileBlockError}=await db.from("profiles").update({account_status:"blocked"}).eq("user_id",user.id); if(profileBlockError) throw profileBlockError;
+    if(season) {
+     const {error:entryError}=await db.from("league_entries").insert({season_id:season.id,division_id:season.division_id,club_id:club.id,owner_id:user.id,entry_status:"active"});
+     if(entryError) throw entryError;
+    }
+    await audit(caller.id,"ai_team_created",user.id,{club_id:club.id,name,season_id:seasonId||null,passive:true});
+    return reply({ok:true,user_id:user.id,club_id:club.id,name,players_seeded:22});
+   } catch(error) {
+    if(createdUserId) {
+     await db.from("league_entries").delete().eq("owner_id",createdUserId);
+     await db.auth.admin.deleteUser(createdUserId);
+    }
+    throw error;
    }
-   await audit(caller.id,"ai_team_created",user.id,{club_id:club.id,name,season_id:seasonId||null,passive:true});
-   return reply({ok:true,user_id:user.id,club_id:club.id,name,players_seeded:22});
   }
   if(action==="archive_ai_team") {
    const id=String(body.user_id||"");
