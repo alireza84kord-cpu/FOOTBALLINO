@@ -59,6 +59,8 @@ assert(match.includes('Math.min(.03,'), 'Home support bonus must be capped at 3 
 assert(match.includes('function homeAttendance()'), 'Attendance must be capped by stadium capacity');
 assert(html.includes('id="homeFans"'), 'Supporter count control missing');
 assert(match3d.includes('window.FOOTBALLINO_CROWD'), 'Crowd attendance telemetry missing');
+assert(match3d.includes('capacity:crowdCapacity,fill:crowdFill'), 'Crowd capacity must be initialized without reading the later homeStadium binding');
+assert(!match3d.includes('capacity:homeStadium.capacity,fill:crowdFill'), 'Crowd telemetry must not reference homeStadium before initialization');
 assert(match3d.includes("assets/3d/crowd/footballino-cheering-fan-static.glb"), 'Downloaded CC0 cheering fan asset is not wired into the 3D crowd');
 assert(match3d.includes('window.FOOTBALLINO_FAN_MODEL_READY=true'), 'Detailed cheering fan instancing is not initialized');
 assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persistence missing');
