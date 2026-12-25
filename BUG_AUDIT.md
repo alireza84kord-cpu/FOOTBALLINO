@@ -94,3 +94,11 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - The social module is a first working slice, not feature parity yet: channels, groups, private messages, reporting/blocking, notifications and moderation remain to be implemented and tested.
 
 - Follow-up verification: CI run `51841343010` passed on commit `0a28d704`. Both static checks and real Chromium browser smoke tests passed, including the added social feed test for loading a post, following a club, publishing a post and sending a comment. The AI movement regression now also passes in Chromium.
+
+## Follow-up audit — staff and academy
+- Applied Supabase migration `footballino_staff_and_academy`; verified `public.club_staff` and `public.academy_trials` exist.
+- Verified authenticated role can execute staff hire RPC while anon cannot. Both tables have RLS enabled and owner-only read policies; mutation routes are server-side functions with club ownership and wallet row locks.
+- Added club dashboard UI for coach/doctor hire or renewal and youth prospect scouting/signing, and connected the panels to Supabase refresh and wallet transaction history.
+- Added static regression checks to CI. The latest CI runs were still in progress when this audit was written; do not mark the new browser/static suite passed until Actions completes.
+- Scope boundary: staff effects and payroll are not wired into training/medical/economy yet. No real multi-user test can run because the project currently has no active club rows.
+- Security Advisor reports the expected generic SECURITY DEFINER RPC warning for the new authenticated RPCs, alongside the existing alliance RPCs. These functions are intentionally callable by authenticated owners and perform explicit auth/ownership checks; anon execution is revoked. Review the function bodies and policy tests before production.
