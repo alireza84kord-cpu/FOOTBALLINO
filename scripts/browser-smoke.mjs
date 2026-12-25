@@ -18,6 +18,8 @@ try{
  await page.locator('#stadiumTier').selectOption('2');
  await page.locator('#buyStadiumBtn').click();
  assert.equal(await page.evaluate(()=>localStorage.getItem('footballino-home-stadium-v1')),'2','Stadium purchase did not save level');
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live after purchase');
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update after stadium purchase');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('footballino-wallet-v1')).coins),75000,'Stadium price was not deducted');
  await page.goto('http://127.0.0.1:4173/admin.html',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
