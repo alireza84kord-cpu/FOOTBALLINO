@@ -1,5 +1,20 @@
 -- Regression checks for four-field, no-SMS registration. Run on a disposable Supabase branch.
 -- The write tests run inside a transaction and are rolled back.
+-- Cross-layer normalization regression: Arabic/Persian forms, whitespace, digits and punctuation collapse identically.
+do $normalization$
+begin
+ if public.footballino_normalize_club_name('عقاب‌های زاگرس') <> public.footballino_normalize_club_name('عقاب های زاگرس') then
+   raise exception 'PERSIAN_SPACING_NORMALIZATION_FAILED';
+ end if;
+ if public.footballino_normalize_club_name('عقابھای-۱۲ زاگرس') <> public.footballino_normalize_club_name('عقابهای زاگرس') then
+   raise exception 'ARABIC_HEH_OR_SYMBOL_NORMALIZATION_FAILED';
+ end if;
+ if public.footballino_normalize_club_name('كوهستان') <> public.footballino_normalize_club_name('کوهستان') then
+   raise exception 'ARABIC_KAF_NORMALIZATION_FAILED';
+ end if;
+end
+$normalization$;
+
 begin;
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,is_sso_user,is_anonymous)
 values('99999999-9999-4999-8999-999999999991','authenticated','authenticated','qa_regression_1@accounts.footballino.invalid','$2a$10$abcdefghijklmnopqrstuu12345678901234567890123456789012',now(),'{"provider":"email","providers":["email"]}','{"username":"qa_regression_1","phone_number":"+19995550121","club_name":"عقاب‌های زاگرس"}',now(),now(),false,false);
