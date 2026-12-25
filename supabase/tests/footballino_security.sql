@@ -20,5 +20,5 @@ begin
  if has_function_privilege('anon','public.footballino_login_rate_limit(text,integer,integer)','execute') or has_function_privilege('authenticated','public.footballino_login_rate_limit(text,integer,integer)','execute') then raise exception 'public users can bypass login rate limiter'; end if;
 end $$;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","app_metadata":{"role":"player"}}',true);
-do $ begin begin perform public.footballino_admin_update_support_contact('https://support.example.test','Support'); raise exception 'non-admin updated support contact'; exception when others then if sqlerrm not like '%ADMIN_REQUIRED%' then raise; end if; end; end $;
+do $test$ begin begin perform public.footballino_admin_update_support_contact('https://support.example.test','Support'); raise exception 'non-admin updated support contact'; exception when others then if sqlerrm not like '%ADMIN_REQUIRED%' then raise; end if; end; end $test$;
 rollback;
