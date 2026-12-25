@@ -118,7 +118,7 @@ try{
  await registerPage.locator('#phone').fill('09121234567');
  await registerPage.locator('#registerSubmit').click();
  await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
- assert.match(registerPage.url(),/index\\.html$/,'Four-field no-SMS signup must create a session and enter the game');
+ assert.ok(registerPage.url().endsWith('index.html'),'Four-field no-SMS signup must create a session and enter the game');
  assert.deepEqual(Object.keys(state.signupPayload).sort(),['club_name','password','phone','username'],'Signup must send exactly four fields');
  assert.equal(state.signupPayload.phone,'+989121234567','Iranian mobile must normalize to E.164');
  assert.equal(state.signupPayload.username,'qa_new_user');
