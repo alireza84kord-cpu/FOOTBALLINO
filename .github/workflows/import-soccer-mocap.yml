@@ -1,13 +1,13 @@
 name: Import free soccer motion capture
 on:
-  push:
-    branches: [feat/match-engine-sync-mocap]
-    paths:
-      - '.github/workflows/import-soccer-mocap.yml'
   workflow_dispatch:
+    inputs:
+      gumroad_download_url:
+        description: "One-time Gumroad download URL after email verification"
+        required: true
+        type: string
 permissions:
-  contents: write
-  actions: write
+  contents: read
 jobs:
   download-inspect:
     runs-on: ubuntu-latest
@@ -15,12 +15,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: feat/match-engine-sync-mocap
-      - name: Download the acquired $0 Gumroad soccer pack
+      - name: Download verified free soccer pack
+        env:
+          DOWNLOAD_URL: ${{ inputs.gumroad_download_url }}
         shell: bash
         run: |
           set -euo pipefail
-          URL='https://gumroad.com/r/71bb5191b38ddec3c27d6b8d81debf85/product_files?product_file_ids%5B%5D=Gy4cEMUtbaAzLgVWBSgfMQ%3D%3D'
-          curl --fail --location --retry 3 --retry-all-errors --user-agent 'Footballino-Asset-Importer/1.0' "$URL" -o /tmp/Mocap_Pack_05_Soccer.zip
+          case "$DOWNLOAD_URL" in https://gumroad.com/*) ;; *) echo "Only Gumroad HTTPS download URLs are accepted"; exit 2;; esac
+          curl --fail --location --retry 3 --retry-all-errors --user-agent 'Footballino-Asset-Importer/1.0' "$DOWNLOAD_URL" -o /tmp/Mocap_Pack_05_Soccer.zip
           file /tmp/Mocap_Pack_05_Soccer.zip
           unzip -t /tmp/Mocap_Pack_05_Soccer.zip
           mkdir -p staging/soccer-mocap
