@@ -19,7 +19,7 @@ A GitHub Actions asset-bootstrap workflow downloaded and committed the CC0 Mint 
 
 ## Test status
 - Static source checks passed on the earlier CI commit, including JavaScript syntax and DOM wiring.
-- The previous Chromium run failed because the 3D canvas did not initialize. Chromium launch flags and diagnostics were improved; the newest run is still in progress. Do not mark browser runtime as passed until the job concludes successfully.
+- The previous Chromium run exposed a real module-loading bug: GLTFLoader imports the bare specifier `three`, but the page had no import map. Added an import map in `index.html` mapping `three` to the same pinned Three.js module URL. Chromium launch flags and diagnostics were also improved. The CI run after this import-map fix is queued/in progress; do not mark browser runtime as passed until it concludes successfully.
 - No physical Android device is connected. Real-device FPS, memory, thermal, orientation, pause/resume and WebGL testing remain outstanding.
 
 ## Remaining work
