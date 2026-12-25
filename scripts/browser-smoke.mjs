@@ -1,10 +1,14 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 const base='http://127.0.0.1:4173';
 const supabaseHost='https://xunqpvhrpsfovfhhrotr.supabase.co';
 const now=Math.floor(Date.now()/1000);
 const user={id:'11111111-1111-4111-8111-111111111111',aud:'authenticated',role:'authenticated',phone:'+989121234567',app_metadata:{provider:'phone',providers:['phone'],role:'admin'},user_metadata:{full_name:'آزمایش کاربر'},created_at:new Date().toISOString()};
-const jwt='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:now+7200,iat:now,app_metadata:user.app_metadata})).toString('base64url')+'.signature';
+const jwtHeader=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url');
+const jwtPayload=Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:now+7200,iat:now,app_metadata:user.app_metadata})).toString('base64url');
+const jwtUnsigned=jwtHeader+'.'+jwtPayload;
+const jwt=jwtUnsigned+'.'+createHmac('sha256','footballino-browser-test-secret').update(jwtUnsigned).digest('base64url');
 const session={access_token:jwt,token_type:'bearer',expires_in:7200,expires_at:now+7200,refresh_token:'mock-refresh-token',user};
 const club={id:'22222222-2222-4222-8222-222222222222',owner_id:user.id,name:'فوتبالینو تست',supporters:12000,stadium_level:1};
 const wallet={user_id:user.id,coins:100000,diamonds:100};
