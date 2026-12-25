@@ -1,6 +1,5 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 const base='http://127.0.0.1:4173';
 const supabaseHost='https://xunqpvhrpsfovfhhrotr.supabase.co';
 const now=Math.floor(Date.now()/1000);
