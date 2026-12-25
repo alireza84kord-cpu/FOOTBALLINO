@@ -23,8 +23,11 @@ assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
 assert(match3d.includes('crowdFrame++%2'), 'Crowd update throttling missing');
-assert(match3d.includes('if(document.hidden)return'), 'Hidden-tab pause missing');
+assert(match3d.includes('function pauseRender()') && match3d.includes('if(document.hidden)pauseRender()'), 'Hidden-tab RAF cancellation missing');
 assert(match3d.includes('loadCharacterTemplate'), 'GLB character loader missing');
+assert(match3d.includes("const crowdPalette=['#d84d63'"), 'Crowd palette must be initialized before use');
+assert(match3d.includes('configuredCharacterAssets.playerAway||null'), 'Away team must not silently reuse the home GLB');
+assert(match3d.includes('characterAssetUrls.playerAway===characterAssetUrls.playerHome'), 'Duplicate team asset guard missing');
 assert(match3d.includes('function dispose3D()'), '3D cleanup function missing');
 assert(match3d.includes('renderer.dispose()'), 'WebGL renderer disposal missing');
 assert(match3d.includes('resizeObserver?.disconnect()'), 'ResizeObserver cleanup missing');
