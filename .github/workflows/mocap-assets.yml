@@ -12,6 +12,8 @@ jobs:
   fetch-free-assets:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Footballino player rigs
+        uses: actions/checkout@v4
       - name: Download public CC0 GLB release
         shell: bash
         run: |
@@ -20,6 +22,17 @@ jobs:
           curl --fail --location --retry 3 "https://github.com/Kinemiq/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip" --output /tmp/footballino-free-animations.zip
           echo "64ca5ab4a92c9da079c5e88ca509391b0a58a24ccf2a1307b16e2f0fc6b23ffc  /tmp/footballino-free-animations.zip" | sha256sum --check
           unzip -q /tmp/footballino-free-animations.zip -d staging
+          mkdir -p staging/reference-players
+          cp assets/3d/players/*.glb staging/reference-players/
+          mkdir -p staging/selected-for-review
+          cp staging/GLB/Run_jog_forwards.glb staging/selected-for-review/
+          cp staging/GLB/Run_sprint.glb staging/selected-for-review/
+          cp staging/GLB/Walk_forwards.glb staging/selected-for-review/
+          cp staging/GLB/Idle_relaxed.glb staging/selected-for-review/
+          cp staging/GLB/Move_get_up_from_the_ground.glb staging/selected-for-review/
+          cp staging/GLB/Jump_take_off.glb staging/selected-for-review/
+          cp staging/GLB/Jump_in_the_air.glb staging/selected-for-review/
+          cp staging/GLB/Jump_landing.glb staging/selected-for-review/
           find staging -type f -printf '%P %s bytes\\n' | sort
       - name: Publish downloaded assets as workflow artifact
         uses: actions/upload-artifact@v4
