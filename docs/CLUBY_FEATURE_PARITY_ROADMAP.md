@@ -44,3 +44,6 @@ E. رویدادها، مأموریت‌ها، راهنمای درون‌بازی
 
 - Staff and youth academy: implemented on the active development branch. Clubs can hire/renew one coach and one doctor (five tiers, 180-day contract) and scout one available youth prospect at a time (age 16–18, position, overall and potential), then sign the prospect into the squad. Database writes are server-side RPCs with wallet locking, ownership checks, RLS read policies and transaction history.
 - Explicit boundary: staff skill effects on training/treatment and automatic weekly salary deductions are not yet enabled; these require gameplay/economy integration and are not represented as working features in this phase.
+
+- Staff effects and payroll are now wired: active coach tier increases training gains (tiers 1–2: +1, 3–4: +2, 5: +3 total skill points per session); active doctor tiers 1–5 discount treatment cost by 10% per tier (capped at 50%). Staff weekly wages are tier × 1,500 coins.
+- Weekly payroll covers active player contracts plus active staff. Supabase pg_cron runs the global payroll processor weekly; the signed-in dashboard RPC is scoped to the caller's own club. Unpaid payroll is retained as debt and retried on later processing.
