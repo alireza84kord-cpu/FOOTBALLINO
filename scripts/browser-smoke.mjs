@@ -86,7 +86,7 @@ try{
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
- assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\\.glb$/,'Level 1 must load its own stadium GLB');
+ assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);
  assert.equal(await page.locator('#cloudRoster .cloud-roster-row').count(),22,'All 22 server players should render');
@@ -99,7 +99,7 @@ try{
  assert.equal(state.club.stadium_level,2,'Server-side stadium purchase was not called');
  assert.equal(state.wallet.coins,75000,'Server wallet was not debited');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
- await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
  await page.close();
 
