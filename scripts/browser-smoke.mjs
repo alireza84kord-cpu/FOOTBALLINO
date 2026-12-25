@@ -50,6 +50,7 @@ try{
  authPage.on('pageerror',e=>errors.push('auth: '+e.message));
  await mockSupabase(authPage);
  await authPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
+ await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
  assert.equal(await authPage.title(),'ورود و ثبت‌نام | فوتبالینو');
  assert.equal(await authPage.locator('#loginUsername').count(),1,'Username field missing');
  assert.equal(await authPage.locator('#loginPassword').count(),1,'Password field missing');
@@ -80,6 +81,7 @@ try{
  registerPage.on('pageerror',e=>errors.push('register: '+e.message));
  await mockSupabase(registerPage);
  await registerPage.goto(base+'/auth.html',{waitUntil:'domcontentloaded'});
+ await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
  await registerPage.locator('#registerTab').click();
  for(const id of ['#fullName','#clubName','#registerUsername','#phone','#registerPassword','#confirmPassword'])assert.equal(await registerPage.locator(id).count(),1,'Missing signup field '+id);
  await registerPage.locator('#fullName').fill('کاربر تست');
