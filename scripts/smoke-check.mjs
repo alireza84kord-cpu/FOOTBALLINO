@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 
-const html = readFileSync('index.html', 'utf8');
+const html = readFileSync('index.html', 'utf8');\nconst authHtml = readFileSync('auth.html','utf8');\nconst authJs = readFileSync('auth.js','utf8');\nconst authGuard = readFileSync('auth-guard.js','utf8');\nconst cloudGame = readFileSync('cloud-game.js','utf8');
 const match = readFileSync('match.js', 'utf8');
 const match3d = readFileSync('match3d.js', 'utf8');
 const economy = readFileSync('economy.js', 'utf8');
@@ -47,7 +47,7 @@ assert(html.includes('id="buyStadiumBtn"'), 'Stadium purchase button missing');
 assert(html.includes('id="stadiumCurrency"'), 'Stadium coin/diamond selector missing');
 assert(html.includes('src="economy.js"'), 'Economy module must load before match logic');
 assert(adminHtml.includes('id="stadiumPriceRows"') && adminHtml.includes('id="playerBasePrice"'), 'Admin pricing controls missing');
-assert(adminJs.includes('economy.saveSettings'), 'Admin panel must persist pricing changes');
+assert(adminJs.includes('economy.saveSettings'), 'Admin panel must persist pricing changes');\nassert(authHtml.includes('id=\"phone\"') && authHtml.includes('id=\"registerTab\"') && authHtml.includes('id=\"otp\"'), 'Phone login/signup and OTP screen missing');\nassert(authJs.includes('signInWithOtp') && authJs.includes('verifyOtp') && authJs.includes('shouldCreateUser'), 'Phone OTP login/signup flow missing');\nassert(authGuard.includes('location.replace(\'auth.html\')'), 'Game must require a verified session');\nassert(cloudGame.includes('footballino_purchase_stadium') && cloudGame.includes('footballino_buy_player') && cloudGame.includes('footballino_train_player'), 'Cloud economy/market/training integration missing');
 assert(economy.includes('function purchaseStadium') && economy.includes('function quotePlayer'), 'Economy purchase and player valuation functions missing');
 assert(economy.includes('stadiumPrices') && economy.includes('diamonds'), 'Both coin and diamond stadium prices must be supported');
 assert(match.includes('economy.quotePlayer'), 'Squad player valuations are not connected to base pricing');
