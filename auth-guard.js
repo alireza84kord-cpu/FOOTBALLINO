@@ -17,7 +17,7 @@ if(!user){
   if(avatar){
     avatar.textContent=(user.user_metadata?.full_name||user.phone||'F').slice(0,1).toUpperCase();
     avatar.title='خروج از حساب';avatar.setAttribute('role','button');avatar.setAttribute('tabindex','0');
-    const logout=async()=>{if(confirm('از حساب فوتبالینو خارج می‌شوی. ادامه؟')){avatar.disabled=true;const {error:outError}=await supabase.auth.signOut({scope:'local'});if(outError){avatar.disabled=false;alert('خروج کامل نشد. دوباره تلاش کن.');return}location.replace('auth.html')}};
+    const logout=async()=>{if(confirm('از حساب فوتبالینو خارج می‌شوی. ادامه؟')){avatar.disabled=true;try{await supabase.functions.invoke('logout-audit')}catch{}const {error:outError}=await supabase.auth.signOut({scope:'local'});if(outError){avatar.disabled=false;alert('خروج کامل نشد. دوباره تلاش کن.');return}location.replace('auth.html')}};
     avatar.addEventListener('click',logout);
     avatar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();logout()}});
   }
