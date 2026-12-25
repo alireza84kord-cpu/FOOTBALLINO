@@ -20,6 +20,12 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check match.js
+          node --check --input-type=module < auth.js
+          node --check --input-type=module < auth-guard.js
+          node --check --input-type=module < admin-guard.js
+          node --check --input-type=module < cloud-game.js
+          node --check --input-type=module < admin-cloud.js
+          node --check --input-type=module < supabase-client.js
           node --check --input-type=module < match3d.js
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
