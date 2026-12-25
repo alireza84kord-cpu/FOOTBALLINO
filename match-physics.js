@@ -97,19 +97,30 @@
     return {x:clamp(x,28,width-28),y:clamp(y,28,height-28)};
   }
   function steerPlayer(player,target,dt,options={}){
+    const h=clamp(Number(dt)||0,0,.08);
+    if(h===0)return Math.hypot(Number(player.vx)||0,Number(player.vy)||0);
     const maxSpeed=(options.maxSpeed||105)*clamp(options.stamina??1,.35,1.05);
-    const acceleration=options.acceleration||300,drag=options.drag||7;
+    const acceleration=Math.max(1,options.acceleration||300);
     const dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);
-    const desiredSpeed=Math.min(maxSpeed,d*3.2);
+    const brakingSpeed=Math.sqrt(Math.max(0,2*acceleration*d));
+    const desiredSpeed=Math.min(maxSpeed,brakingSpeed);
     const desiredX=d>.001?dx/d*desiredSpeed:0,desiredY=d>.001?dy/d*desiredSpeed:0;
-    const vx=Number(player.vx)||0,vy=Number(player.vy)||0;
-    const blend=1-Math.exp(-acceleration*clamp(dt,0,.08)/Math.max(1,maxSpeed));
-    player.vx=vx+(desiredX-vx)*blend;
-    player.vy=vy+(desiredY-vy)*blend;
-    if(d<1.5){player.vx*=Math.exp(-drag*dt);player.vy*=Math.exp(-drag*dt);}
-    const step=Math.min(d,Math.hypot(player.vx,player.vy)*dt);
-    if(d>.001&&step>0){player.x+=player.vx/Math.max(.001,Math.hypot(player.vx,player.vy))*step;player.y+=player.vy/Math.max(.001,Math.hypot(player.vx,player.vy))*step;}
-    return Math.hypot(player.vx,player.vy);
+    let vx=Number(player.vx)||0,vy=Number(player.vy)||0;
+    // Acceleration is vector-limited: direction changes take time instead of
+    // instantly rotating the player's world velocity toward the new target.
+    const deltaX=desiredX-vx,deltaY=desiredY-vy,delta=Math.hypot(deltaX,deltaY);
+    const maxDelta=acceleration*h;
+    if(delta>maxDelta&&delta>0){vx+=deltaX/delta*maxDelta;vy+=deltaY/delta*maxDelta;}
+    else{vx=desiredX;vy=desiredY;}
+    const nextX=player.x+vx*h,nextY=player.y+vy*h;
+    const remainingX=target.x-nextX,remainingY=target.y-nextY;
+    if(d>.001&&dx*remainingX+dy*remainingY<=0){
+      player.x=target.x;player.y=target.y;vx=0;vy=0;
+    }else{
+      player.x=nextX;player.y=nextY;
+    }
+    player.vx=vx;player.vy=vy;
+    return Math.hypot(vx,vy);
   }
   function animationIntent(state,player){
     const event=state?.event;
