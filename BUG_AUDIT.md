@@ -1,26 +1,27 @@
 # Footballino Bug Audit — 2026-12-25
 
 ## Scope
-Reviewed `index.html`, `match.js`, `match3d.js`, and `style.css` by source inspection. No browser/device runtime or automated test runner is configured in the repository.
+Source-level audit of `index.html`, `match.js`, `match3d.js`, `style.css`, and the repository smoke-check workflow. This is not a browser/device runtime certification.
 
-## Confirmed issue fixed
-- **Duplicate player geometry after GLB character loading:** `upgradePlayerVisual()` hid only a short allow-list of procedural meshes. Facial features, hair strands, footwear and other procedural pieces remained visible under/over the imported GLB, causing overlapping geometry and visibly broken character silhouettes.
-- **Fix:** register every top-level procedural child in `group.userData.proceduralVisuals` before the selection ring is added. When a GLB finishes loading, the full procedural character is hidden before the imported model is shown.
-- Fixed in `match3d.js`, commit `bb36ad8c672b38d531c5754953375561b17a78f6`.
+## Findings and fixes in this pass
+- **WebGL startup could abort the 3D module:** `THREE.WebGLRenderer` construction was unguarded. It is now wrapped in a try/catch; when WebGL initialization fails, the 3D CSS mode is removed so the existing 2D pitch canvas is visible.
+- **Stadium replacement did not hide Group objects:** the previous filter hid only individual Mesh instances, leaving procedural stand Groups visible beside the imported stadium. Successful stadium loading now hides every registered legacy stadium root, including Groups.
+- **Duplicate spectator geometry:** two separate crowd systems were being rendered together. The earlier 8 × 160 crowd batch was removed; the detailed heads, bodies and arms remain. Detailed bodies and heads now receive subtle motion, while arm waving remains throttled to every other frame.
+- **Player appearance variety:** the procedural players already varied skin tone, hair color, eye color and facial hair; this pass adds subtle per-player body scale variation. This is not a substitute for unique professionally authored player models.
 
-## Static checks passed
-- All IDs referenced by `match.js` / `match3d.js` exist in `index.html`.
-- No duplicate HTML IDs found.
-- The 2D match script loads before the 3D module, so the shared match state is initialized first.
-- Stadium and player GLB loading have error callbacks and the procedural stadium/player renderer remains available as fallback.
-- The player GLB replacement now hides the complete procedural top-level character assembly.
+## Static checks
+- HTML IDs referenced by the match scripts exist and there are no duplicate HTML IDs.
+- The 2D match script loads before the 3D module.
+- The 3D render loop, WebGL initialization fallback, GLB loader, stadium Group hiding, detailed crowd animation, and hidden-tab pause are checked by `scripts/smoke-check.mjs`.
+- GitHub Actions runs JavaScript syntax checks and the smoke script on pushes and pull requests.
 
-## Risks / follow-up tests required
-- No `package.json`, test runner, or repository CI workflow was found; no automated syntax, browser, or gameplay tests could be executed.
-- WebGL context creation is not wrapped in a fallback `try/catch`; devices without WebGL may fail to initialize the 3D layer (the 2D match code remains separate).
-- External GLB URLs require network access and permissive CORS; test both successful and failed downloads on Android.
-- Imported player GLB animation clips and stadium dimensions/materials must be checked visually in a real browser. Static source inspection cannot certify photorealism, frame rate, or correct scale.
-- Run a complete match on Android: kickoff, pause/resume, player drag, goal/replay, resize/orientation change, and external asset failure.
+## Remaining risks / required real-device tests
+- Android browser runtime testing has not been performed in this pass; no connected Android device was available to the remote test environment.
+- External GLB URLs still depend on network availability and CORS. Test both successful and failed downloads on Android.
+- The default home and away player GLB URLs still point to the same base asset. Separate team assets can be supplied through `window.FOOTBALLINO_ASSETS`; bespoke per-player photoreal models have not yet been added.
+- The character animation system maps imported clip names to run, idle, kick, tackle, dive and celebration actions when matching clips exist. Real motion-capture clips are not currently bundled, so procedural motion remains the fallback.
+- The stadium uses a remotely loaded bowl asset plus procedural details/crowd; exact fit, materials, and frame rate need visual browser testing.
+- Run a complete match on Android: kickoff, pause/resume, player drag, goal/replay, resize/orientation change, WebGL unavailable, and external asset failure.
 
-## Important product limitation observed
-The current `index.html` explicitly labels the app as a demo and says club data is not connected to accounts/server; the transfer, medical, stadium and training panels are currently presentation-only. This is not a rendering bug, but must be addressed before describing the product as a complete online club-management game.
+## Product scope note
+The current app is still a prototype. The transfer, medical, stadium-management and training panels are presentation-only; club data is not connected to accounts or a backend.
