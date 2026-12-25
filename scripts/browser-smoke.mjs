@@ -61,6 +61,7 @@ try{
  await authPage.locator('[data-toggle="loginPassword"]').click();
  assert.equal(await authPage.locator('#loginPassword').getAttribute('type'),'password','Password hide toggle failed');
  await authPage.locator('#forgotPassword').click();
+ await authPage.locator('#supportLink').waitFor({state:'visible',timeout:5000});
  assert.equal(await authPage.locator('#supportLink').isVisible(),true,'Support link must come from admin settings');
  assert.equal(await authPage.locator('#supportLink').getAttribute('href'),'https://support.example.test/contact');
  await authPage.locator('#backToLogin').click();
