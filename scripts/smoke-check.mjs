@@ -36,7 +36,11 @@ assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should con
 assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
 assert(html.includes('۹ · ورزشگاه افسانه‌ای'), 'Stadium level 9 missing');
 assert(match.includes('function homeAdvantage(p)'), 'Home advantage function missing');
-assert(match.includes('level*.02'), 'Stadium tier should scale home advantage');
+assert(match.includes('function homeSupportBonus()'), 'Supporter-based home advantage missing');
+assert(match.includes('Math.min(.03,'), 'Home support bonus must be capped at 3 percent');
+assert(match.includes('function homeAttendance()'), 'Attendance must be capped by stadium capacity');
+assert(html.includes('id="homeFans"'), 'Supporter count control missing');
+assert(match3d.includes('window.FOOTBALLINO_CROWD'), 'Crowd attendance telemetry missing');
 assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persistence missing');
 assert(match3d.includes('stadiumTierData'), '3D stadium tier data missing');
 assert(match3d.includes('homeStadium.scale'), 'Selected tier must affect stadium model scale');
