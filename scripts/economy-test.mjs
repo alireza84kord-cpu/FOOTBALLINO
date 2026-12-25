@@ -16,6 +16,8 @@ assert.equal(bought.ok,true);
 assert.equal(economy.getWallet().coins,before.coins-economy.getSettings().stadiumPrices[1].coins);
 assert.equal(values.get('footballino-home-stadium-v1'),'2');
 assert.equal(economy.purchaseStadium(2,3,'coins').ok,true);
+assert.equal(economy.purchaseStadium(3,4,'diamonds').ok,true,'diamond purchases must work too');
+assert.equal(economy.getWallet().diamonds,65);
 const changed=economy.saveSettings({stadiumPrices:[{coins:0,diamonds:0},{coins:1234,diamonds:7}],playerPricing:{basePrice:5000,ratingExponent:2.2,primeAge:26,agePenaltyPercent:0,potentialPremiumPercent:0,minimumPrice:100}});
 assert.equal(changed.ok,true);
 assert.equal(economy.getSettings().stadiumPrices[1].coins,1234);
