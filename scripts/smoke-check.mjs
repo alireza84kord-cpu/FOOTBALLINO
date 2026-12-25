@@ -73,7 +73,9 @@ assert(match3d.includes("assets/3d/crowd/footballino-cheering-fan-static.glb"), 
 assert(match3d.includes('window.FOOTBALLINO_FAN_MODEL_READY=true'), 'Detailed cheering fan instancing is not initialized');
 assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persistence missing');
 assert(match3d.includes('stadiumTierData'), '3D stadium tier data missing');
-assert(match3d.includes('homeStadium.scale'), 'Selected tier must affect stadium model scale');
+assert(match3d.includes('assetScale'), 'Each stadium tier must define its own model scale');
+assert(match3d.includes('function loadStadiumTier(level)'), 'Distinct stadium GLBs must load by tier');
+assert(match3d.includes('function createFootballinoEliteVenue()'), 'Ninth custom stadium model missing');
 assert(match3d.includes('footballino:home-stadium-ready'), '3D stadium tier event missing');
 assert(match3d.includes("window.addEventListener('footballino:home-stadium-change'"), '3D stadium must react to live stadium purchases');
 
