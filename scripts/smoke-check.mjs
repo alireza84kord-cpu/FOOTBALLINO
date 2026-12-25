@@ -20,6 +20,7 @@ const playerLowGlb = readFileSync('assets/3d/players/footballino-player-low.glb'
 const playerAwayGlb = readFileSync('assets/3d/players/footballino-player.glb');
 const stadiumGlb = readFileSync('assets/3d/stadium/footballino-stadium.glb');
 const fanGlb = readFileSync('assets/3d/crowd/footballino-cheering-fan-static.glb');
+const freeMotionGlbs = ['Idle_relaxed.glb','Run_jog_forwards.glb','Run_sprint.glb','Walk_forwards.glb','Move_get_up_from_the_ground.glb','Jump_take_off.glb','Jump_in_the_air.glb','Jump_landing.glb'].map(name=>readFileSync('assets/3d/animations/kinemiq-cc0/'+name));
 const pitchGlb = readFileSync('assets/3d/pitch/footballino-pitch-fifa.glb');
 const starterGroundGlb = readFileSync('assets/3d/stadium/footballino-club-ground-starter.glb');
 const tierStadiumGlbs = ['footballino-stadium-small.glb','footballino-stadium-lowpoly.glb','footballino-stadium-soccer.glb','footballino-stadium-dome.glb','footballino-stadium-arena.glb'].map(name=>readFileSync('assets/3d/stadium/tiers/'+name));
@@ -40,6 +41,14 @@ const threeScript = html.indexOf('src="match3d.js"');
 assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
   '2D match engine must load before the 3D module');
 
+assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
+assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(match.includes('let gameDt=dt*speed*.3;'), 'A full 90-minute match must run for five real-time minutes at normal speed');
+assert(match.includes("$('pauseBtn').textContent='▶ ادامه'"), 'Paused matches must be resumable without exposing manual kickoff');
+assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
+assert(match.includes("$('startBtn').disabled=true;$('startBtn').textContent='مسابقه پایان یافت'"), 'Completed match must not expose a manual restart button');
+assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
+assert(match3d.includes('action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce'), 'Locomotion and one-shot actions must use different animation loop modes');
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
 assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player must be a valid GLB container');
@@ -51,6 +60,19 @@ assert.equal(pitchGlb.toString('ascii',0,4),'glTF','CC0 FIFA pitch must be a val
 assert.equal(starterGroundGlb.toString('ascii',0,4),'glTF','CC0 club-ground scene must be a valid GLB container');
 assert(glbJson(playerGlb).animations?.length>=10,'Home player GLB should contain baked animation clips');
 assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should contain baked animation clips');
+assert.equal(freeMotionGlbs.length,8,'Eight CC0 locomotion and recovery clips must be bundled');
+freeMotionGlbs.forEach(glbJson);
+assert(freeMotionGlbs.every(buffer=>glbJson(buffer).animations?.[0]?.channels?.length>=50),'CC0 humanoid clips must retain their source bone animation channels');
+assert(match3d.includes('function retargetExternalClip(sourceClip,model,name)'), 'External humanoid animation retargeter missing');
+assert(match3d.includes('function loadExternalMotionPack()'), 'External free animation loader missing');
+assert(match3d.includes('externalAnimationSources.forEach'), 'Imported clips must be attached to each player rig');
+assert(match3d.includes('assets/3d/animations/kinemiq-cc0/Run_jog_forwards.glb'), 'Free jogging clip is not wired into the match runtime');
+assert(match3d.includes('eventMotionActive'), 'Event animations must take priority over locomotion');
+assert(match3d.includes('cheeringFanInstances') && match3d.includes('THREE.DynamicDrawUsage') && match3d.includes('cheer=Math.max(0,Math.sin(t*3.1+fan.phase))'), 'Downloaded static supporter model must receive procedural cheering motion');
+assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
+assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
+
 [stadiumGlb,fanGlb,pitchGlb,starterGroundGlb,...tierStadiumGlbs].forEach(glbJson);
 assert.equal(tierStadiumGlbs.length,5,'Five separate CC0 stadium GLBs should be bundled');
 assert((match3d.match(/procedural:true/g)||[]).length===2,'Two distinct custom stadium tiers must exist');
