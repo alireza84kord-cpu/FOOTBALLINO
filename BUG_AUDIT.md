@@ -12,14 +12,14 @@
 - Added asset provenance and license notes in `assets/3d/THIRD_PARTY_ASSETS.md`.
 
 ## Important character limitations
-The imported character is rigged (53 bones) and has 15 embedded animation clips. Its source documentation explicitly says those clips are baked from a procedural pose model, not captured by a motion-capture performer. It is a useful animated fictional prototype character, not a photoreal scan or genuine mocap. The currently configured match LOD is applied to the home team; the away side still uses its separate procedural fallback until a distinct rigged model and material/retarget pipeline are ready. Each rigged instance now receives small deterministic physique proportions, while the procedural fallback varies skin, hair and face details.
+The imported character is rigged (53 bones) and has 15 embedded animation clips. Its source documentation explicitly says those clips are baked from a procedural pose model, not captured by a motion-capture performer. It is a useful animated fictional prototype character, not a photoreal scan or genuine mocap. The match renderer now configures separate local GLB URLs for home and away players. The assets are rigged prototype characters with baked animation clips; team-specific kit variation and full retargeting remain incomplete. Each rigged instance now receives small deterministic physique proportions, while the procedural fallback varies skin, hair and face details.
 
 ## Stadium download status
-A GitHub Actions workflow is now configured to replace the existing ~2 MB, 18,770-triangle Mint blockout with Innerscene's CC0 11 MB stadium (two-tier, estimated 42,000 seats, roof trusses, hospitality ring and 92 floodlights). The replacement is pending the workflow's download, GLB validation and commit; it is not yet counted as installed. The runtime prefers the local stadium path and retains its fallback if the file is absent.
+The current local stadium GLB remains the Mint CC0 stadium blockout. The Innerscene CC0 11 MB stadium is a possible future replacement; it is not counted as installed until its GLB is downloaded, validated, integrated and checked for scale/orientation.
 
 ## Test status
 - Static source checks passed on the earlier CI commit, including JavaScript syntax and DOM wiring.
-- The previous Chromium run exposed a real module-loading bug: GLTFLoader imports the bare specifier `three`, but the page had no import map. Added an import map in `index.html` mapping `three` to the same pinned Three.js module URL. Chromium launch flags and diagnostics were also improved. The CI run after this import-map fix is queued/in progress; do not mark browser runtime as passed until it concludes successfully.
+- Chromium testing exposed a real initialization-order bug: crowd telemetry referenced `homeStadium` before its declaration. The renderer now uses the already initialized `crowdCapacity` value. The subsequent Chromium run `51756155942` passed both jobs, including 3D scene boot. A newer expanded economy/admin browser suite is being run separately.
 - No physical Android device is connected. Real-device FPS, memory, thermal, orientation, pause/resume and WebGL testing remain outstanding.
 
 ## Remaining work
@@ -64,3 +64,12 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - The currently bundled 53-bone player models have 15 embedded procedural-baked clips; they are not genuine performer motion-capture recordings.
 - The external 21-clip soccer mocap pack still needs checkout/download, rights verification for in-project use, retargeting to the current rig and validation. It has not been installed.
 - Player models are fictional CC0 rigged assets, not photogrammetry scans or photoreal human models. Distinct body variation exists, but individually authored photoreal faces and team-specific kits remain future work.
+
+
+## Economy and admin pricing integration — 2026-12-25
+- Added `economy.js` as the shared price/wallet module.
+- Added `admin.html` and `admin.js`: managers can edit coin and diamond prices independently for stadium levels 1–9, and adjust the player base-price formula (base value, rating exponent, prime age, age penalty, potential premium and minimum price).
+- Added sequential stadium purchases, wallet deductions and persistent local demo values. The admin may set a tier to zero cost.
+- Displayed computed player valuations on the squad list using the same shared pricing function.
+- Added economy regression tests and expanded Chromium tests for the 3D boot, stadium purchase, wallet deduction and admin price persistence.
+- Important: this is still browser-local `localStorage`, not secure server-side economy. It is not multi-user, does not authenticate administrators and must not be used for real payments until a backend transaction ledger and authorization layer exist.
