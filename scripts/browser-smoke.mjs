@@ -73,7 +73,7 @@ try{
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- await authPage.waitForURL('**/index.html',{timeout:15000});
+ await authPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'domcontentloaded'});
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.close();
 
@@ -95,7 +95,7 @@ try{
  assert.equal(await registerPage.locator('#otpForm').isVisible(),true,'Signup must advance to SMS OTP verification');
  await registerPage.locator('#otp').fill('123456');
  await registerPage.locator('#verifyCode').click();
- await registerPage.waitForURL('**/index.html',{timeout:15000});
+ await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'domcontentloaded'});
  assert.match(registerPage.url(),/index\.html$/,'Verified phone signup must enter the game');
  await registerPage.close();
  const unauth=await browser.newPage();
@@ -136,7 +136,7 @@ try{
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
- await page.waitForURL('**/auth.html',{timeout:10000});
+ await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'domcontentloaded'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  await page.close();
 
