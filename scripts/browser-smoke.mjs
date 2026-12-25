@@ -24,7 +24,12 @@ async function mockSupabase(page){
   if(path==='/functions/v1/username-signup'){const body=route.request().postDataJSON();state.signupPayload=body;if(body.club_name==='English Club')return json({error:'INVALID_CLUB_NAME'},400);if(body.username==='qa_existing')return json({error:'USERNAME_TAKEN'},409);if(body.phone==='+989121234568')return json({error:'PHONE_TAKEN'},409);if(body.password==='short1')return json({error:'INVALID_PASSWORD'},400);return json({session,user_id:user.id},201);}
   if(path==='/rest/v1/app_settings')return json({support_contact_url:'https://support.example.test/contact',support_contact_label:'ارتباط با پشتیبانی'});
   if(path==='/rest/v1/wallets')return json(state.wallet);
-  if(path==='/rest/v1/clubs')return json(state.club);
+  if(path==='/rest/v1/clubs')return json(u.searchParams.get('select')==='id,name,owner_id'?[state.club]:state.club);
+  if(path==='/rest/v1/league_divisions')return json([{id:'44444444-4444-4444-8444-444444444444',name:'لیگ برتر',tier:1,club_limit:10,is_active:true,promotion_slots:0,relegation_slots:0}]);
+  if(path==='/rest/v1/league_seasons')return json([{id:'55555555-5555-4555-8555-555555555555',division_id:'44444444-4444-4444-8444-444444444444',season_no:1,status:'scheduled',league_divisions:{name:'لیگ برتر',tier:1}}]);
+  if(path==='/rest/v1/league_entries')return json([]);
+  if(path==='/rest/v1/league_fixtures')return json([]);
+  if(path==='/rest/v1/league_season_history')return json([]);
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
   if(path==='/rest/v1/players')return json(players);
@@ -205,6 +210,18 @@ try{
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).length),0,'Logout must clear the persisted session');
  await page.close();
+
+ const league=await browser.newPage({viewport:{width:390,height:844}});
+ league.on('pageerror',e=>errors.push('league: '+e.message));
+ await league.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(league);
+ await league.goto(base+'/league.html',{waitUntil:'commit'});
+ await league.waitForFunction(()=>document.querySelector('#leagueApp .league-hero')!==null,undefined,{timeout:10000});
+ assert.equal(await league.locator('#leagueApp .league-hero').count(),1,'League dashboard should render');
+ assert.equal(await league.locator('#leagueApp #joinLeague').count(),1,'A club without an entry should be able to join the league');
+ assert.match(await league.locator('#leagueApp').textContent(),/لیگ برتر/,'The seeded first division should be visible');
+ assert.equal(await league.locator('#leagueApp #startLeague').count(),0,'Season must not start before the group has ten clubs');
+ await league.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
  admin.on('pageerror',e=>errors.push('admin: '+e.message));
