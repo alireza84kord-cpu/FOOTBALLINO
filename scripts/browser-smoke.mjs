@@ -131,6 +131,10 @@ try{
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('.avatar').click();
+ await page.waitForURL('**/auth.html',{timeout:10000});
+ assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  await page.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
