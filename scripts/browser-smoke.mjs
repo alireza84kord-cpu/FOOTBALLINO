@@ -165,6 +165,7 @@ try{
  await page.locator('.avatar').click();
  await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('footballino-auth-v1')),null,'Logout must clear the persisted session');
  await page.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
