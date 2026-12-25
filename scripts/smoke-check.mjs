@@ -4,13 +4,13 @@ import { strict as assert } from 'node:assert';
 const html = readFileSync('index.html', 'utf8');
 const match = readFileSync('match.js', 'utf8');
 const match3d = readFileSync('match3d.js', 'utf8');
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map((m) => m[1]);
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
 
 const knownIds = new Set(ids);
 const referencedIds = [
-  ...match.matchAll(/\\$\\('([^']+)'\\)|getElementById\\('([^']+)'\\)/g),
+  ...match.matchAll(/\$\('([^']+)'\)|getElementById\('([^']+)'\)/g),
 ].map((m) => m[1] || m[2]);
 const missingIds = [...new Set(referencedIds.filter((id) => !knownIds.has(id)))];
 assert.deepEqual(missingIds, [], 'JavaScript references missing HTML IDs');
@@ -27,4 +27,4 @@ assert(match3d.includes('if(document.hidden)return'), 'Hidden-tab pause missing'
 assert(match3d.includes('loadCharacterTemplate'), 'GLB character loader missing');
 
 console.log('Footballino static smoke checks passed.');
-console.log(`HTML IDs: ${ids.length}; JS ID references: ${referencedIds.length}`);
+console.log(\`HTML IDs: \${ids.length}; JS ID references: \${referencedIds.length}\`);
