@@ -67,6 +67,7 @@ assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persi
 assert(match3d.includes('stadiumTierData'), '3D stadium tier data missing');
 assert(match3d.includes('homeStadium.scale'), 'Selected tier must affect stadium model scale');
 assert(match3d.includes('footballino:home-stadium-ready'), '3D stadium tier event missing');
+assert(match3d.includes("window.addEventListener('footballino:home-stadium-change'"), '3D stadium must react to live stadium purchases');
 
 assert(match3d.includes("'assets/3d/players/footballino-player-match.glb'"), 'Bundled player LOD must be the default home player asset');
 assert(match3d.includes('crowdFrame++%2'), 'Crowd update throttling missing');
