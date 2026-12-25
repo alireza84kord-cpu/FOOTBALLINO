@@ -92,3 +92,5 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Connected Supabase currently reports zero active clubs, so multi-account end-to-end testing of social interactions, alliance membership and competitive fixtures cannot yet be completed against live club records.
 - Supabase security advisor still reports five warnings for the intentionally exposed SECURITY DEFINER alliance RPCs. Their authorization checks require a separate security review and policy-level tests before production release.
 - The social module is a first working slice, not feature parity yet: channels, groups, private messages, reporting/blocking, notifications and moderation remain to be implemented and tested.
+
+- Follow-up verification: CI run `51841343010` passed on commit `0a28d704`. Both static checks and real Chromium browser smoke tests passed, including the added social feed test for loading a post, following a club, publishing a post and sending a comment. The AI movement regression now also passes in Chromium.
