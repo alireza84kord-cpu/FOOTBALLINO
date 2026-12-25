@@ -49,7 +49,9 @@ assert(glbJson(playerGlb).animations?.length>=10,'Home player GLB should contain
 assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should contain baked animation clips');
 [stadiumGlb,fanGlb,pitchGlb,starterGroundGlb,...tierStadiumGlbs].forEach(glbJson);
 assert.equal(tierStadiumGlbs.length,5,'Five separate CC0 stadium GLBs should be bundled');
-assert(match3d.includes('procedural:true'),'Ninth procedural stadium tier missing');
+assert((match3d.match(/procedural:true/g)||[]).length===2,'Two distinct custom stadium tiers must exist');
+assert(match3d.includes('createFootballinoClassicOvalVenue'),'Oval procedural stadium missing');
+assert(match3d.includes('createFootballinoEliteVenue'),'Elite procedural stadium missing');
 assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
 assert(html.includes('id="buyStadiumBtn"'), 'Stadium purchase button missing');
 assert(html.includes('id="stadiumCurrency"'), 'Stadium coin/diamond selector missing');
