@@ -137,6 +137,8 @@ try{
  await mockSupabase(page);
  await page.goto(base+'/index.html',{waitUntil:'commit',timeout:30000});
  await page.waitForTimeout(12000);
+ await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true&&window.__FOOTBALLINO_STATE__?.players?.length===22,{timeout:15000});
+ const liveMatchState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);assert.equal(liveMatchState.players.length,22,'The live simulation must publish all 22 players');assert.ok(Number.isFinite(liveMatchState.ball.vx)&&Number.isFinite(liveMatchState.ball.vy),'Ball velocity must reach the 3D scene');assert.ok(liveMatchState.players.every(p=>Number.isFinite(p.vx)&&Number.isFinite(p.vy)),'All players must publish movement velocity');
  assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
  assert.equal(await page.locator('#pitch').count(),1);
  assert.equal(await page.locator('#startBtn').count(),1);
