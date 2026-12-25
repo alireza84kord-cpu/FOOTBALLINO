@@ -65,7 +65,7 @@ assert(adminHtml.includes('src="admin-cloud.js"') && !adminHtml.includes('src="a
 assert(adminCloud.includes('footballino_admin_update_economy') && adminCloud.includes('footballino_admin_update_support_contact'), 'Admin panel must save pricing and support settings on server');
 assert(authHtml.includes('id="loginUsername"') && authHtml.includes('id="loginPassword"') && authHtml.includes('id="registerTab"'), 'Username/password login form missing');
 assert(authHtml.includes('id="clubName"') && authHtml.includes('id="registerUsername"') && authHtml.includes('id="registerPassword"') && authHtml.includes('id="phone"') && authHtml.includes('id="forgotPassword"'), 'Four-field signup or support recovery missing');
-assert((authHtml.match(/<form id="registerForm"[\\s\\S]*?<\\/form>/)?.[0].match(/<input\\b/g)||[]).length===4, 'Registration form must contain exactly four input fields');
+assert.equal((authHtml.split('<form id="registerForm"')[1]?.split('</form>')[0].match(/<input/g)||[]).length,4, 'Registration form must contain exactly four input fields');
 assert(!authHtml.includes('id="otpForm"') && !authHtml.includes('id="confirmPassword"'), 'No-SMS four-field signup must not include OTP or extra confirmation fields');
 assert(authJs.includes("postFunction('username-login'") && authJs.includes("postFunction('username-signup'") && authJs.includes('SUPABASE_PUBLISHABLE_KEY') && !authJs.includes('verifyOtp'), 'Username login and no-SMS signup flow missing');
 assert(authJs.includes('setSession') && authJs.includes('support_contact_url') && authJs.includes('validPassword'), 'Secure session, support link or password validation missing');
