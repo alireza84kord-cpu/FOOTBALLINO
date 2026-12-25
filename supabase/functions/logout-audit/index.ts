@@ -13,7 +13,7 @@ Deno.serve(async req=>{
  const {data:{user},error}=await client.auth.getUser(token);
  if(error||!user)return new Response(JSON.stringify({error:"UNAUTHORIZED"}),{status:401,headers:cors});
  const ip=(req.headers.get("x-real-ip")||req.headers.get("cf-connecting-ip")||"unknown").slice(0,100);
- const ipHash=await sha("footballino-ip:"+ip);
+ const ipHash=await sha("footballino-ip:"+SERVICE_KEY+":"+ip);
  const admin=createClient(URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const {error:logError}=await admin.rpc("footballino_log_login_event",{p_user_id:user.id,p_event_type:"logout",p_ip_hash:ipHash});
  if(logError)return new Response(JSON.stringify({error:"AUDIT_UNAVAILABLE"}),{status:503,headers:cors});
