@@ -27,4 +27,4 @@ assert(match3d.includes('if(document.hidden)return'), 'Hidden-tab pause missing'
 assert(match3d.includes('loadCharacterTemplate'), 'GLB character loader missing');
 
 console.log('Footballino static smoke checks passed.');
-console.log(\`HTML IDs: \${ids.length}; JS ID references: \${referencedIds.length}\`);
+console.log('HTML IDs: ' + ids.length + '; JS ID references: ' + referencedIds.length);
