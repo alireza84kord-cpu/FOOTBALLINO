@@ -10,10 +10,12 @@ async function refresh(){
  ]);
  if(userError)throw userError;if(walletError)throw walletError;if(clubError)throw clubError;if(priceError)throw priceError;if(configError)throw configError;
  wallet=w;club=c;
- const {data:p,error:playersError}=await supabase.from('players').select('*').eq('club_id',club.id).order('shirt_number');
- if(playersError)throw playersError;players=p||[];
- const {data:ml,error:marketError}=await supabase.from('market_listings').select('id,player_id,seller_club_id,asking_price,currency,status,created_at,players(full_name,role,overall,age,potential,shirt_number)').eq('status','active').order('created_at',{ascending:false}).limit(60);
- if(marketError)throw marketError;market=ml||[];
+ const [{data:p,error:playersError},{data:ml,error:marketError},{data:tx,error:txError}]=await Promise.all([
+  supabase.from('players').select('*').eq('club_id',club.id).order('shirt_number'),
+  supabase.from('market_listings').select('id,player_id,seller_club_id,asking_price,currency,status,created_at,players(full_name,role,overall,age,potential,shirt_number)').eq('status','active').order('created_at',{ascending:false}).limit(60),
+  supabase.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(20)
+ ]);
+ if(playersError)throw playersError;if(marketError)throw marketError;if(txError)throw txError;players=p||[];market=ml||[];renderWalletHistory(tx||[]);
  const economy=window.FOOTBALLINO_ECONOMY;
  if(economy){economy.saveSettings({stadiumPrices:sp.map(x=>({coins:x.coins,diamonds:x.diamonds})),playerPricing:{basePrice:ec.player_base_price,ratingExponent:ec.rating_exponent,primeAge:ec.prime_age,agePenaltyPercent:ec.age_penalty_percent,potentialPremiumPercent:ec.potential_premium_percent,minimumPrice:ec.minimum_price}});economy.setWallet({coins:w.coins,diamonds:w.diamonds})}
  localStorage.setItem('footballino-home-stadium-v1',String(club.stadium_level));
