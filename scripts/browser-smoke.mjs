@@ -72,7 +72,7 @@ try{
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
  await authPage.waitForURL('**/index.html',{timeout:15000});
- assert.match(authPage.url(),/index\\.html$/,'Username/password login must enter the game');
+ assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
  await authPage.close();
 
  const registerPage=await browser.newPage({viewport:{width:390,height:844}});
@@ -93,7 +93,7 @@ try{
  await registerPage.locator('#otp').fill('123456');
  await registerPage.locator('#verifyCode').click();
  await registerPage.waitForURL('**/index.html',{timeout:15000});
- assert.match(registerPage.url(),/index\\.html$/,'Verified phone signup must enter the game');
+ assert.match(registerPage.url(),/index\.html$/,'Verified phone signup must enter the game');
  await registerPage.close();
  const unauth=await browser.newPage();
  await unauth.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
