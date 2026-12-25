@@ -7,7 +7,7 @@ parallel safe
 set search_path=''
 as $$
   select regexp_replace(
-    replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(
+    replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(
       lower(btrim(coalesce(p_name,''))),
       'ي','ی'),'ى','ی'),'ك','ک'),'أ','ا'),'إ','ا'),'آ','ا'),'ٱ','ا'),
       'ة','ه'),'ۀ','ه'),'ھ','ه'),'ؤ','و'),'ئ','ی'),
