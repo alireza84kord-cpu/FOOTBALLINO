@@ -1,10 +1,25 @@
 import { supabase } from './supabase-client.js';
 document.body.classList.add('auth-checking');
-const {data:{session}}=await supabase.auth.getSession();
-if(!session){location.replace('auth.html')}
-else{
- document.body.classList.remove('auth-checking');
- const adminLink=document.querySelector('.admin-top-link');
- if(adminLink&&session.user.app_metadata?.role!=='admin')adminLink.hidden=true;
- const avatar=document.querySelector('.avatar');if(avatar){avatar.textContent=(session.user.user_metadata?.full_name||session.user.phone||'F').slice(0,1).toUpperCase();avatar.title=session.user.phone||'';avatar.addEventListener('click',async()=>{if(confirm('از حساب فوتبالینو خارج می‌شوی. ادامه؟')){await supabase.auth.signOut();location.replace('auth.html')}})}
+const {data:{user},error}=await supabase.auth.getUser();
+if(!user){
+  if(error&&/fetch|network|load failed|timeout/i.test(error.message||'')){
+    document.body.classList.remove('auth-checking');
+    const note=document.createElement('p');note.className='auth-session-warning';note.textContent='ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کن.';document.body.prepend(note);
+  }else{
+    await supabase.auth.signOut({scope:'local'});
+    location.replace('auth.html');
+  }
+}else{
+  document.body.classList.remove('auth-checking');
+  const adminLink=document.querySelector('.admin-top-link');
+  if(adminLink&&user.app_metadata?.role!=='admin')adminLink.hidden=true;
+  const avatar=document.querySelector('.avatar');
+  if(avatar){
+    avatar.textContent=(user.user_metadata?.full_name||user.phone||'F').slice(0,1).toUpperCase();
+    avatar.title='خروج از حساب';
+    avatar.setAttribute('role','button');avatar.setAttribute('tabindex','0');
+    const logout=async()=>{if(confirm('از حساب فوتبالینو خارج می‌شوی. ادامه؟')){avatar.disabled=true;const {error:outError}=await supabase.auth.signOut({scope:'local'});if(outError){avatar.disabled=false;alert('خروج کامل نشد. دوباره تلاش کن.');return}location.replace('auth.html')}};
+    avatar.addEventListener('click',logout);
+    avatar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();logout()}});
+  }
 }
