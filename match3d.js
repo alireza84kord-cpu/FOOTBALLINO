@@ -189,7 +189,7 @@ if(wrap){
   function buildProceduralSoccerClips(model){
     const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o)});
     const classify=name=>{const n=name.toLowerCase();if(/head|neck/.test(n))return'head';if(/spine|chest|torso/.test(n))return'torso';if(/hips|pelvis|root/.test(n))return'hips';if(/upperarm|arm.?up|shoulder/.test(n))return'upperArm';if(/lowerarm|forearm|elbow/.test(n))return'lowerArm';if(/thigh|upleg|upperleg/.test(n))return'thigh';if(/calf|shin|lowerleg/.test(n))return'calf';if(/foot|ankle|toe/.test(n))return'foot';return''};
-    const rig=bones.map(b=>({bone:b,role:classify(b.name)})).filter(x=>x.role);
+    const isLeft=name=>/(?:^|[_\\-.])(?:left|l)(?:$|[_\\-.])/i.test(name);const rig=bones.map(b=>({bone:b,role:classify(b.name),baseQuaternion:b.quaternion.clone()})).filter(x=>x.role);
     if(!rig.length)return[];
     const specs=[
       ['soccer_idle','idle',1.8],['soccer_walk','walk',1.0],['soccer_jog','run',.78],['soccer_sprint','sprint',.58],
@@ -210,15 +210,15 @@ if(wrap){
           if(kind==='idle'){if(entry.role==='torso')x=-.025+Math.sin(phase)*.012;if(entry.role==='head')y=Math.sin(phase*.5)*.018;}
           if(['run','sprint','walk','dribble'].includes(kind)){
             const amp=kind==='sprint'?.92:kind==='run'?.68:kind==='walk'?.28:.48;
-            if(entry.role==='thigh')x=Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI))*amp;
-            if(entry.role==='calf')x=Math.max(0,-Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI)))*amp*1.35;
-            if(entry.role==='foot')x=-Math.max(0,Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI)))*amp*.45;
-            if(entry.role==='upperArm')x=-Math.sin(phase+(entry.bone.name.toLowerCase().includes('left')?0:Math.PI))*amp*.52;
+            if(entry.role==='thigh')x=Math.sin(phase+(isLeft(entry.bone.name)?0:Math.PI))*amp;
+            if(entry.role==='calf')x=Math.max(0,-Math.sin(phase+(isLeft(entry.bone.name)?0:Math.PI)))*amp*1.35;
+            if(entry.role==='foot')x=-Math.max(0,Math.sin(phase+(isLeft(entry.bone.name)?0:Math.PI)))*amp*.45;
+            if(entry.role==='upperArm')x=-Math.sin(phase+(isLeft(entry.bone.name)?0:Math.PI))*amp*.52;
             if(entry.role==='torso')x=kind==='sprint'?.12:.045;
             if(entry.role==='hips')y=kind==='dribble'?Math.sin(phase*2)*.08:0;
           }
           if(kind==='pass'||kind==='shoot'){
-            const left=entry.bone.name.toLowerCase().includes('left'),support=entry.role==='thigh'&&!left;
+            const left=isLeft(entry.bone.name),support=entry.role==='thigh'&&!left;
             if(entry.role==='thigh')x=(left?-.1:.05)+env*(kind==='shoot'?1.12:.72)*(left?1:-.7);
             if(entry.role==='calf')x=-env*(kind==='shoot'?1.45:.9)*(left?1:-.2);
             if(entry.role==='foot')x=-env*(kind==='shoot'?.42:.25);
@@ -227,7 +227,7 @@ if(wrap){
             if(entry.role==='hips')y=env*(left?.18:-.18);
           }
           if(kind==='jump'){
-            if(entry.role==='thigh')x=-env*.7;if(entry.role==='calf')x=env*.55;if(entry.role==='upperArm')z=(entry.bone.name.toLowerCase().includes('left')?1:-1)*env*.8;if(entry.role==='torso')x=-env*.12;
+            if(entry.role==='thigh')x=-env*.7;if(entry.role==='calf')x=env*.55;if(entry.role==='upperArm')z=(isLeft(entry.bone.name)?1:-1)*env*.8;if(entry.role==='torso')x=-env*.12;
           }
           if(kind==='tackle'||kind==='dive'){
             if(entry.role==='torso'){x=env*(kind==='dive'?.55:.35);z=(name.endsWith('right')?1:-1)*env*.72;}
@@ -235,7 +235,7 @@ if(wrap){
             if(entry.role==='upperArm')z=(name.endsWith('right')?1:-1)*env*1.05;
           }
           if(kind==='idle'&&entry.role==='hips')y=Math.sin(phase)*.012;
-          const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ'));
+          const q=entry.baseQuaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ')));
           values.push(q.x,q.y,q.z,q.w);
         }
         tracks.push(new THREE.QuaternionKeyframeTrack(entry.bone.name+'.quaternion',times,values));
