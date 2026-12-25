@@ -21,7 +21,7 @@ if(await ensureAdmin()){
    const c1=el('td');c1.append(currency);const c2=el('td');c2.append(amount);const c3=el('td','check-cell');c3.append(active);const c4=el('td');c4.append(save);tr.append(c1,c2,c3,c4);body.append(tr);
   });
  }
- function resetCampaign(){ $('campaignId').value='';$('campaignKind').value='mission';$('campaignTitle').value='';$('campaignDescription').value='';$('campaignObjective').value='{"type":"win_matches","target":3}';$('campaignReward').value='{"coins":1000,"diamonds":0}';$('campaignStarts').value='';$('campaignEnds').value='';$('campaignActive').checked=true;status('campaignStatus','فرم آماده ثبت مورد جدید است.')}
+ function resetCampaign(){ $('campaignId').value='';$('campaignKind').value='mission';$('campaignTitle').value='';$('campaignDescription').value='';$('campaignObjective').value='{"type":"win_league_matches","target":3}';$('campaignReward').value='{"coins":1000,"diamonds":0}';$('campaignStarts').value='';$('campaignEnds').value='';$('campaignActive').checked=true;status('campaignStatus','فرم آماده ثبت مورد جدید است.')}
  function renderCampaigns(){
   const box=$('campaignList');box.replaceChildren();
   campaigns.forEach(c=>{const row=el('div','console-list-row');const info=el('div');info.append(el('b','', (c.kind==='mission'?'مأموریت · ':'چالش · ')+c.title),el('small','',c.description||'بدون توضیحات'));const meta=el('small','','پاداش: '+fmt(c.reward?.coins)+' سکه · '+fmt(c.reward?.diamonds)+' الماس · '+(c.is_active?'فعال':'غیرفعال'));
