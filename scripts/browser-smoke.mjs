@@ -75,14 +75,15 @@ try{
  await authPage.locator('#loginUsername').fill('qa_footballino');
  await authPage.locator('#loginPassword').fill('WrongPass123!');
  await authPage.locator('#loginSubmit').click();
- await authPage.waitForTimeout(150);
+ await authPage.waitForFunction(()=>document.querySelector('#authStatus')?.textContent==='نام کاربری یا رمز عبور اشتباه است.',{timeout:5000});
  assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
  errors.length=0;
  await authPage.locator('#loginPassword').fill('CorrectPass123!');
  await authPage.locator('#loginSubmit').click();
- try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'domcontentloaded'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
  assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
- await authPage.reload({waitUntil:'commit'});
+ await authPage.waitForLoadState('domcontentloaded');
+ await authPage.reload({waitUntil:'domcontentloaded'});
  await authPage.waitForTimeout(300);
  assert.match(authPage.url(),/index\.html$/,'Persisted session must survive a browser reload');
  await authPage.close();
@@ -137,6 +138,8 @@ try{
  await mockSupabase(page);
  await page.goto(base+'/index.html',{waitUntil:'commit',timeout:30000});
  await page.waitForTimeout(12000);
+ await page.waitForFunction(()=>window.__FOOTBALLINO_STATE__?.running===true&&window.__FOOTBALLINO_STATE__?.players?.length===22,{timeout:15000});
+ const liveMatchState=await page.evaluate(()=>window.__FOOTBALLINO_STATE__);assert.equal(liveMatchState.players.length,22,'The live simulation must publish all 22 players');assert.ok(Number.isFinite(liveMatchState.ball.vx)&&Number.isFinite(liveMatchState.ball.vy),'Ball velocity must reach the 3D scene');assert.ok(liveMatchState.players.every(p=>Number.isFinite(p.vx)&&Number.isFinite(p.vy)),'All players must publish movement velocity');
  assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
  assert.equal(await page.locator('#pitch').count(),1);
  assert.equal(await page.locator('#startBtn').count(),1);
@@ -144,7 +147,9 @@ try{
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
- assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
+ await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Mobile layout must not overflow');
+ const animationStatus=await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS);assert.equal(animationStatus.loaded,8,'All eight free clips must load');assert.equal(animationStatus.retargeted,8,'All eight clips must map at least one rig');assert.equal(animationStatus.rigs,22,'All 22 player rigs must have mixers');assert.equal(animationStatus.rigRetargeted,176,'Every one of 22 rigs must receive all eight clips');assert.equal(animationStatus.expectedRigRetargeted,176);assert.equal(animationStatus.ready,true,'All 22 rigs must be fully retargeted');assert.equal(animationStatus.proceduralClips,462,'Expected 21 procedural clips on each of 22 rigs');assert.equal(animationStatus.expectedProceduralClips,462);assert.equal(animationStatus.proceduralReady,true,'Procedural coverage must include all 22 rigs');
+ await page.waitForFunction(()=>window.FOOTBALLINO_PLAYER_SCENE_STATUS?.created===22&&window.FOOTBALLINO_PLAYER_SCENE_STATUS?.glbApplied===22,{timeout:20000});assert.equal(await page.evaluate(()=>window.FOOTBALLINO_PLAYER_SCENE_STATUS.rigged),22,'All 22 player models must have animation mixers');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
@@ -190,7 +195,7 @@ try{
  await admin.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
  await mockSupabase(admin);
  await admin.goto(base+'/admin.html',{waitUntil:'commit'});
- await admin.waitForTimeout(300);
+ await admin.waitForFunction(()=>document.querySelectorAll('#stadiumPriceRows tr').length===9,{timeout:15000});
  assert.equal(await admin.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
  assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="coins"]').count(),9);
  assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="diamonds"]').count(),9);

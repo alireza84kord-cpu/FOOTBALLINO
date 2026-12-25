@@ -1,0 +1,57 @@
+name: Match physics regression tests
+on:
+  push:
+    branches: [feat/match-engine-sync-mocap]
+    paths:
+      - 'match-physics.js'
+      - 'match.js'
+      - 'match3d.js'
+      - 'index.html'
+      - 'scripts/match-physics.test.mjs'
+      - 'scripts/browser-smoke.mjs'
+      - 'scripts/smoke-check.mjs'
+      - 'scripts/economy-test.mjs'
+      - '.github/workflows/match-physics-tests.yml'
+  pull_request:
+    paths:
+      - 'match-physics.js'
+      - 'match.js'
+      - 'match3d.js'
+      - 'index.html'
+      - 'scripts/match-physics.test.mjs'
+      - 'scripts/browser-smoke.mjs'
+      - 'scripts/smoke-check.mjs'
+      - 'scripts/economy-test.mjs'
+jobs:
+  physics-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: node --check match.js && node --check match3d.js && node --check match-physics.js
+      - name: Run physics regression tests
+        run: node --test scripts/match-physics.test.mjs
+      - name: Verify shared engine loads before match simulation
+        run: node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(!(h.indexOf('match-physics.js')<h.indexOf('match.js')))process.exit(1)"
+
+  chromium-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Start static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/footballino-http.log 2>&1 &
+          echo $! > /tmp/footballino-http.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run browser and full 3D runtime smoke test
+        run: node scripts/browser-smoke.mjs
