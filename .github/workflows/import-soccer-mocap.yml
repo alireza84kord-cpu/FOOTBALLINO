@@ -1,0 +1,42 @@
+name: Import free soccer motion capture
+on:
+  workflow_dispatch:
+    inputs:
+      gumroad_download_url:
+        description: "One-time Gumroad download URL after email verification"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  download-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/match-engine-sync-mocap
+      - name: Download verified free soccer pack
+        env:
+          DOWNLOAD_URL: ${{ inputs.gumroad_download_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$DOWNLOAD_URL" in https://gumroad.com/*) ;; *) echo "Only Gumroad HTTPS download URLs are accepted"; exit 2;; esac
+          curl --fail --location --retry 3 --retry-all-errors --user-agent 'Footballino-Asset-Importer/1.0' "$DOWNLOAD_URL" -o /tmp/Mocap_Pack_05_Soccer.zip
+          file /tmp/Mocap_Pack_05_Soccer.zip
+          unzip -t /tmp/Mocap_Pack_05_Soccer.zip
+          mkdir -p staging/soccer-mocap
+          unzip -q /tmp/Mocap_Pack_05_Soccer.zip -d staging/soccer-mocap
+          find staging/soccer-mocap -type f -printf '%P %s bytes\n' | sort | tee staging/asset-manifest.txt
+          COUNT=$(find staging/soccer-mocap -type f -iname '*.fbx' | wc -l)
+          echo "FBX_COUNT=$COUNT" | tee staging/validation.txt
+          test "$COUNT" -ge 21
+      - name: Upload original archive and inspected source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: footballino-soccer-mocap-source
+          path: |
+            /tmp/Mocap_Pack_05_Soccer.zip
+            staging/
+          if-no-files-found: error
+          retention-days: 14
