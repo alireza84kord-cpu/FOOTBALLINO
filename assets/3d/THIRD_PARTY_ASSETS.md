@@ -19,3 +19,10 @@ The files were copied without modification. Keep this notice with the assets. Th
 - The Innerscene football stadium is CC0 1.0 but remains an external runtime download in `match3d.js`.
 - Anderson Rohr's 21-clip soccer mocap pack is free for personal and commercial use after its $0+ Gumroad checkout. It is not yet downloaded or integrated; the source prohibits redistributing/repackaging it as a standalone pack.
 - Distinct player variants, goalkeeper-specific rig, and locally bundled crowd/ground materials remain outstanding.
+
+## Stadium GLB
+
+- `assets/3d/stadium/footballino-stadium.glb` — downloaded and bundled from Mint's Football Stadium model page.
+- License: CC0 1.0, according to the asset page.
+- Source: https://mint.gg/free-3d-models/football-stadium
+- The source model is a lightly detailed 18,770-triangle stadium, not a photoreal architectural asset. It is suitable as a local stadium base/blockout, and still needs custom high-detail stands, roof/interior, PBR materials, lighting and crowd integration to meet the photoreal target.
