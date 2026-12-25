@@ -3,7 +3,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 
 const wrap=document.querySelector('.pitch-wrap');
 if(wrap){
-  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(error){wrap.classList.remove('pitch-3d');console.error('Footballino 3D unavailable; falling back to the 2D match canvas.',error);return;}
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(error){wrap.classList.remove('pitch-3d');console.error('Footballino 3D unavailable; falling back to the 2D match canvas.',error);}if(renderer){
   const qualityPreset=window.FOOTBALLINO_QUALITY||((navigator.deviceMemory||4)<=4?'balanced':'high');const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);const pixelCap=qualityPreset==='ultra'?2:qualityPreset==='high'?(isMobile?1.5:1.75):(isMobile?1.15:1.35);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));
   renderer.setSize(wrap.clientWidth,wrap.clientHeight);
   const shadowSize=qualityPreset==='ultra'&&!isMobile?4096:qualityPreset==='high'&&!isMobile?3072:2048;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
@@ -127,4 +127,5 @@ if(wrap){
     renderer.render(scene,camera)}
   function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=window.innerWidth<650?43:36;camera.updateProjectionMatrix()}
   if(typeof ResizeObserver!=='undefined'){new ResizeObserver(resize).observe(wrap)}else{window.addEventListener('resize',resize)}resize();animate();
+  }
 }
