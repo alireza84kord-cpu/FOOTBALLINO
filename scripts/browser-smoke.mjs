@@ -39,7 +39,7 @@ async function mockSupabase(page){
   if(path==='/functions/v1/username-signup'){const body=route.request().postDataJSON();state.signupPayload=body;if(body.club_name==='English Club')return json({error:'INVALID_CLUB_NAME'},400);if(body.username==='qa_existing')return json({error:'USERNAME_TAKEN'},409);if(body.phone==='+989121234568')return json({error:'PHONE_TAKEN'},409);if(body.password==='short1')return json({error:'INVALID_PASSWORD'},400);return json({session,user_id:user.id},201);}
   if(path==='/rest/v1/app_settings')return json({support_contact_url:'https://support.example.test/contact',support_contact_label:'ارتباط با پشتیبانی'});
   if(path==='/rest/v1/wallets')return json(state.wallet);
-  if(path==='/rest/v1/clubs')return json(u.searchParams.has('owner_id')?state.club:[state.club,...Array.from({length:9},(_,i)=>({id:'club-'+i,name:'باشگاه آزمایشی '+(i+1),status:'active'}))]);
+  if(path==='/rest/v1/clubs')return json(u.searchParams.get('status')==='eq.active'?[state.club,...Array.from({length:9},(_,i)=>({id:'club-'+i,name:'باشگاه آزمایشی '+(i+1),status:'active'}))]:state.club);
   if(path==='/rest/v1/league_divisions')return json(divisionRows);
   if(path==='/rest/v1/league_seasons')return json(seasonRows);
   if(path==='/rest/v1/league_entries')return json(entryRows);
