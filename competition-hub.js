@@ -4,7 +4,7 @@ const rootId = 'footballino-competition-hub';
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
-let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [] };
+let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], myClub: null };
 let busy = false;
 
 function injectStyles() {
@@ -69,7 +69,8 @@ function message(text, error = false) {
 function clubName(id) { return state.clubs.find(c => c.id === id)?.name || 'باشگاه'; }
 
 async function load() {
-  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs] = await Promise.all([
+  const { data: authData } = await supabase.auth.getUser();
+  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine] = await Promise.all([
     supabase.from('league_divisions').select('*').eq('is_active', true).order('tier'),
     supabase.from('league_seasons').select('*').order('season_no', {ascending:false}),
     supabase.from('league_entries').select('*').order('points', {ascending:false}),
@@ -78,15 +79,16 @@ async function load() {
     supabase.from('cup_fixtures').select('*').order('round_no').order('match_no'),
     supabase.from('alliances').select('*').order('created_at', {ascending:false}),
     supabase.from('alliance_members').select('*'),
-    supabase.from('clubs').select('id,name,status').eq('status','active')
+    supabase.from('clubs').select('id,name,status').eq('status','active'),
+    authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null})
   ]);
-  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs]) if (result.error) throw result.error;
+  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine]) if (result.error) throw result.error;
   state.divisions=divs.data||[]; state.seasons=seasons.data||[]; state.entries=entries.data||[];
   state.fixtures=fixtures.data||[]; state.cups=cups.data||[]; state.cupFixtures=cupFixtures.data||[];
-  state.alliances=alliances.data||[]; state.members=members.data||[]; state.clubs=clubs.data||[];
+  state.alliances=alliances.data||[]; state.members=members.data||[]; state.clubs=clubs.data||[]; state.myClub=mine.data||null;
   render();
 }
-function currentClub() { return window.FOOTBALLINO_CLOUD_STATE?.club || null; }
+function currentClub() { return state.myClub || window.FOOTBALLINO_CLOUD_STATE?.club || null; }
 function renderLeague() {
   const club=currentClub();
   const seasonIds=new Set(state.seasons.map(s=>s.id));
