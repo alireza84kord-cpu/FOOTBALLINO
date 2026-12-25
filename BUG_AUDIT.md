@@ -113,3 +113,11 @@ Transfer, medical, stadium-management and training panels remain presentation-on
 - Hardened public RPC exposure: staff hire, academy scout/sign, and owner payroll settlement now use SECURITY INVOKER public wrappers that delegate to private SECURITY DEFINER functions. Security Advisor count dropped from 9 to 5; the remaining five warnings are the existing alliance RPCs.
 - Added a safe payroll snapshot to the owner-scoped RPC response, so the dashboard does not need direct Data API access to the finance-state table.
 - CI on commit `36af74a1`: static-smoke passed. Chromium runtime was still running at the time of this note; no final browser result is claimed yet.
+
+
+## Follow-up audit — stadium economy
+- Added a database trigger on league fixture status transitions to credit the home club with match ticket revenue exactly once and write a wallet ledger entry. Attendance is capped by the club's registered supporters and tier capacity (5,000 to 70,000); default ticket price is 25 coins.
+- Added weekly stadium upkeep at 250 coins per stadium level, processed by the existing weekly payroll job. Unpaid upkeep is carried separately from salary debt and retried on later payroll runs.
+- Dashboard now shows weekly venue upkeep, outstanding maintenance debt and the ticket revenue rule. Wallet history includes match ticket income and stadium maintenance debits.
+- SQL verification passed for tier-1 (5,000 attendance / 125,000 coins), tier-9 (70,000 / 1,750,000 coins), zero supporters (zero revenue), and exactly one installed fixture trigger.
+- No active clubs are currently present, so an actual club wallet credit and scheduled debit could not be exercised end-to-end. Browser CI still needs to finish.
