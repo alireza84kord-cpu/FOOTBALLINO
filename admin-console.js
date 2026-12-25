@@ -14,7 +14,7 @@ if(await ensureAdmin()){
   const {data,error}=await supabase.from('game_feature_prices').select('*').order('title');if(error)throw error;
   const body=$('featurePriceRows');body.replaceChildren();
   (Array.isArray(data)?data:[]).forEach(p=>{const tr=el('tr');tr.dataset.key=p.feature_key;tr.append(el('td','',p.title));
-   const currency=el('select');currency.dataset.field='currency';currency.add(new Option('سکه','coins'));currency.add(new Option('الماس','diamonds'));currency.value=p.currency;
+   const currency=el('select');currency.dataset.field='currency';currency.add(new Option('سکه','coins'));currency.value='coins';currency.disabled=true;
    const amount=el('input');amount.type='number';amount.min='0';amount.step='1';amount.value=p.amount;amount.dataset.field='amount';
    const active=el('input');active.type='checkbox';active.checked=p.enabled;active.dataset.field='enabled';
    const save=el('button','primary','ذخیره');save.type='button';save.addEventListener('click',async()=>{save.disabled=true;try{const {error}=await supabase.rpc('footballino_admin_upsert_feature_price',{p_feature_key:p.feature_key,p_title:p.title,p_currency:currency.value,p_amount:Number(amount.value),p_enabled:active.checked});if(error)throw error;status('featurePriceStatus','قیمت «'+p.title+'» ذخیره شد.')}catch(e){fail('featurePriceStatus',e)}finally{save.disabled=false}});
