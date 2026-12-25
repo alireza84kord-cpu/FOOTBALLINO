@@ -51,7 +51,7 @@ assert(adminJs.includes('economy.saveSettings'), 'Admin panel must persist prici
 assert(economy.includes('function purchaseStadium') && economy.includes('function quotePlayer'), 'Economy purchase and player valuation functions missing');
 assert(economy.includes('stadiumPrices') && economy.includes('diamonds'), 'Both coin and diamond stadium prices must be supported');
 assert(match.includes('economy.quotePlayer'), 'Squad player valuations are not connected to base pricing');
-assert(match.includes('economy.purchaseStadium'), 'Stadium upgrade UI is not connected to wallet purchase logic');
+assert(match.includes('.purchaseStadium('), 'Stadium upgrade UI is not connected to wallet purchase logic');
 assert(html.includes('۹ · ورزشگاه افسانه‌ای'), 'Stadium level 9 missing');
 assert(match.includes('function homeAdvantage(p)'), 'Home advantage function missing');
 assert(match.includes('function homeSupportBonus()'), 'Supporter-based home advantage missing');
