@@ -1,8 +1,5 @@
 name: Fetch free CC0 animation starter pack
 on:
-  push:
-    branches:
-      - feat/mocap-pipeline-auto-kickoff
   workflow_dispatch:
 permissions:
   contents: write
