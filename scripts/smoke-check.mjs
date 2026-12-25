@@ -34,6 +34,8 @@ assert(match3d.includes('resizeObserver?.disconnect()'), 'ResizeObserver cleanup
 assert(match3d.includes('document.removeEventListener(\'visibilitychange\',onVisibilityChange)'), 'Visibility listener cleanup missing');
 assert(match3d.includes('if(disposed)return;const root=gltf.scene;'), 'Late player asset callback guard missing');
 assert(match3d.includes('if(disposed)return;const bowl='), 'Late stadium asset callback guard missing');
+assert(match3d.includes('window.FOOTBALLINO_3D_READY=true'), '3D boot marker missing for browser tests');
+assert(match3d.includes('if(disposed){gltf.scene.traverse'), 'Late GLB resources must be disposed');
 assert(match3d.includes('try{renderer=new THREE.WebGLRenderer'), 'WebGL initialization fallback missing');
 assert(match3d.includes('legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;})'), 'Stadium group visibility fallback missing');
 assert(match3d.includes('spectatorBodyBase') && match3d.includes('spectatorArms.instanceMatrix.needsUpdate=true'), 'Animated detailed crowd missing');
