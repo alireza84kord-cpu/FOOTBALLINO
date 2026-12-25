@@ -198,7 +198,7 @@ if(wrap){
     const boneNames=new Map();model.traverse(node=>{if(node.isBone)boneNames.set(node.name.toLowerCase(),node.name);});
     const tracks=[];
     for(const track of sourceClip.tracks){
-      const match=track.name.match(/^(.+?)\\.(quaternion|position|scale)$/);if(!match||match[2]!=='quaternion')continue;
+      const match=track.name.match(/^(.+?)\.(quaternion|position|scale)$/);if(!match||match[2]!=='quaternion')continue;
       const sourceBone=match[1].split('/').pop(),targetBone=boneNames.get(sourceBone.toLowerCase());if(!targetBone)continue;
       const mapped=track.clone();mapped.name=targetBone+'.quaternion';tracks.push(mapped);
     }
