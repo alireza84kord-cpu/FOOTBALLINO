@@ -49,3 +49,5 @@ E. رویدادها، مأموریت‌ها، راهنمای درون‌بازی
 - Weekly payroll covers active player contracts plus active staff. Supabase pg_cron runs the global payroll processor weekly; the signed-in dashboard RPC is scoped to the caller's own club. Unpaid payroll is retained as debt and retried on later processing.
 
 - Privileged club-management RPCs were moved behind `private`-schema SECURITY DEFINER implementations with thin SECURITY INVOKER public wrappers. The payroll client endpoint only resolves and processes the caller's own club; the all-club weekly processor remains private.
+
+- Stadium match-day economy added: when a league fixture first becomes played/forfeit, the home club receives ticket revenue once, based on the lesser of supporters and stadium capacity. Default ticket price is 25 coins. Weekly venue upkeep is 250 coins per stadium level and is collected by the existing weekly payroll processor; unpaid upkeep is carried as maintenance debt.
