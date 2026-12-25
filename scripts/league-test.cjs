@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const store=new Map(),els={};
-const ctx={console,Math,Date,Intl,JSON,Map,Set,Array,Object,String,Number,Error,structuredClone,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},document:{readyState:'complete',getElementById:id=>els[id]||null,addEventListener(){}}};
+const ctx={console,Math,Date,Intl,JSON,Map,Set,Array,Object,String,Number,Error,structuredClone,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},document:{readyState:'complete',getElementById:id=>els[id]||null,addEventListener(){}}};ctx.window=ctx;
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('league-engine.js','utf8'),ctx);
 const L=ctx.FootballinoLeague;let s=L.load();
 assert.equal(s.division.clubs.length,10);
