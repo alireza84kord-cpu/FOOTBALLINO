@@ -41,3 +41,6 @@ E. رویدادها، مأموریت‌ها، راهنمای درون‌بازی
 - برای هر بخش تست واحد، تست سیاست دسترسی، تست مرورگر و سناریوی چندکاربره اضافه شود.
 - هیچ‌گاه موفقیت تست یا انتشار را بدون اجرای واقعی اعلام نکنیم.
 - قابلیت‌های مبهم ابتدا در مشخصات ثبت و با مالک محصول تعیین تکلیف شوند.
+
+- Staff and youth academy: implemented on the active development branch. Clubs can hire/renew one coach and one doctor (five tiers, 180-day contract) and scout one available youth prospect at a time (age 16–18, position, overall and potential), then sign the prospect into the squad. Database writes are server-side RPCs with wallet locking, ownership checks, RLS read policies and transaction history.
+- Explicit boundary: staff skill effects on training/treatment and automatic weekly salary deductions are not yet enabled; these require gameplay/economy integration and are not represented as working features in this phase.
