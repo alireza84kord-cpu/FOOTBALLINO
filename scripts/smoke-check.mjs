@@ -33,6 +33,15 @@ assert.equal(playerAwayGlb.toString('ascii',0,4),'glTF','Bundled away player mus
 assert.equal(stadiumGlb.toString('ascii',0,4),'glTF','Bundled stadium must be a valid GLB container');
 assert(glbJson(playerGlb).animations?.length>=10,'Home player GLB should contain baked animation clips');
 assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should contain baked animation clips');
+assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
+assert(html.includes('۹ · ورزشگاه افسانه‌ای'), 'Stadium level 9 missing');
+assert(match.includes('function homeAdvantage(p)'), 'Home advantage function missing');
+assert(match.includes('level*.02'), 'Stadium tier should scale home advantage');
+assert(match.includes('stadiumSelect.addEventListener'), 'Stadium selector persistence missing');
+assert(match3d.includes('stadiumTierData'), '3D stadium tier data missing');
+assert(match3d.includes('homeStadium.scale'), 'Selected tier must affect stadium model scale');
+assert(match3d.includes('footballino:home-stadium-ready'), '3D stadium tier event missing');
+
 assert(match3d.includes("'assets/3d/players/footballino-player-match.glb'"), 'Bundled player LOD must be the default home player asset');
 assert(match3d.includes('crowdFrame++%2'), 'Crowd update throttling missing');
 assert(match3d.includes('function pauseRender()') && match3d.includes('if(document.hidden)pauseRender()'), 'Hidden-tab RAF cancellation missing');
