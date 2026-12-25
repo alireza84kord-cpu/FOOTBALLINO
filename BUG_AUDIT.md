@@ -1,35 +1,42 @@
-# Footballino Bug Audit — 2026-12-25 (latest pass)
+# Footballino Bug Audit — 2026-12-25 (latest verified source pass)
 
-## Scope and limits
-Reviewed the current default-branch source for `index.html`, `match.js`, `match3d.js`, `scripts/smoke-check.mjs`, and the GitHub Actions workflow. Parsed JavaScript syntax in an isolated runtime and ran source-level DOM/reference checks. No browser runtime or Android device was available; Desktop Commander reported that no devices are connected.
+## Scope
+Reviewed the complete tracked source tree on the default branch, including the match engines, HTML wiring, smoke tests, asset notes and Actions workflow. Ran local source-level parsing and structural checks through the connected GitHub environment. Added a headless Chromium runtime job to CI. No Android device is connected, so Android runtime/performance tests remain unperformed.
 
-## Newly found and fixed
-- **Render loop continued scheduling frames while the tab was hidden.** The old loop requested another animation frame before checking `document.hidden`, so it kept waking the CPU/GPU while hidden. It now cancels the RAF on visibility loss and resumes on visibility return.
-- **No complete Three.js teardown.** The renderer, render lists, GPU context, geometries, materials, textures, animation mixers, resize observer and event listeners had no unified cleanup path. Added idempotent `dispose3D()`, disconnects observer/listeners, stops mixers, disposes scene resources and renderer, and releases the WebGL context on `pagehide`.
-- **Late GLB callbacks after teardown.** Player and stadium loader callbacks now check the disposed flag before mutating the scene.
-- Existing fixes remain: WebGL init fallback, duplicate crowd removal, hide all legacy stadium roots (including Groups), and crowd body/head motion throttling.
+## Critical bug found in this pass
+- **Undefined `crowdPalette` runtime reference:** the detailed crowd creation loop indexed `crowdPalette`, but no declaration existed. This would throw during module initialization before the 3D match scene could finish booting. Added the missing palette before spectator instancing and added a regression assertion to the smoke test.
 
-## Validation performed on latest code
+## Other source corrections
+- **Home/away player asset URL collision:** both teams silently loaded the exact same external GLB. The away team now uses only a separately configured `FOOTBALLINO_ASSETS.playerAway` URL; if none is provided or it matches the home URL, the away side keeps its independent procedural model rather than silently cloning the same source. A genuinely distinct licensed away GLB is still needed.
+- **Late GLB completion after scene exit:** player and stadium callbacks now dispose the just-loaded geometry/material/texture resources if the 3D scene has already been torn down.
+- **Render lifecycle:** hidden-tab RAF cancellation/resume and idempotent scene teardown dispose scene geometry, materials, textures, animation mixers, render lists, ResizeObserver, listeners and WebGL renderer/context.
+- **WebGL initialization failure:** the module falls back to the existing 2D pitch.
+- **Duplicate crowd generation and legacy stadium group visibility:** earlier corrections remain in place.
+
+## Source-level validation on current head
 - JavaScript parser checks passed for `match.js`, `match3d.js`, and `scripts/smoke-check.mjs`.
-- HTML ID check: no duplicate IDs; no missing IDs referenced by `match.js`.
-- Static assertions pass for renderer disposal, observer cleanup, RAF pause/resume and asynchronous loader guards.
-- GitHub Actions run list query for the latest smoke-test commit returned no run. Do not treat this as an Actions pass.
+- HTML ID scan: zero duplicate IDs and zero missing IDs referenced by `match.js`.
+- Smoke checks assert crowd palette initialization, separate home/away asset configuration, 3D lifecycle disposal, WebGL fallback and late-loader cleanup.
+- GitHub Actions now includes a headless Chromium runtime job using SwiftShader. The first run is currently in progress; do not mark it passed until its job conclusion is success.
 
-## Asset and licensing audit
-- The default home and away character URL still points to the same external GLB. This is a known defect, not resolved in this pass.
-- The Vinish footballer GLB is advertised as rigged with Idle/Walk/Run and CC BY 4.0; it is not photoreal and does not provide the full soccer action set.
-- Mint's soccer player / footballer / goalkeeper GLBs are CC0 but documented as static meshes with no skeleton or animation clips; they are unsuitable as the animated match player base without rigging.
-- Anderson Rohr's soccer mocap pack contains 21 FBX animations at 60 fps and permits personal/commercial use, but its download requires completing the creator's $0+ Gumroad checkout. It has not been downloaded or integrated.
-- The Innerscene stadium GLB is CC0 and described as a complete 42,000-seat, two-tier bowl; the existing project currently references its external download URL. It has not been copied into the repository.
-- The smaller Mint Football Stadium GLB is CC0 but is a lightly detailed background/set-dressing model, not a photoreal stadium replacement.
+## Assets and licensing status
+- No bespoke photoreal player models, motion-capture FBX files, or stadium GLB have been added to the repository yet.
+- Home team still defaults to the externally hosted Vinish rigged footballer GLB (CC BY 4.0); this is a low-poly prototype model, not photoreal. Away team currently falls back to procedural visuals until a distinct GLB is configured.
+- The Anderson Rohr soccer motion pack is licensed for use in commercial projects according to the source page, but its FBX files have not been downloaded, retargeted or integrated.
+- The Innerscene stadium GLB is CC0 according to its source, but it remains an external runtime dependency; it has not been downloaded, inspected, optimized or bundled locally.
+- The procedural stands, lighting and crowd are not a bespoke photoreal stadium.
 
-## Remaining required work
-1. Download, verify, and commit licensed GLB/FBX files into `assets/3d/`; preserve source URLs, license text, creator, file hashes, and modification notes in an asset manifest.
-2. Obtain distinct rigged home/away player models and goalkeeper model; ensure animation skeleton compatibility or retarget mocap clips.
-3. Convert/retarget the 21 soccer FBX mocap clips to the chosen player rig; map run, dribble, pass, shot, tackle/defend, keeper saves, throw-in, cards and celebrations. Verify root motion and foot/ball contact.
-4. Replace external stadium dependency with a locally bundled, scaled and tested stadium; inspect model orientation, field aperture, pitch scale, crowd placement, lighting and occlusion.
-5. Add runtime browser tests for kickoff, pause/resume, match events, replay, resize/orientation, asset load failure, WebGL unavailable, pagehide teardown and return-from-background.
-6. Run Android tests on at least a mid-range and a lower-end device; measure FPS, memory, load time and thermal behavior.
+## Device/browser test status
+- Headless Chromium CI test has been added and is pending on the current commit.
+- No Desktop Commander devices are connected. Physical Android testing (mid-range and low-end devices, frame rate, memory, thermal stability, orientation, pause/resume, asset loading and WebGL fallback) is not possible until a device is connected.
+
+## Required next steps
+1. Download and verify licensed GLB/FBX assets, inspect their rigs, textures and animations, then commit them under `assets/3d/` with license/creator/hash manifest.
+2. Add distinct home, away and goalkeeper models; do not rely on one GLB recolored for both teams.
+3. Retarget soccer motion clips to the chosen rig; verify root motion, contact, and transitions for run, dribble, pass, shot, tackle, keeper saves and celebrations.
+4. Replace remote stadium dependency with a locally bundled, optimized stadium and design Footballino-specific architecture/branding, seating, roof, LED boards, tunnel and camera positions.
+5. Add crowd event reactions, stadium audio and performance tiers.
+6. Run browser CI to completion, then test on real Android hardware and profile FPS/memory/thermal performance.
 
 ## Product scope note
-The app remains a prototype. Transfer, medical, stadium-management and training panels are presentation-only; club data is not connected to accounts or a backend.
+Transfer, medical, stadium-management and training panels remain presentation-only; club data is not connected to accounts or a backend.
