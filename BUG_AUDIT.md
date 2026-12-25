@@ -12,14 +12,15 @@ Source-level audit of `index.html`, `match.js`, `match3d.js`, `style.css`, and t
 ## Static checks
 - HTML IDs referenced by the match scripts exist and there are no duplicate HTML IDs.
 - The 2D match script loads before the 3D module.
-- The 3D render loop, WebGL initialization fallback, GLB loader, stadium Group hiding, detailed crowd animation, and hidden-tab pause are checked by `scripts/smoke-check.mjs`.
+- The 3D render loop, WebGL initialization fallback, GLB loader, stadium Group hiding, detailed crowd animation, distinct motion-clip aliases, and hidden-tab pause are checked by `scripts/smoke-check.mjs`.
+- Latest source syntax was parsed successfully for `match.js`, `match3d.js` (after removing its browser-module import for parser-only validation), and `scripts/smoke-check.mjs`. The GitHub Actions run on the earlier intermediate commit failed because the first WebGL fallback draft used an illegal top-level `return`; that was corrected afterward. A fresh Actions result for the corrected head commit is not yet available.
 - GitHub Actions runs JavaScript syntax checks and the smoke script on pushes and pull requests.
 
 ## Remaining risks / required real-device tests
 - Android browser runtime testing has not been performed in this pass; no connected Android device was available to the remote test environment.
 - External GLB URLs still depend on network availability and CORS. Test both successful and failed downloads on Android.
 - The default home and away player GLB URLs still point to the same base asset. Separate team assets can be supplied through `window.FOOTBALLINO_ASSETS`; bespoke per-player photoreal models have not yet been added.
-- The character animation system maps imported clip names to run, idle, kick, tackle, dive and celebration actions when matching clips exist. Real motion-capture clips are not currently bundled, so procedural motion remains the fallback.
+- The character animation system maps imported clip names to idle, run, dribble, pass, shot, tackle, goalkeeper dive and celebration actions when matching clips exist. Real motion-capture clips are not currently bundled, so procedural motion remains the fallback.
 - The stadium uses a remotely loaded bowl asset plus procedural details/crowd; exact fit, materials, and frame rate need visual browser testing.
 - Run a complete match on Android: kickoff, pause/resume, player drag, goal/replay, resize/orientation change, WebGL unavailable, and external asset failure.
 
