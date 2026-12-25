@@ -23,7 +23,7 @@ jobs:
           mkdir -p assets/3d/stadium
           if [ ! -s assets/3d/stadium/footballino-stadium.glb ]; then
             curl --fail --location --retry 3 --retry-all-errors \
-              'https://www.innerscene.com/api/library/football-stadium-f7b93967/download' \
+              'https://mint.gg/free-3d-models/download/football-stadium.glb' \
               --output assets/3d/stadium/footballino-stadium.glb
           fi
           test "$(head -c 4 assets/3d/stadium/footballino-stadium.glb)" = 'glTF'
