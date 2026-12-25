@@ -1,0 +1,26 @@
+name: Footballino checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  static-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check match.js
+          node --check --input-type=module < match3d.js
+          node --check scripts/smoke-check.mjs
+      - name: Check HTML and engine wiring
+        run: node scripts/smoke-check.mjs
