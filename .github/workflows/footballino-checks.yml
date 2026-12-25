@@ -37,6 +37,7 @@ jobs:
           node --check scripts/economy-test.mjs
           node --check scripts/mocap-manifest-test.mjs
           node --check league-engine.js
+          node --check --input-type=module < league-live.js
           node --check scripts/league-test.cjs
           deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts
       - name: Check HTML and engine wiring
