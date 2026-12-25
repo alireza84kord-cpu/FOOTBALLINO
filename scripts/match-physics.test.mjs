@@ -29,3 +29,14 @@ test('animation intent prioritizes match events over locomotion',()=>{
  assert.equal(physics.animationIntent({event:null,ball:{owner:4}},player),'dribble');
  assert.equal(physics.animationIntent({event:null,ball:{owner:-1}},player),'sprint');
 });
+
+test('22-player match roster remains inside the pitch after contact resolution',()=>{
+ const players=Array.from({length:22},(_,i)=>({id:i,team:i<11?0:1,x:70+(i%11)*82,y:70+Math.floor(i/11)*300,red:false}));
+ const contacts=physics.separatePlayers(players,{width:1000,height:525});
+ assert.ok(contacts>=0);
+ for(const p of players){assert.ok(p.x>=20&&p.x<=980);assert.ok(p.y>=20&&p.y<=505);}
+});
+test('goalkeeper reacts to a save event with a dive intent',()=>{
+ const keeper={id:0,team:0,role:'GK',velocity:{x:0,y:0}};
+ assert.equal(physics.animationIntent({event:{player:0,type:'save'},ball:{x:50,y:260,owner:-1}},keeper),'dive');
+});
