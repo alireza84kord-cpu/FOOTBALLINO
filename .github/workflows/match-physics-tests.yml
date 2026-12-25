@@ -4,11 +4,17 @@ on:
     branches: [feat/match-engine-sync-mocap]
     paths:
       - 'match-physics.js'
+      - 'match.js'
+      - 'match3d.js'
+      - 'index.html'
       - 'scripts/match-physics.test.mjs'
       - '.github/workflows/match-physics-tests.yml'
   pull_request:
     paths:
       - 'match-physics.js'
+      - 'match.js'
+      - 'match3d.js'
+      - 'index.html'
       - 'scripts/match-physics.test.mjs'
 jobs:
   physics-tests:
