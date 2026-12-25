@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../match-physics.js';
+const physics=globalThis.FOOTBALLINO_PHYSICS;
+test('ball integration is frame-rate independent within tolerance',()=>{
+ const a={x:100,y:100,vx:320,vy:45,spin:0},b={...a};
+ for(let i=0;i<30;i++)physics.integrateBall(a,1/30,{width:1000,height:525});
+ for(let i=0;i<60;i++)physics.integrateBall(b,1/60,{width:1000,height:525});
+ assert.ok(Math.abs(a.x-b.x)<1.2);assert.ok(Math.abs(a.y-b.y)<1.2);
+});
+test('spin curves the ball and decays',()=>{
+ const b={x:100,y:100,vx:250,vy:0,spin:1};
+ physics.integrateBall(b,.05,{width:1000,height:525});
+ assert.notEqual(b.vy,0);assert.ok(b.spin<1);
+});
+test('player separation prevents overlapping teammates and opponents',()=>{
+ const p=[{x:100,y:100},{x:105,y:100},{x:400,y:400}];
+ const n=physics.separatePlayers(p,{width:1000,height:525});
+ assert.ok(n>0);assert.ok(Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)>=22.9);
+});
+test('loose ball can only be claimed inside radius and below speed threshold',()=>{
+ const ball={x:10,y:10,vx:0,vy:0},p=[{id:1,x:15,y:10},{id:2,x:80,y:10}];
+ assert.equal(physics.claimLooseBall(ball,p)?.id,1);
+ ball.vx=500;assert.equal(physics.claimLooseBall(ball,p),null);
+});
+test('animation intent prioritizes match events over locomotion',()=>{
+ const player={id:4,team:0,role:'ATT',velocity:{x:120,y:0}};
+ assert.equal(physics.animationIntent({event:{player:4,type:'shot'},ball:{owner:4}},player),'shoot');
+ assert.equal(physics.animationIntent({event:null,ball:{owner:4}},player),'dribble');
+ assert.equal(physics.animationIntent({event:null,ball:{owner:-1}},player),'sprint');
+});
