@@ -11,9 +11,11 @@ async function load(){
  const player=(data.players||[]).find(p=>String(p.id)===playerId);if(!player)throw new Error('این بازیکن در فهرست فعلی باشگاه پیدا نشد.');
  const role=roles[player.role]||player.role||'نامشخص',overall=Math.max(0,Math.min(100,Number(player.overall)||0));
  $('playerNumber').textContent=fa(player.number||'—');$('playerName').textContent=player.name||'بازیکن بدون نام';$('playerClub').textContent=data.club.name;
- $('playerRole').textContent=role;$('playerOverall').textContent=fa(overall);$('infoNumber').textContent=fa(player.number||'—');$('infoRole').textContent=role;$('infoOverall').textContent=fa(overall);
+ $('playerRole').textContent=role;$('playerOverall').textContent=fa(overall);$('infoNumber').textContent=fa(player.number||'—');$('infoRole').textContent=role;$('infoOverall').textContent=fa(overall);$('infoAge').textContent=fa(player.age);$('infoPotential').textContent=fa(player.potential);$('potentialValue').textContent=fa(player.potential)+' از ۱۰۰';
  $('powerFill').style.width=overall+'%';$('powerLabel').textContent=fa(overall)+' از ۱۰۰';
- $('playerDescription').textContent='این صفحه بر اساس اطلاعات رسمی ثبت‌شده برای بازیکن ساخته شده است. جزئیات فنی بیشتر زمانی نمایش داده می‌شود که ویژگی‌های فردی بازیکن در سرور ذخیره شده باشد.';
+ $('playerDescription').textContent='ویژگی‌ها و مشخصات زیر مستقیماً از اطلاعات ذخیره‌شدهٔ بازیکن در پایگاه داده فوتبالینو خوانده شده‌اند.';
+ const attributes=[['Speed','speed'],['Passing','passing'],['Shooting','shooting'],['Dribbling','dribbling'],['Defending','defending'],['Goalkeeping','goalkeeping'],['Stamina','stamina']];
+ for(const [key,field] of attributes){const value=Math.max(0,Math.min(100,Number(player[field])||0));$('attr'+key+'Value').textContent=fa(value);$('attr'+key).style.width=value+'%';}
  $('backToClub').href='profile.html?club='+encodeURIComponent(clubId);$('clubProfileLink').href='profile.html?club='+encodeURIComponent(clubId);
  $('playerProfile').hidden=false;$('playerProfile').querySelector('.rating-ring').style.background='radial-gradient(circle,#0b3323 58%,transparent 60%),conic-gradient(#ffda55 0 '+overall+'%,#ffffff22 '+overall+'% 100%)';$('playerStatus').textContent='';
 }
