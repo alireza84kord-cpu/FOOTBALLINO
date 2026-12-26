@@ -4,7 +4,7 @@ const fa=n=>new Intl.NumberFormat('fa-IR').format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel={pending:'در انتظار پاسخ',accepted:'تأیید شده',declined:'رد شده',cancelled:'لغو شده',completed:'انجام شده'};
 let user=null,myClub=null,clubs=[];
-function dateText(v){return new Date(v).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function dateText(v){return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(v));}
 function itemCard(m,incoming){
  const opponent=incoming?m.home:m.away;
  const canRespond=incoming&&m.status==='pending';
