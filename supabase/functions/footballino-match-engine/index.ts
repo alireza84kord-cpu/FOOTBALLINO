@@ -1,0 +1,101 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
+const URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!;
+const admin = createClient(URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+type Player = { id:string; full_name:string; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
+type Club = { id:string; name:string; is_ai_team:boolean; stadium_level:number; supporters:number };
+type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; detail:string };
+function seeded(seed:number) { let x = seed >>> 0 || 0x9e3779b9; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
+function poisson(lambda:number, rnd:()=>number) { const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=rnd()}while(p>limit&&k<8);return k-1; }
+function avg(xs:number[], fallback=50) { return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : fallback; }
+function choose<T>(xs:T[],rnd:()=>number):T { return xs[Math.floor(rnd()*xs.length)] ?? xs[0]; }
+
+async function runFixture(f:any) {
+ const [{data:clubs,error:clubErr},{data:players,error:playerErr},{data:tactics}] = await Promise.all([
+  admin.from("clubs").select("id,name,is_ai_team,stadium_level,supporters").in("id",[f.home_club_id,f.away_club_id]),
+  admin.from("players").select("id,club_id,full_name,role,overall,shooting,passing,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
+  admin.from("club_tactics").select("club_id,tactic").in("club_id",[f.home_club_id,f.away_club_id])
+ ]);
+ if(clubErr||playerErr) throw clubErr||playerErr;
+ const home=clubs?.find((c:Club)=>c.id===f.home_club_id) as Club|undefined;
+ const away=clubs?.find((c:Club)=>c.id===f.away_club_id) as Club|undefined;
+ if(!home||!away) throw new Error("FIXTURE_CLUB_MISSING");
+ const hp=(players||[]).filter((p:Player&{club_id:string})=>p.club_id===home.id) as Player[];
+ const ap=(players||[]).filter((p:Player&{club_id:string})=>p.club_id===away.id) as Player[];
+ if(hp.length<11||ap.length<11) throw new Error("MATCH_ROSTER_INCOMPLETE");
+ const ht=tactics?.find((x:any)=>x.club_id===home.id)?.tactic||"balanced";
+ const at=tactics?.find((x:any)=>x.club_id===away.id)?.tactic||"balanced";
+ const seed=parseInt(f.id.replace(/-/g,"").slice(0,8),16)>>>0;
+ const rnd=seeded(seed);
+ const active=(xs:Player[])=>xs.filter(p=>p.stamina>0);
+ const h=active(hp),a=active(ap);
+ const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.45+p.passing*.25+p.overall*.30)*(0.72+0.28*p.stamina/100)));
+ const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.55+p.overall*.30+p.stamina*.15)));
+ const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.65+p.overall*.2+p.stamina*.15)),48);
+ const tacticBoost=(t:string)=>t==="attack"?.12:t==="press"?.07:t==="defend"?-.13:0;
+ const homeAdv=clamp((home.supporters/70000)*.12+(home.stadium_level/9)*.05,0,.18);
+ const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(keeper(a)-50)/100+homeAdv+tacticBoost(ht)-tacticBoost(at)*.35,.15,3.2);
+ const awayXg=clamp(1.02+(attack(a)-defense(h))/35+(keeper(h)-50)/100-homeAdv+tacticBoost(at)-tacticBoost(ht)*.35,.12,3.0);
+ const hg=poisson(homeXg,rnd),ag=poisson(awayXg,rnd);
+ const events:MatchEvent[]=[];
+ const goalEvents=(count:number,team:"home"|"away",squad:Player[])=>{
+  for(let i=0;i<count;i++){
+   const scorers=squad.filter(p=>p.role==="ATT"||p.role==="MID");
+   const scorer=choose(scorers.length?scorers:squad,rnd);
+   const assists=squad.filter(p=>p.id!==scorer.id&&(p.role==="MID"||p.role==="ATT"));
+   const assist=assists.length&&rnd()>.22?choose(assists,rnd):null;
+   events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
+  }
+ };
+ goalEvents(hg,"home",h);goalEvents(ag,"away",a);
+ for(const [team,squad] of [["home",h],["away",a]] as const){
+  if(rnd()<.48){const candidates=squad.filter(x=>x.role==="DEF"||x.role==="MID");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(8+rnd()*78),type:"yellow",team,player:p.full_name,detail:"کارت زرد به دلیل خطای تاکتیکی"});}
+  if(rnd()<.035){const candidates=squad.filter(x=>x.role==="DEF");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(15+rnd()*70),type:"red",team,player:p.full_name,detail:"اخراج پس از خطای شدید"});}
+ }
+ events.sort((x,y)=>x.minute-y.minute);
+ const hShots=Math.max(hg,Math.floor(homeXg*4+rnd()*7)),aShots=Math.max(ag,Math.floor(awayXg*4+rnd()*7));
+ const hTarget=Math.min(hShots,hg+Math.floor(rnd()*4)),aTarget=Math.min(aShots,ag+Math.floor(rnd()*4));
+ const hSaves=Math.max(0,aTarget-ag),aSaves=Math.max(0,hTarget-hg);
+ const hPoss=clamp(Math.round(50+(avg(h.map(p=>p.passing))-avg(a.map(p=>p.passing)))*.45+(ht==="press"?3:0)),30,70);
+ const hYellow=events.filter(e=>e.team==="home"&&e.type==="yellow").length,hRed=events.filter(e=>e.team==="home"&&e.type==="red").length;
+ const aYellow=events.filter(e=>e.team==="away"&&e.type==="yellow").length,aRed=events.filter(e=>e.team==="away"&&e.type==="red").length;
+ const eventText=events.map(e=>String(e.minute)+"′ "+(e.team==="home"?home.name:away.name)+": "+(e.type==="goal"?"گل":e.type==="yellow"?"کارت زرد":"کارت قرمز")+"؛ "+e.player+" — "+e.detail).join("\\n");
+ const report=[home.name+" "+hg+" - "+ag+" "+away.name,
+  "مالکیت توپ: "+hPoss+"٪ - "+(100-hPoss)+"٪",
+  "شوت: "+hShots+" - "+aShots+" | شوت در چارچوب: "+hTarget+" - "+aTarget,
+  "مهار دروازه‌بان: "+hSaves+" - "+aSaves+" | کارت زرد: "+hYellow+" - "+aYellow+" | کارت قرمز: "+hRed+" - "+aRed,
+  eventText||"موقعیت‌های دو تیم به گل تبدیل نشد و مسابقه بدون گل پایان یافت.",
+  "تحلیل موتور: قدرت حمله، دفاع، دروازه‌بان، استقامت، تاکتیک و امتیاز میزبانی در محاسبه لحاظ شد."
+ ].join("\\n");
+ const {error:recordError}=await admin.rpc("footballino_record_league_result",{
+  p_fixture_id:f.id,p_home_goals:hg,p_away_goals:ag,p_home_yellow:hYellow,p_away_yellow:aYellow,p_home_red:hRed,p_away_red:aRed
+ });
+ if(recordError) throw recordError;
+ const {error:reportError}=await admin.from("league_match_reports").upsert({
+  fixture_id:f.id,engine_version:"footballino-server-1.0",seed,
+  home_stats:{xg:Number(homeXg.toFixed(2)),shots:hShots,on_target:hTarget,saves:hSaves,possession:hPoss,yellow:hYellow,red:hRed},
+  away_stats:{xg:Number(awayXg.toFixed(2)),shots:aShots,on_target:aTarget,saves:aSaves,possession:100-hPoss,yellow:aYellow,red:aRed},
+  events,report_text:report,generated_at:new Date().toISOString()
+ },{onConflict:"fixture_id"});
+ if(reportError) throw reportError;
+ return {fixture_id:f.id,home:home.name,away:away.name,score:[hg,ag],events:events.length};
+}
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405);
+ try{
+  const authHeader=req.headers.get("Authorization")||"";
+  const caller=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:{user},error:authError}=await caller.auth.getUser();
+  if(authError||!user)return json({error:"AUTH_REQUIRED"},401);
+  const {data:due,error}=await admin.from("league_fixtures").select("*").eq("status","scheduled").lte("kickoff_at",new Date().toISOString()).order("round_no").order("kickoff_at").limit(30);
+  if(error)throw error;
+  const processed=[];const skipped=[];
+  for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){skipped.push({fixture_id:fixture.id,reason:e instanceof Error?e.message:"MATCH_ENGINE_ERROR"});}}
+  return json({ok:true,processed,skipped,engine_version:"footballino-server-1.0"});
+ }catch(_e){return json({error:"MATCH_ENGINE_TEMPORARY_ERROR"},503);}
+});

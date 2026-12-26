@@ -168,11 +168,9 @@ try{
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.locator('#footballino-competition-hub').count(),1,'Competition hub should mount');
  assert.ok(await page.locator('#footballino-comp-body .comp-card').count()>=5,'League pyramid, table and fixture cards should render');
- assert.equal(await page.locator('#join-league').count(),1,'New club should be able to join an open bottom-tier group');
+ assert.equal(await page.locator('#join-league').count(),0,'League entry must not require a manual request');
+ assert.ok((await page.locator('#footballino-comp-body').innerText()).includes('به‌صورت خودکار'),'The competition hub should explain automatic league enrollment');
  assert.ok(await page.locator('#footballino-comp-body .comp-fixture').count()>=2,'Played and upcoming league fixtures should render');
- await page.locator('#join-league').click();
- await page.waitForFunction(()=>document.querySelector('#footballino-comp-message')?.textContent.includes('ثبت‌نام'));
- assert.equal(state.competitionJoinCalled,true,'League registration must call the secure server RPC');
  const bootState=await page.evaluate(()=>({ready:window.FOOTBALLINO_3D_READY===true,diagnostics:window.FOOTBALLINO_3D_DIAGNOSTICS?.(),mocap:window.FOOTBALLINO_MOCAP_STATUS}));
  assert.equal(bootState.ready,true,'3D scene boot marker missing; diagnostics='+JSON.stringify(bootState)+'; errors='+errors.join(' | '));
  const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
