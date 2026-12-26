@@ -118,7 +118,7 @@ assert(logoutAudit.includes('footballino_log_login_event') && logoutAudit.includ
 assert(authGuard.includes("functions.invoke('logout-audit')") && /signOut\\(\\{\\s*scope:\\s*['\"]local['\"]\\s*\\}\\)/.test(authGuard), 'Logout must be audited and revoke the local session');
 assert(adminHtml.includes('id="supportContactUrl"') && adminHtml.includes('id="saveSupport"') && adminCloud.includes('footballino_admin_update_support_contact'), 'Admin-managed support contact missing');
 assert(messages.includes("supabase.rpc('footballino_open_direct_message'") && !messages.includes("from('chat_rooms').insert"), 'Private chats must be created through the secure server RPC');
-assert(messages.includes("from('chat_room_reads').upsert") && messages.includes('msg-room-preview'), 'Messenger read-state and recent-message previews must be connected');
+assert(messages.includes("from('chat_room_reads').upsert") && messages.includes('r.preview') && messages.includes('r.unread'), 'Messenger read-state and recent-message previews must be connected');
 assert(cloudGame.includes("from('wallet_transactions')") && cloudGame.includes('renderWalletHistory(tx||[])'), 'Server wallet transaction history is not connected');
 assert(cloudGame.includes("$('buyStadiumBtn')?.addEventListener('click'") && cloudGame.includes("supabase.rpc('footballino_purchase_stadium'"), 'Stadium purchase must use the authenticated server RPC');
 assert(!match.includes('purchaseStadium(getHomeStadiumLevel()'), 'Client-side stadium purchase must be removed');
