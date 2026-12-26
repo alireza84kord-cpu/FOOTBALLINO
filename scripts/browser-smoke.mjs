@@ -135,7 +135,7 @@ try{
  await registerPage.locator('#registerPassword').fill('StrongPass123');
  await registerPage.locator('#phone').fill('12345');
  await registerPage.locator('#registerSubmit').click();
- assert.match(await registerPage.locator('#authStatus').textContent(),/شماره موبایل واردشده معتبر نیست/,'Invalid phone must be rejected');
+ assert.match(await registerPage.locator('#authStatus').textContent(),/شماره موبایل معتبر نیست/,'Invalid phone must be rejected');
  await registerPage.locator('#phone').fill('09121234567');
  await registerPage.locator('#registerSubmit').click();
  await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
