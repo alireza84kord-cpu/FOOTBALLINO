@@ -47,6 +47,7 @@ jobs:
         run: |
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
+          node --test scripts/cup-bracket.test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
