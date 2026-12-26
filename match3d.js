@@ -13,7 +13,7 @@ if(wrap){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=qualityPreset==='ultra'?1.12:qualityPreset==='high'?1.18:1.22;renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;renderer.setClearColor('#101c2b',1);
-  renderer.domElement.id='pitch3d';wrap.appendChild(renderer.domElement);
+  renderer.domElement.id='pitch3d';renderer.domElement.style.pointerEvents='none';wrap.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#10251d');scene.fog=new THREE.Fog('#10251d',42,85);
   const camera=new THREE.PerspectiveCamera(qualityPreset==='ultra'?33:36,wrap.clientWidth/wrap.clientHeight,.1,150);
   camera.position.set(0,29,30);camera.lookAt(0,0,0);
