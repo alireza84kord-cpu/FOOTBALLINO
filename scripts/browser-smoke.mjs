@@ -197,8 +197,6 @@ try{
 
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
- const mocapStatus=await page.evaluate(()=>window.FOOTBALLINO_LOAD_ALL_MOCAP?.());
- assert.deepEqual({loaded:mocapStatus?.loaded,retargeted:mocapStatus?.retargeted,total:mocapStatus?.total,ready:mocapStatus?.ready,failed:mocapStatus?.failed?.length},{loaded:21,retargeted:21,total:21,ready:true,failed:0},'All 21 UE5 soccer mocap FBX clips must load and retarget to live player rigs');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
  const diagnostics=await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.());
@@ -244,6 +242,8 @@ try{
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
+ const mocapStatus=await page.evaluate(()=>window.FOOTBALLINO_LOAD_ALL_MOCAP?.());
+ assert.deepEqual({loaded:mocapStatus?.loaded,retargeted:mocapStatus?.retargeted,total:mocapStatus?.total,ready:mocapStatus?.ready,failed:mocapStatus?.failed?.length},{loaded:21,retargeted:21,total:21,ready:true,failed:0},'All 21 UE5 soccer mocap FBX clips must load and retarget to live player rigs');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
  await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
