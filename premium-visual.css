@@ -61,3 +61,34 @@ input,select,textarea{border-radius:12px}
  .player-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Home screen composition aligned with the approved second concept */
+.cluby-home-dashboard{gap:14px}
+.cluby-home-hero{min-height:224px;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,224,132,.72)}
+.cluby-home-hero-copy{max-width:70%}
+.cluby-home-kicker{display:inline-flex;padding:6px 10px;border:1px solid #f5d87566;border-radius:999px;background:#061b1388;color:#ffe79b}
+.cluby-home-hero h2{font-size:clamp(25px,4vw,38px);line-height:1.45}
+.cluby-home-hero p{font-size:13px;max-width:520px}
+.cluby-home-emblem{border-color:#ffe28caa;box-shadow:0 0 0 10px #f4d36a13,0 18px 42px #0009,inset 0 1px #fff7}
+.cluby-home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cluby-home-shortcut{min-height:104px;padding:15px;grid-template-columns:46px minmax(0,1fr);column-gap:12px;align-content:center}
+.cluby-home-shortcut>span{width:44px;height:44px;font-size:22px}
+.cluby-home-shortcut b{font-size:13px}
+.cluby-home-shortcut small{font-size:10px}
+.match-panel{overflow:hidden;border:1px solid #e5c55e88!important;border-radius:22px!important}
+.scoreboard{padding:18px 16px}
+.match-controls{padding:14px 18px}
+.system-match-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #e6c45b66;border-radius:999px;background:#071b13;color:#ffe28b;font-weight:900}
+#scheduledMatchStatus{padding:10px 12px;border-radius:12px;background:#071b1388;border:1px solid #d6bd6233;color:#d9e8dc;line-height:1.8}
+.match-page-link{border-radius:12px!important}
+@media(max-width:680px){
+ .cluby-home-hero{min-height:190px}
+ .cluby-home-hero-copy{max-width:94%}
+ .cluby-home-emblem{left:-18px;width:104px;height:104px;font-size:54px;opacity:.28}
+ .cluby-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .cluby-home-shortcut{min-height:91px;padding:11px;grid-template-columns:37px minmax(0,1fr);column-gap:9px}
+ .cluby-home-shortcut>span{width:36px;height:36px;font-size:18px}
+ .cluby-home-shortcut b{font-size:11px}
+ .cluby-home-shortcut small{font-size:9px}
+}
