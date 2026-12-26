@@ -3,13 +3,16 @@
 The production Supabase project has the database migration `automatic_league_ai_rosters_and_inactivity` applied, followed by `league_ai_replacement_return_reactivation`.
 
 ## Runtime behavior
-- League maintenance runs every 10 minutes through `pg_cron`.
+- League maintenance and weekly season lifecycle run every 10 minutes through `pg_cron`.
+- The server match engine is called automatically every minute by `pg_cron` + `pg_net`; its private shared secret is stored in Supabase Vault. No browser session is required for official results.
 - Active divisions with scheduled/running seasons are completed to their configured 10-club capacity.
 - AI clubs are normal club records flagged with `clubs.is_ai_team = true`, with 22 generated player records and null human ownership.
 - Human accounts are excluded from league automation when the username is `support`.
 - A human league entry is withdrawn after seven days without a successful login. Future unplayed fixtures are assigned to an AI replacement.
-- When that owner logs in again within the active competition lifecycle, the withdrawn entry is reactivated and future scheduled fixtures are reassigned from its AI replacement.
-- A full 10-club group receives a 9-round, 45-fixture round-robin schedule. Kickoff dates are generated in Tehran time.
+- When that owner returns, the AI replacement remains in the old group and the human club is enrolled again from the bottom of the pyramid.
+- The pyramid starts with 1, 2, 4, 8… groups by tier; normal promotion/relegation is 2 up and 4 down, except at the top and bottom.
+- Each season starts Friday and runs through Thursday night. Nine rounds are scheduled across that week in Tehran time; the finalizer waits until every fixture has an official result before completing the season and creating the next one.
+- A full 10-club group receives a 9-round, 45-fixture round-robin schedule.
 
 ## Current production verification
 - Seven active league groups were populated to 10 active entries each.
