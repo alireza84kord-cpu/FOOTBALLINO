@@ -64,6 +64,7 @@ assert(html.includes('id="cameraMode3d"') && match3d.includes('function onCamera
 assert(match3d.includes("cameraModeButton.removeEventListener('click',onCameraMode)"), 'Camera mode listener must be cleaned up on scene disposal');
 
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
+assert(match3d.includes("renderer.domElement.style.pointerEvents='none'"), '3D canvas must not block touch-based formation dragging');
 assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player must be a valid GLB container');
 assert.equal(playerLowGlb.toString('ascii', 0, 4), 'glTF', 'Bundled low LOD player must be a valid GLB container');
 assert.equal(playerAwayGlb.toString('ascii',0,4),'glTF','Bundled away player must be a valid GLB container');
