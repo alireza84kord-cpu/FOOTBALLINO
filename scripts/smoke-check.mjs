@@ -77,6 +77,8 @@ assert(match3d.includes('assets/3d/animations/kinemiq-cc0/Run_jog_forwards.glb')
 assert(match3d.includes('eventMotionActive'), 'Event animations must take priority over locomotion');
 assert(match3d.includes("from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js'"), 'UE5 soccer FBX loader must be wired');
 assert(match3d.includes('function retargetExternalClip(sourceClip,model,name)') && match3d.includes('normalizeBone'), 'Mocap bone-name retargeting must normalize source/target rigs');
+assert.equal((match3d.match(/let disposed=false/g)||[]).length,1,'3D renderer must have one disposal-state declaration');
+assert(match3d.indexOf('const mocapBase=')<match3d.indexOf('const mocapFiles='), 'Mocap base path must be initialized before the FBX manifest');
 assert(match3d.includes('launchGoalConfetti') && match3d.includes('FOOTBALLINO_3D_DIAGNOSTICS'), 'Goal celebration effects and 3D diagnostics must be available');
 assert(['profileBadges','profilePlayers','profileLeagueMeta','profileLeagueTable','profileRecentResults'].every(id=>clubProfileHtml.includes('id=\"'+id+'\"')), 'Public club profile must expose badges, roster, standings and recent results');
 assert(clubProfileJs.includes('renderBadges')&&clubProfileJs.includes('renderPlayers')&&clubProfileJs.includes('renderLeague'), 'Public club profile renderers are missing');
