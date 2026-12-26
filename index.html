@@ -10,6 +10,7 @@
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
   <link rel="stylesheet" href="premium-visual.css">
   <link rel="stylesheet" href="footballino-redesign.css">
+  <link rel="stylesheet" href="footballino-nextgen.css">
 </head>
 <body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";document.addEventListener("DOMContentLoaded",()=>{document.body.classList.add("view-"+footballinoView);const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
   <script type="module" src="auth-guard.js"></script>
