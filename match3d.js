@@ -214,6 +214,7 @@ if(wrap){
   }
   // UE5 Manny soccer mocap: load the football-critical clips first, then the remaining actions on demand.
   // Source archive is 21 binary FBX clips; the browser runtime uses FBXLoader and retargets quaternion tracks to the live GLB rig.
+  const mocapBase=window.FOOTBALLINO_MOCAP_BASE_URL||'assets/3d/mocap/source/UE5/';
   const mocapFiles=[
     ['mocap_dribble_01','01_Dribble_01_ue5.fbx'],['mocap_dribble_02','02_Dribble_02_ue5.fbx'],['mocap_dribble_03','03_Dribble_03_ue5.fbx'],
     ['mocap_juggling_01','04_Juggling_01_ue5.fbx'],['mocap_juggling_02','05_Juggling_02_ue5.fbx'],['mocap_juggling_03','06_Juggling_03_ue5.fbx'],
@@ -224,7 +225,7 @@ if(wrap){
     ['mocap_defending_01','18_Defending_01_ue5.fbx'],['mocap_defending_02','19_Defending_02_ue5.fbx'],
     ['mocap_yellow_card','20_Yellow_Card_ue5.fbx'],['mocap_red_card','21_Yellow_And_Red_Card_ue5.fbx']
   ].map(([name,file])=>({name,path:mocapBase+file}));
-  const mocapLoader=new FBXLoader(),mocapSources=new Map(),mocapLoading=new Set(),mocapFailed=new Set(),mocapBase=window.FOOTBALLINO_MOCAP_BASE_URL||'assets/3d/mocap/source/UE5/';
+  const mocapLoader=new FBXLoader(),mocapSources=new Map(),mocapLoading=new Set(),mocapFailed=new Set();
   const essentialMocap=new Set(['mocap_dribble_01','mocap_dribble_02','mocap_dribble_03','mocap_side_foot_kick','mocap_power_kick','mocap_penalty_kick_01','mocap_goal_celebration_01','mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03','mocap_defending_01','mocap_defending_02']);
   function applyMocapClip(name,sourceClip){
     const cloned=sourceClip.clone();mocapSources.set(name,cloned);
