@@ -18,3 +18,57 @@
 .cluby-home-shortcut b{font-size:12px;color:#fff0b7}
 .cluby-home-shortcut small{font-size:9px;line-height:1.6;color:#b8d2bf}
 @media(max-width:600px){.cluby-home-hero{min-height:160px;padding:16px}.cluby-home-emblem{left:-15px;width:92px;height:92px;font-size:47px;opacity:.45}.cluby-home-hero-copy{max-width:88%}.cluby-home-hero h2{font-size:19px}.cluby-home-hero p{font-size:10px}.cluby-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cluby-home-shortcut{padding:10px}.cluby-home-shortcut b{font-size:11px}}
+
+/* High-fidelity club dashboard composition */
+body:not(.view-match):not(.view-formation){background:#081b18;background-image:radial-gradient(ellipse at 50% -10%,#286b42 0,transparent 42%),linear-gradient(180deg,#0b241b,#091a18 65%,#071713);background-attachment:fixed}
+.shell{width:min(1280px,96vw);grid-template-columns:1fr;gap:0;padding:20px 20px 96px}
+.sidebar{display:none!important}
+.content{width:100%;max-width:1180px;margin:0 auto}
+.page-heading{padding:5px 2px 14px;border-bottom:1px solid #d5bd5a35;margin-bottom:15px}
+.page-heading h1{font-size:clamp(22px,3vw,30px);color:#fff4c9}
+.page-heading .eyebrow{color:#f3d16b;font-weight:900;letter-spacing:.5px}
+.page-heading .muted{color:#b5cbb9}
+.live-pill{border-color:#d6b54d77;background:#143d29;color:#f6d66b}
+.cluby-home-hero{min-height:220px;border-radius:20px;border-color:#e3c56a;background:
+radial-gradient(ellipse at 50% 120%,#3b9b5b66,transparent 52%),
+linear-gradient(180deg,#081b25aa,#0b2d1f99),
+repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 42px),
+linear-gradient(120deg,#102b29,#155c37 52%,#0b2a21);
+box-shadow:0 20px 50px #0008,inset 0 1px #ffffff35}
+.cluby-home-hero:after{content:"";position:absolute;inset:auto 0 0;height:65%;z-index:0;pointer-events:none;opacity:.5;background:
+linear-gradient(180deg,transparent,#061c15aa),
+repeating-linear-gradient(90deg,transparent 0 11%,#d4f1d21c 11.2% 11.5%,transparent 11.7% 22%),
+linear-gradient(0deg,#247a42 0 2px,transparent 2px 100%)}
+.cluby-home-hero-copy{max-width:66%}
+.cluby-home-hero h2{font-size:clamp(24px,3.2vw,36px);line-height:1.55}
+.cluby-home-emblem{left:9%;width:145px;height:145px;border-radius:50%;border:5px double #f1d46b;background:radial-gradient(circle,#fff2b722,#061d14cc 70%);font-size:78px;box-shadow:0 0 0 12px #f4d36a12,0 16px 38px #0008}
+.cluby-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.cluby-home-shortcut{position:relative;overflow:hidden;min-height:104px;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:11px;padding:14px 15px;border-color:#c5a94e77;background:linear-gradient(140deg,#16452e,#0a2b20 75%);box-shadow:0 10px 24px #0006,inset 0 1px #ffffff15}
+.cluby-home-shortcut:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#ffffff0b,transparent 50%)}
+.cluby-home-shortcut>span{grid-row:span 2;width:42px;height:42px;border-radius:13px;font-size:21px}
+.cluby-home-shortcut b{font-size:13px;color:#ffe9a1}
+.cluby-home-shortcut small{font-size:10px;color:#bfd6c3}
+.match-panel,.panel,.visual-hub{border-color:#c2a64e66;background:linear-gradient(145deg,#123a29,#0a261d);box-shadow:0 16px 38px #00140d88}
+.match-panel{margin-top:16px}
+.scoreboard{background:linear-gradient(90deg,#0b2b1d,#174a30,#0b2b1d);border-bottom:1px solid #d8b94f55}
+.score{color:#ffe28b}.score strong{color:#fff2be}
+.team-badge{background:linear-gradient(145deg,#ffe27a,#a97716)!important;color:#17301e;border:2px solid #fff0ae}
+.pitch-wrap.pitch-3d{border:3px solid #d8c477;box-shadow:0 12px 30px #0008}
+.competition-hub-panel{margin-top:16px}
+.competition-hub-grid{gap:11px}
+.competition-entry{border-radius:14px!important;border-color:#d3b45166!important;background:linear-gradient(145deg,#17472f,#0a2c20)!important}
+.squad-panel{margin-top:16px}
+.player-row{background:linear-gradient(120deg,#17452e,#0b2d20);border-color:#d4b44b44}
+.visual-hub{margin-top:16px}
+@media(max-width:680px){
+.shell{width:100%;padding:12px 12px 96px}
+.page-heading{align-items:flex-start}
+.cluby-home-hero{min-height:190px;padding:17px}
+.cluby-home-hero-copy{max-width:92%}
+.cluby-home-emblem{left:-22px;width:110px;height:110px;font-size:58px;opacity:.32}
+.cluby-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cluby-home-shortcut{min-height:90px;padding:10px;grid-template-columns:35px 1fr;column-gap:8px}
+.cluby-home-shortcut>span{width:35px;height:35px;font-size:18px}
+.cluby-home-shortcut b{font-size:11px}
+.cluby-home-shortcut small{font-size:9px}
+}
