@@ -20,6 +20,8 @@ Deno.serve(async (req:Request) => {
   const callerClient=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user:caller},error:authError}=await callerClient.auth.getUser(token);
   if(authError||!caller||caller.app_metadata?.role!=="admin") return reply({error:"ADMIN_REQUIRED"},403);
+  const {data:supportProfile,error:supportProfileError}=await db.from("profiles").select("username").eq("user_id",caller.id).maybeSingle();
+  if(supportProfileError||String(supportProfile?.username||"").toLowerCase()!=="support") return reply({error:"SUPPORT_ACCOUNT_REQUIRED"},403);
   const body=await req.json(); const action=String(body?.action||"");
   if(action==="list_users") {
    const {data,error}=await db.auth.admin.listUsers({page:1,perPage:1000}); if(error) throw error;
