@@ -32,3 +32,5 @@ button.auth-secondary,.auth-secondary,.match-controls button,.match-page-link{ba
 input:focus,textarea:focus,select:focus{border-color:#f1c84d!important;box-shadow:0 0 0 3px #f1c84d22!important}
 @media(max-width:850px){.shell{padding:18px 3%}.sidebar{background:#0b3927ee!important}.cluby-bottom-nav{backdrop-filter:blur(16px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.avatar{text-decoration:none;display:grid;place-items:center}.social-post-profile-link{cursor:pointer}.social-post-profile-link:hover .social-post-meta b{color:#f4d15d}
