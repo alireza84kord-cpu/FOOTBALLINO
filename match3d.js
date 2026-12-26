@@ -353,7 +353,15 @@ if(wrap){
     const result=event.detail||{};
     officialEventQueue=Array.isArray(result.events)?result.events.slice().sort((a,b)=>(a.minute||0)-(b.minute||0)):[];
     officialEventIndex=0;officialNextEventAt=performance.now()+900;officialTargetPositions=[];officialBallTarget=null;
-    window.FOOTBALLINO_3D_OFFICIAL_REPLAY={fixtureId:result.fixtureId,events:officialEventQueue.length,startedAt:Date.now()};
+    // Replay keyframes are reconstructed from server-authored events and 22-player snapshots.
+    replayClip=officialEventQueue.filter(ev=>Array.isArray(ev.positions)&&ev.positions.length).map(ev=>({
+      players:ev.positions.map(snap=>({id:players3d.findIndex(p=>p.userData.team===(snap.team==="home"?0:1)&&p.userData.jerseyNumber===Number(snap.player_number)),x:Number(snap.x),y:Number(snap.y)})).filter(p=>p.id>=0),
+      ball:ev.ball?{x:Number(ev.ball.x),y:Number(ev.ball.y)}:{x:500,y:262}
+    }));
+    replayIndex=0;replayPlaying=false;goalReplayReady=replayClip.length>0;pendingGoalReplay=false;
+    if(replayButton)replayButton.disabled=!goalReplayReady;
+    if(replayLabel)replayLabel.textContent=goalReplayReady?"بازپخش رسمی مسابقه":"بازپخش در دسترس نیست";
+    window.FOOTBALLINO_3D_OFFICIAL_REPLAY={fixtureId:result.fixtureId,events:officialEventQueue.length,replayFrames:replayClip.length,source:"server-events-and-player-positions",startedAt:Date.now()};
   });
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.23,32,24),ballMat);ball.position.y=.25;ball.castShadow=true;scene.add(ball);const panelMat=new THREE.MeshStandardMaterial({color:'#20242a',roughness:.48});for(let i=0;i<12;i++){const phi=Math.acos(1-2*(i+.5)/12),theta=i*Math.PI*(3-Math.sqrt(5));const patch=new THREE.Mesh(new THREE.CircleGeometry(.052,5),panelMat);patch.position.set(.232*Math.sin(phi)*Math.cos(theta),.232*Math.cos(phi),.232*Math.sin(phi)*Math.sin(theta));patch.lookAt(patch.position.clone().multiplyScalar(2));ball.add(patch)}
   const ballShadow=new THREE.Mesh(new THREE.CircleGeometry(.29,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35}));ballShadow.rotation.x=-Math.PI/2;ballShadow.position.y=.02;scene.add(ballShadow);
