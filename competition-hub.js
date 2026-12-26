@@ -2,6 +2,7 @@ import { supabase } from './supabase-client.js';
 
 const rootId = 'footballino-competition-hub';
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
+const dateFa = value => new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(value));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
 let state = { tab: 'league', selectedSeasonId: null, officialReplayed: new Set(), divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
@@ -207,7 +208,7 @@ function renderLeague() {
       return `<div class="comp-row"><span>${esc(d.name)}</span><b>${fa(count)}/${fa(d.club_limit)}</b></div>`;
     }).join('')}<p class="comp-muted">صعود: ${fa(groups[0]?.promotion_slots||0)} تیم · سقوط: ${fa(groups[0]?.relegation_slots||0)} تیم از هر گروه</p></article>`;
   }).join('');
-  const fixtureRow=f=>`<div class="comp-fixture"><span>${esc(clubName(f.home_club_id))}</span><b>${f.status==='played'||f.status==='forfeit'?fa(f.home_goals)+' : '+fa(f.away_goals):'هفته '+fa(f.round_no)+' · '+(f.kickoff_at?new Date(f.kickoff_at).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'}):statusFa(f.status))}</b><span>${esc(clubName(f.away_club_id))}</span></div>`;
+  const fixtureRow=f=>{const kickoff=Date.parse(f.kickoff_at||'');const countdown=f.status==='scheduled'&&Number.isFinite(kickoff)?'<small class="fixture-countdown" data-kickoff="'+kickoff+'">در حال محاسبه زمان شروع…</small>':'';return `<div class="comp-fixture"><span>${esc(clubName(f.home_club_id))}</span><b>${f.status==='played'||f.status==='forfeit'?fa(f.home_goals)+' : '+fa(f.away_goals):'هفته '+fa(f.round_no)+' · '+(f.kickoff_at?dateFa(f.kickoff_at):statusFa(f.status))}${countdown}</b><span>${esc(clubName(f.away_club_id))}</span></div>`;};
   const reportRow=f=>{const report=state.reports.find(r=>r.fixture_id===f.id);return fixtureRow(f)+(report?`<details class="comp-match-report"><summary>گزارش فنی مسابقه</summary><pre>${esc(report.report_text)}</pre></details>`:'');};
   return `
     <div class="comp-card" style="margin-bottom:14px"><label for="footballino-league-season-select">انتخاب لیگ و فصل</label><select id="footballino-league-season-select" data-league-season style="width:100%;margin-top:8px;padding:10px;border-radius:10px;background:#0d1727;color:#fff;border:1px solid #33445d"><option value="">انتخاب لیگ</option>${seasonOptions}</select></div>
@@ -252,6 +253,18 @@ function render() {
   const body=document.getElementById('footballino-comp-body'); if(!body)return;
   body.innerHTML=state.tab==='league'?renderLeague():state.tab==='cup'?renderCup():renderAlliance();
   bindActions();
+  tickKickoffCountdowns();
+}
+function tickKickoffCountdowns(){
+  const now=Date.now();
+  document.querySelectorAll('[data-kickoff]').forEach(node=>{
+    const target=Number(node.dataset.kickoff),left=target-now;
+    if(!Number.isFinite(target))return;
+    if(left<=0){node.textContent='⏱ زمان مسابقه فرا رسیده';node.classList.add('is-due');return;}
+    const total=Math.floor(left/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
+    const parts=[];if(days)parts.push(fa(days)+' روز');parts.push(fa(hours).padStart(2,'۰')+':'+fa(minutes).padStart(2,'۰')+':'+fa(seconds).padStart(2,'۰'));
+    node.textContent='شروع مسابقه تا '+parts.join(' و ');
+  });
 }
 async function act(button, fn, success) {
   if(busy)return; busy=true; button.disabled=true; message('');
@@ -279,6 +292,6 @@ async function init() {
   try { await load(); }
   catch(e) { console.error('Could not load competitions',e); message('اطلاعات مسابقات بارگذاری نشد: '+friendlyError(e),true); }
   window.addEventListener('footballino:cloud-ready',load);
-  window.setInterval(()=>{try{startDueFixture();processMatchEngine()}catch(e){console.error('Scheduled kickoff check failed',e)}},15000);
+  window.setInterval(()=>{try{tickKickoffCountdowns();startDueFixture();processMatchEngine()}catch(e){console.error('Scheduled kickoff check failed',e)}},250);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
