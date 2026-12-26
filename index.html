@@ -22,14 +22,14 @@
         <a class="active" href="#match">▣ <span>مسابقه زنده</span></a>
         <a href="#squad">♟ <span>بازیکنان و پست‌ها</span></a>
         <a href="#tactics">⚙ <span>تاکتیک‌ها</span></a>
-        <a href="#league">♜ <span>لیگ و جام‌ها</span></a>
+        <a href="#footballino-competition-hub">♜ <span>لیگ و جام‌ها</span></a>
         <a href="#social-hub">♧ <span>اجتماعی</span></a>
         <a href="admin.html" data-admin-link hidden>⚙ <span>پنل مدیریت</span></a>
       </nav>
-      <div class="sidebar-note"><b>نسخه آزمایشی</b><p>این نسخه، نمونه اولیه رابط مسابقه است. اطلاعات هنوز به حساب کاربری و سرور متصل نیست.</p></div>
+      <div class="sidebar-note"><b>فوتبالینو آنلاین</b><p>اطلاعات باشگاه، کیف پول، نقل‌وانتقالات، رقابت‌ها و گفت‌وگوی عمومی از سرور دریافت و ذخیره می‌شوند.</p></div>
     </aside>
     <section class="content">
-      <div class="page-heading"><div><p class="eyebrow">مرکز مسابقات</p><h1>مسابقه زنده</h1><p class="muted">کنترل جریان بازی و تصمیم‌های تاکتیکی</p></div><span class="live-pill"><i></i> LIVE DEMO</span></div>
+      <div class="page-heading"><div><p class="eyebrow">مرکز مسابقات</p><h1>مسابقه زنده</h1><p class="muted">کنترل جریان بازی و تصمیم‌های تاکتیکی</p></div><span class="live-pill"><i></i> LIVE MATCH</span></div>
       <section class="match-panel" id="match">
         <div class="scoreboard">
           <div class="team"><div class="team-badge home">FC</div><b>فوتبالینو</b><small>میزبان</small></div>
@@ -51,7 +51,7 @@
         <p class="hub-note">اطلاعات باشگاه، کیف پول، بازار، تمرین و پزشکی از سرور خوانده می‌شود. خریدها سمت سرور اعتبارسنجی می‌شوند.</p>
 <section class="live-ops-grid"><article class="panel live-ops-panel"><div class="panel-title"><div><h2>ترکیب کامل باشگاه</h2><p>۲۲ بازیکن ذخیره‌شده روی سرور و ارزش تخمینی هر بازیکن</p></div></div><div id="cloudRoster" class="cloud-roster">در حال بارگذاری بازیکنان…</div></article><article class="panel live-ops-panel"><div class="panel-title"><div><h2>تاریخچه کیف پول</h2><p>تراکنش‌های ثبت‌شده و قابل پیگیری</p></div></div><div id="walletHistory" class="wallet-history">در حال بارگذاری تراکنش‌ها…</div></article></section>
 
-<section class="panel live-ops-panel" id="market-panel"><div class="panel-title"><div><h2>بازار نقل‌وانتقالات</h2><p>آگهی بازیکنان و خریدوفروش با کیف پول سرور</p></div><span class="panel-icon">⇄</span></div><div class="market-create"><label>بازیکن خودت<select id="marketPlayer"></select></label><label class="market-auto-price">قیمت‌گذاری خودکار<output id="marketPricePreview">بر اساس قدرت، سن و پتانسیل بازیکن</output></label><label>واحد<select id="marketCurrency"><option value="coins">سکه</option></select></label><button class="primary" id="marketListBtn">ثبت آگهی فروش</button></div><p id="marketStatus" role="status"></p><div id="marketListings" class="market-listings">در حال بارگذاری بازار…</div></section>
+<section class="panel live-ops-panel" id="market-panel"><div class="panel-title"><div><h2>بازار نقل‌وانتقالات</h2><p>قیمت خودکار بر اساس قدرت، سن و پتانسیل · مالیات فروش ۵٪ · حداقل ۱۷ بازیکن در باشگاه</p></div><span class="panel-icon">⇄</span></div><div class="market-create"><label>بازیکن خودت<select id="marketPlayer"></select></label><label class="market-auto-price">قیمت‌گذاری خودکار<output id="marketPricePreview">بر اساس قدرت، سن و پتانسیل بازیکن</output></label><label>واحد<select id="marketCurrency"><option value="coins">سکه</option></select></label><button class="primary" id="marketListBtn">ثبت آگهی فروش</button></div><p id="marketStatus" role="status"></p><div id="marketListings" class="market-listings">در حال بارگذاری بازار…</div></section>
 <section class="live-ops-grid"><article class="panel live-ops-panel" id="training-panel"><div class="panel-title"><div><h2>تمرین بازیکنان</h2><p>تمرین روزانه و افزایش مهارت</p></div></div><label>بازیکن<select id="trainingPlayer"></select></label><label>مهارت<select id="trainingSkill"><option value="speed">سرعت</option><option value="passing">پاس</option><option value="shooting">شوت</option><option value="dribbling">دریبل</option><option value="defending">دفاع</option><option value="goalkeeping">دروازه‌بانی</option></select></label><button class="primary" id="trainingBtn">شروع تمرین · ۵۰۰ سکه</button><p id="trainingStatus" role="status"></p></article>
 <article class="panel live-ops-panel" id="medical-panel"><div class="panel-title"><div><h2>مرکز پزشکی</h2><p>درمان و بازگشت بازیکن به ترکیب</p></div></div><label>بازیکن<select id="medicalPlayer"></select></label><button class="primary" id="medicalBtn">درمان مصدوم · ۱٬۲۰۰ سکه</button><button type="button" id="recoveryBtn" class="auth-secondary">ریکاوری استقامت · ۲۵۰ سکه</button><p id="medicalStatus" role="status"></p></article></section>
 <p id="cloudStatus" role="status" class="cloud-status"></p>
@@ -81,7 +81,7 @@
         </section>
         <section class="panel" id="events-panel"><div class="panel-title"><div><h2>گزارش مسابقه</h2><p>اتفاقات مهم بازی</p></div><span class="panel-icon">≡</span></div><div class="events" id="events"><p class="empty">هنوز مسابقه‌ای شروع نشده است.</p></div></section>
       </div>
-      <footer>FOOTBALLINO · نسخه آزمایشی ۰.۱ · ساخته‌شده مستقل</footer>
+      <footer>FOOTBALLINO · نسخه آنلاین</footer>
     </section>
   </main>
   <script src="economy.js"></script>
