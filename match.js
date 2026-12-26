@@ -150,7 +150,7 @@ resetPlayers();giveBall(players[6]);renderSquad();function applyFormationPreset(
   '442':[[95,262],[245,70],[245,205],[245,320],[245,455],[445,70],[445,195],[445,330],[445,455],[675,195],[675,330]],
   '352':[[95,262],[270,105],[270,262],[270,420],[455,55],[455,160],[455,262],[455,365],[455,470],[680,195],[680,330]]
  };
- if(key==='free'){if($('formationPresetStatus'))$('formationPresetStatus').textContent='حالت آزاد فعال است؛ بازیکنان را روی زمین جابه‌جا کن.';return true}
+ if(key==='free'){document.querySelectorAll('[data-formation-preset]').forEach(b=>b.classList.toggle('selected',b.dataset.formationPreset==='free'));if($('formationPresetStatus'))$('formationPresetStatus').textContent='حالت آزاد فعال است؛ بازیکنان را روی زمین جابه‌جا کن.';return true}
  const points=layouts[key];if(!points)return false;
  players.filter(p=>p.team===0).forEach((p,i)=>{const point=points[i];p.x=p.homeX=point[0];p.y=p.homeY=point[1]});
  const roleMap={'433':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT'],'442':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','ATT','ATT'],'352':['GK','DEF','DEF','DEF','MID','MID','MID','MID','MID','ATT','ATT']};
