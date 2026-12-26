@@ -50,6 +50,7 @@ jobs:
           node --check substitution-ui.js
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
+          node --check scripts/messenger-smoke.mjs
           node --check scripts/economy-test.mjs
           deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts
       - name: Check HTML and engine wiring
@@ -78,3 +79,5 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
       - name: Run real Chromium browser smoke test
         run: node scripts/browser-smoke.mjs
+      - name: Run messenger browser smoke test
+        run: node scripts/messenger-smoke.mjs
