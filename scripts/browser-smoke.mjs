@@ -185,6 +185,12 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
+ const diagnostics=await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.());
+ assert.equal(diagnostics?.ready,true,'3D diagnostics should report a live renderer');
+ assert.equal(diagnostics?.players,22,'Expected 22 player actors');
+ assert.equal(diagnostics?.staff,2,'Expected two sideline staff models');
+ assert.equal(diagnostics?.stadium,'ready','Expected a loaded or procedural stadium');
+ assert.ok(diagnostics?.crowd?.capacity>0,'Expected crowd capacity');
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);
