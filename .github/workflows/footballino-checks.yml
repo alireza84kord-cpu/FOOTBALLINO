@@ -58,6 +58,7 @@ jobs:
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
           node scripts/match-engine-integrity-test.mjs
+          node scripts/security-static-test.mjs
           node scripts/league-test.cjs
           node scripts/league-home-away-test.mjs
   chromium-runtime:
