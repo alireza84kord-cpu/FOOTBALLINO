@@ -38,6 +38,30 @@ Deno.serve(async (req:Request) => {
    const pm=by(p.data||[],"user_id"),wm=by(w.data||[],"user_id"),cm=by(c.data||[],"owner_id");
    return reply({users:users.map(u=>({id:u.id,email:u.email,created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,banned_until:u.banned_until,app_role:u.app_metadata?.role||"user",profile:pm.get(u.id)||null,wallet:wm.get(u.id)||null,club:cm.get(u.id)||null})),moderators:m.data||[]});
   }
+  if(action==="set_phone") {
+   const id=String(body.user_id||""); const phone=String(body.phone||"").trim();
+   if(!/^\\+[1-9]\\d{7,14}$/.test(phone)) return reply({error:"INVALID_PHONE"},400);
+   const {data:target,error:targetError}=await db.auth.admin.getUserById(id);
+   if(targetError||!target) throw new Error("USER_NOT_FOUND");
+   if(target.app_metadata?.role==="admin" && id!==caller.id) throw new Error("CANNOT_CHANGE_ADMIN_PHONE");
+   const {data:existing,error:lookupError}=await db.from("profiles").select("user_id").eq("phone",phone).neq("user_id",id).maybeSingle();
+   if(lookupError) throw lookupError;
+   if(existing) return reply({error:"PHONE_TAKEN"},409);
+   const {data:oldProfile,error:oldError}=await db.from("profiles").select("phone").eq("user_id",id).single();
+   if(oldError||!oldProfile) throw new Error("PROFILE_NOT_FOUND");
+   const {error:updateError}=await db.from("profiles").update({phone,phone_verified:false,updated_at:new Date().toISOString()}).eq("user_id",id);
+   if(updateError) {
+    if(String(updateError.code||"")==="23505") return reply({error:"PHONE_TAKEN"},409);
+    throw updateError;
+   }
+   const {error:metaError}=await db.auth.admin.updateUserById(id,{user_metadata:{...(target.user_metadata||{}),phone_number:phone}});
+   if(metaError) {
+    await db.from("profiles").update({phone:oldProfile.phone,updated_at:new Date().toISOString()}).eq("user_id",id);
+    throw metaError;
+   }
+   await audit(caller.id,"phone_number_changed",id,{phone_changed:true});
+   return reply({ok:true});
+  }
   if(action==="set_user_ban") {
    const id=String(body.user_id||""); const banned=!!body.banned;
    const {data,error}=await db.auth.admin.getUserById(id); if(error||!data.user) throw new Error("USER_NOT_FOUND");
