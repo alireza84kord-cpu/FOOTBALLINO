@@ -81,7 +81,29 @@ begin
 end $$;
 revoke all on function private.footballino_run_weekly_league_cycle() from public,anon,authenticated;
 
-do $$ begin
+-- Re-time any still-unplayed fixtures to the first upcoming Friday-through-Thursday week.
+do $
+declare v_start date;
+begin
+ v_start:=timezone('Asia/Tehran',now())::date+((5-extract(dow from timezone('Asia/Tehran',now()))::integer+7)%7);
+ if v_start=timezone('Asia/Tehran',now())::date and timezone('Asia/Tehran',now())::time>=time '18:00' then v_start:=v_start+7; end if;
+ update public.league_fixtures f set kickoff_at=case f.round_no
+  when 1 then (v_start::timestamp+interval '18 hours') at time zone 'Asia/Tehran'
+  when 2 then ((v_start+1)::timestamp+interval '10 hours') at time zone 'Asia/Tehran'
+  when 3 then ((v_start+1)::timestamp+interval '22 hours') at time zone 'Asia/Tehran'
+  when 4 then ((v_start+2)::timestamp+interval '18 hours') at time zone 'Asia/Tehran'
+  when 5 then ((v_start+3)::timestamp+interval '18 hours') at time zone 'Asia/Tehran'
+  when 6 then ((v_start+4)::timestamp+interval '18 hours') at time zone 'Asia/Tehran'
+  when 7 then ((v_start+5)::timestamp+interval '18 hours') at time zone 'Asia/Tehran'
+  when 8 then ((v_start+6)::timestamp+interval '10 hours') at time zone 'Asia/Tehran'
+  else ((v_start+6)::timestamp+interval '22 hours') at time zone 'Asia/Tehran'
+ end where f.status='scheduled';
+ update public.league_seasons s set status='scheduled',
+  starts_at=(select min(f.kickoff_at) from public.league_fixtures f where f.season_id=s.id)
+ where s.status='running' and not exists(select 1 from public.league_fixtures f where f.season_id=s.id and f.status in ('played','forfeit'));
+end $;
+
+do $ begin
  if exists(select 1 from cron.job where jobname='footballino-league-maintenance') then
   perform cron.unschedule((select jobid from cron.job where jobname='footballino-league-maintenance' limit 1));
  end if;
