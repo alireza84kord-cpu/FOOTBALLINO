@@ -1,0 +1,52 @@
+name: Build Footballino Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build signed-by-debug Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          rsync -a --exclude='.git/' --exclude='node_modules/' --exclude='android/' --exclude='www/' --exclude='.github/' --exclude='supabase/.temp/' ./ www/
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android project
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Publish latest APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Footballino Android (Latest)
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            نسخه آزمایشی اندروید فوتبالینو.
+            این APK برای نصب و تست است؛ نسخه انتشار نهایی با امضای اختصاصی هنوز جداگانه باید ساخته شود.
