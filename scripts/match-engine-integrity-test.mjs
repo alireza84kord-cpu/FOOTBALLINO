@@ -10,7 +10,7 @@ const admin = await readFile(new URL('../admin-console.js', import.meta.url), 'u
 assert.match(engine, /footballino-server-5\.5/, 'authoritative engine version must be 5.5');
 assert.match(engine, /const goals=Math\.min\(onTarget,poisson\(xg,rnd\)\)/, 'goals must be outcomes of on-target shot attempts');
 assert.match(engine, /if\(isGoal\)[\s\S]*?type:"goal"[\s\S]*?type:"shot"/, 'each attempt must be represented by one goal-or-shot event');
-assert.match(engine, /if\(isOnTarget\)\{const gk=/, 'every non-goal on-target shot must create a goalkeeper save event');
+assert.match(engine, /if\(isOnTarget\)\s*\{\s*const gk=/, 'every non-goal on-target shot must create a goalkeeper save event');
 assert.match(engine, /hc\.onTarget!==hc\.goals\+hSaves/, 'home on-target shots must reconcile to goals plus saves');
 assert.match(engine, /ac\.onTarget!==ac\.goals\+aSaves/, 'away on-target shots must reconcile to goals plus saves');
 assert.match(engine, /hc\.shots!==hShots\|\|ac\.shots!==aShots/, 'report shot totals must reconcile with event totals');
