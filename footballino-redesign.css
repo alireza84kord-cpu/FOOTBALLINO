@@ -104,3 +104,5 @@ input::placeholder,textarea::placeholder{color:#91aa96!important}
 .view-formation .match-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .view-formation #saveFormationButton{font-weight:900}
 @media(max-width:620px){.view-formation .pitch-wrap{min-height:250px;aspect-ratio:4/3}.view-formation .squad-grid{grid-template-columns:1fr}.formation-preset-bar{gap:6px}.formation-preset-bar button{flex:1;min-width:55px;padding:8px!important}.camera-tools button{font-size:10px!important;padding:7px 9px!important}}
+
+.view-formation .lower-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}.view-formation .lower-grid #tactics{display:block!important}
