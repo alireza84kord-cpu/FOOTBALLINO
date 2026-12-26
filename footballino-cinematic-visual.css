@@ -1,0 +1,56 @@
+/* Footballino Photorealistic Cinematic Visual Foundation
+   Shared visual layer. Realistic 3D assets remain supplied by the game renderer. */
+:root{
+ --fn-night:#07130f;--fn-pitch:#10291e;--fn-forest:#153d2b;--fn-grass:#62a943;
+ --fn-gold:#d6b45c;--fn-gold-hi:#f3d98b;--fn-ice:#e9f1eb;
+ --fn-muted:#9eafa4;--fn-glass:rgba(11,25,19,.82);
+ --fn-line:rgba(207,224,211,.13);--fn-shadow:0 18px 48px rgba(0,0,0,.34);
+ --fn-radius:20px;
+}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 12% -10%,rgba(58,112,69,.25),transparent 38%),
+ radial-gradient(ellipse at 95% 8%,rgba(194,157,75,.10),transparent 32%),
+ linear-gradient(155deg,#07130f 0%,#0b1c15 52%,#07110d 100%);
+ color:var(--fn-ice);text-rendering:optimizeLegibility;
+}
+:where(.panel,.card,.club-card,.league-card,.msg-sidebar,.msg-main,.admin-panel,.console-subsection,.player-card,.stat-card){
+ border-color:var(--fn-line)!important;
+ box-shadow:var(--fn-shadow);
+ backdrop-filter:blur(14px);
+}
+:where(.panel,.card,.club-card,.league-card,.admin-panel,.console-subsection){
+ background:linear-gradient(145deg,rgba(24,48,36,.94),rgba(9,23,17,.96))!important;
+ border-radius:var(--fn-radius)!important;
+}
+:where(h1,h2,h3,.page-heading h1,.brand){letter-spacing:-.025em}
+:where(button,.btn,.club-btn,.league-btn,a.button){
+ transition:transform .22s ease,filter .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+:where(button,.btn,.club-btn,.league-btn):hover{
+ filter:brightness(1.12);transform:translateY(-2px);
+}
+:where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){
+ outline:2px solid var(--fn-gold-hi);outline-offset:3px;
+}
+:where(.brand-mark,.team-badge,.cluby-home-shortcut>span){
+ box-shadow:0 0 0 1px rgba(243,217,139,.24),0 8px 24px rgba(0,0,0,.25);
+}
+:where(.scoreboard,.cluby-home-hero,.league-hero,.admin-hero){
+ border:1px solid rgba(220,192,116,.2)!important;
+ box-shadow:0 20px 54px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07);
+}
+:where(.score,.league-hero-stats b,.profile-stats b){font-variant-numeric:tabular-nums}
+:where(.msg-bubble,.msg-room,.social-post,.profile-cover,.player-hero){
+ border:1px solid var(--fn-line);
+}
+img,video,canvas{max-width:100%}
+img{height:auto}
+@media(max-width:680px){
+ :root{--fn-radius:15px}
+ body{background:linear-gradient(160deg,#08150f,#0c2117 55%,#07110d)}
+ :where(.panel,.card,.club-card,.league-card,.admin-panel,.console-subsection){box-shadow:0 10px 28px rgba(0,0,0,.28)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
