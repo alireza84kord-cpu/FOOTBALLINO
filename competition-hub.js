@@ -75,7 +75,7 @@ function mount() {
   section.addEventListener('change',event=>{
     if(event.target?.matches?.('[data-league-season]')){
       state.selectedSeasonId=event.target.value||null;
-      render();
+      loadLeaderboards().then(render).catch(e=>message('جدول گلزنان بارگذاری نشد: '+friendlyError(e),true));
     }
   });
   section.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
@@ -125,7 +125,7 @@ async function processMatchEngine() {
 }
 async function load() {
   const { data: authData } = await supabase.auth.getUser();
-  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine, reports, leaderboards] = await Promise.all([
+  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine, reports] = await Promise.all([
     supabase.from('league_divisions').select('*').eq('is_active', true).order('tier'),
     supabase.from('league_seasons').select('*').order('season_no', {ascending:false}),
     supabase.from('league_entries').select('*').order('points', {ascending:false}),
@@ -137,16 +137,35 @@ async function load() {
     supabase.from('clubs').select('id,name,status,is_ai_team').eq('status','active'),
     authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null}),
     supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').order('generated_at',{ascending:false}).limit(100),
-    supabase.from('league_player_season_totals').select('season_id,division_id,club_id,player_id,player_name,club_name,goals,assists,appearances').or('goals.gt.0,assists.gt.0').order('goals',{ascending:false}).limit(1000)
+    
   ]);
-  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine,reports,leaderboards]) if (result.error) throw result.error;
+  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine,reports]) if (result.error) throw result.error;
   state.divisions=rows(divs.data); state.seasons=rows(seasons.data); state.entries=rows(entries.data);
   state.fixtures=rows(fixtures.data); state.cups=rows(cups.data); state.cupFixtures=rows(cupFixtures.data);
-  state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.reports=rows(reports.data); state.leaderboards=rows(leaderboards.data); state.myClub=mine.data||null;
+  state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.reports=rows(reports.data); state.myClub=mine.data||null;
+  await loadLeaderboards();
   render();
   await processMatchEngine();
 }
 function currentClub() { return state.myClub || window.FOOTBALLINO_CLOUD_STATE?.club || null; }
+async function loadLeaderboards(){
+  const club=currentClub();
+  const ownEntry=club?state.entries.find(e=>e.club_id===club.id&&state.seasons.some(s=>s.id===e.season_id&&s.status!=='completed')):null;
+  const ownSeason=ownEntry?state.seasons.find(s=>s.id===ownEntry.season_id):null;
+  const open=[...state.seasons].filter(s=>s.status==='scheduled'||s.status==='running').sort((a,b)=>{
+    const da=state.divisions.find(d=>d.id===a.division_id),db=state.divisions.find(d=>d.id===b.division_id);
+    return (da?.tier||0)-(db?.tier||0)||b.season_no-a.season_no;
+  });
+  const seasonId=state.selectedSeasonId||ownSeason?.id||open[0]?.id||state.seasons[0]?.id||null;
+  if(!state.selectedSeasonId)state.selectedSeasonId=seasonId;
+  if(!seasonId){state.leaderboards=[];return;}
+  const {data,error}=await supabase.from('league_player_season_totals')
+    .select('season_id,division_id,club_id,player_id,player_name,club_name,goals,assists,appearances')
+    .eq('season_id',seasonId).or('goals.gt.0,assists.gt.0')
+    .order('goals',{ascending:false}).limit(1000);
+  if(error)throw error;
+  state.leaderboards=rows(data);
+}
 function renderLeague() {
   const club=currentClub();
   const ownEntry=club ? state.entries.find(e=>e.club_id===club.id && state.seasons.some(s=>s.id===e.season_id && s.status!=='completed')) : null;
