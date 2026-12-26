@@ -28,7 +28,7 @@ create table if not exists public.league_player_season_totals(
  assists integer not null default 0 check(assists>=0),
  appearances integer not null default 0 check(appearances>=0),
  updated_at timestamptz not null default now(),
- primary key(season_id,club_id,player_id)
+ primary key(season_id,player_id)
 );
 alter table public.league_player_season_totals enable row level security;
 drop policy if exists league_player_season_totals_public_read on public.league_player_season_totals;
@@ -59,8 +59,8 @@ begin
   join public.clubs c on c.id=ms.club_id
   where ms.fixture_id=p_fixture_id
   group by ms.season_id,ms.division_id,ms.club_id,ms.player_id,p.full_name,c.name
-  on conflict(season_id,club_id,player_id) do update set
-   goals=public.league_player_season_totals.goals+excluded.goals,
+  on conflict(season_id,player_id) do update set
+   club_id=excluded.club_id,goals=public.league_player_season_totals.goals+excluded.goals,
    assists=public.league_player_season_totals.assists+excluded.assists,
    appearances=public.league_player_season_totals.appearances+excluded.appearances,
    player_name=excluded.player_name,club_name=excluded.club_name,updated_at=now();
