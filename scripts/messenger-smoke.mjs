@@ -48,6 +48,10 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Messenger must not overflow on narrow mobile');
  await page.locator('#roomSearch').fill('گروه رسمی');
  assert.equal(await page.locator('#roomList .msg-room').count(),1,'Room search should filter conversations');
+ await page.goto('http://127.0.0.1:4173/messages.html?to=qa_user',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.querySelector('#activeChat')&&!document.querySelector('#activeChat').hidden,{timeout:10000});
+ assert.equal(openedDm,1,'Private chat must use the secure server-side open/create RPC');
+ assert.equal(await page.locator('#activeTitle').innerText(),'کاربر آزمایشی','Private chat should display the peer profile');
  assert.deepEqual(errors,[],'Messenger browser errors: '+errors.join(' | '));
- console.log('Messenger smoke passed: official channel, live message persistence, read-state, mobile navigation, search and 320px layout.');
+ console.log('Messenger smoke passed: official channel, direct messages, live message persistence, read-state, mobile navigation, search and 320px layout.');
 }finally{await browser.close()}
