@@ -15,7 +15,9 @@ assert.match(engine, /hc\.onTarget!==hc\.goals\+hSaves/, 'home on-target shots m
 assert.match(engine, /ac\.onTarget!==ac\.goals\+aSaves/, 'away on-target shots must reconcile to goals plus saves');
 assert.match(engine, /hc\.shots!==hShots\|\|ac\.shots!==aShots/, 'report shot totals must reconcile with event totals');
 assert.match(engine, /events,report_text:report/, 'persisted report must store the official event list');
-assert.match(engine, /positions\\?:Array<\\{team:\"home\"\\|\"away\";player_number:number;x:number;y:number\\}>/, 'official event type must declare 2D player snapshots');\nassert.match(engine, /ev\\.positions=\\[\\];[\\s\\S]*?ev\\.positions\\.push\\(\\{team:side,player_number:p\\.shirt_number,x:Math\\.round\\(x\\),y:Math\\.round\\(y\\)\\}\\)/, 'each official event must persist server-authored player positions for replay');\nassert.match(engine, /ev\\.ball=\\{x:ballX,y:ballY\\}/, 'each official event must persist the ball position for replay');
+assert.match(engine, /positions\?:Array<\{team:"home"\|"away";player_number:number;x:number;y:number\}>/, 'official event type must declare 2D player snapshots');
+assert.match(engine, /ev\.positions=\[\];[\s\S]*?ev\.positions\.push\(\{team:side,player_number:p\.shirt_number,x:Math\.round\(x\),y:Math\.round\(y\)\}\)/, 'each official event must persist server-authored player positions for replay');
+assert.match(engine, /ev\.ball=\{x:ballX,y:ballY\}/, 'each official event must persist the ball position for replay');
 assert.match(scene, /footballino:official-match-result/, '3D replay must subscribe to official server results');
 assert.match(scene, /officialEventQueue=Array\.isArray\(result\.events\)/, '3D replay must be driven by official event queue');
 assert.match(scene, /officialTargetPositions/, '3D replay must consume server-authored player positions');
