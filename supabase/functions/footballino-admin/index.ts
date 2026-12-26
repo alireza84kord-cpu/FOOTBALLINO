@@ -41,9 +41,9 @@ Deno.serve(async (req:Request) => {
   if(action==="set_phone") {
    const id=String(body.user_id||""); const phone=String(body.phone||"").trim();
    if(!/^\\+[1-9]\\d{7,14}$/.test(phone)) return reply({error:"INVALID_PHONE"},400);
-   const {data:target,error:targetError}=await db.auth.admin.getUserById(id);
-   if(targetError||!target) throw new Error("USER_NOT_FOUND");
-   if(target.app_metadata?.role==="admin" && id!==caller.id) throw new Error("CANNOT_CHANGE_ADMIN_PHONE");
+   const {data:targetData,error:targetError}=await db.auth.admin.getUserById(id); const targetUser=targetData?.user;
+   if(targetError||!targetUser) throw new Error("USER_NOT_FOUND");
+   if(targetUser.app_metadata?.role==="admin" && id!==caller.id) throw new Error("CANNOT_CHANGE_ADMIN_PHONE");
    const {data:existing,error:lookupError}=await db.from("profiles").select("user_id").eq("phone",phone).neq("user_id",id).maybeSingle();
    if(lookupError) throw lookupError;
    if(existing) return reply({error:"PHONE_TAKEN"},409);
@@ -54,7 +54,7 @@ Deno.serve(async (req:Request) => {
     if(String(updateError.code||"")==="23505") return reply({error:"PHONE_TAKEN"},409);
     throw updateError;
    }
-   const {error:metaError}=await db.auth.admin.updateUserById(id,{user_metadata:{...(target.user_metadata||{}),phone_number:phone}});
+   const {error:metaError}=await db.auth.admin.updateUserById(id,{user_metadata:{...(targetUser.user_metadata||{}),phone_number:phone}});
    if(metaError) {
     await db.from("profiles").update({phone:oldProfile.phone,updated_at:new Date().toISOString()}).eq("user_id",id);
     throw metaError;
@@ -92,7 +92,7 @@ Deno.serve(async (req:Request) => {
    try {
     const name=String(body.name||"").trim(); const seasonId=String(body.season_id||"").trim();
     if(name.length<3||name.length>32||!/[ء-يپچژگک]/.test(name)||/[A-Za-z]/.test(name)) return reply({error:"INVALID_AI_CLUB_NAME"},400);
-    const normalized=name.replace(/[\\u064A\\u0649]/g,"ی").replace(/\\u0643/g,"ک").replace(/[\\s\\u200c\\u200d\\u200e\\u200f\\u06400-9۰-۹٠-٩_\\-.,،؛:!?؟()\\[\\]{}]/g,"").toLowerCase();
+    const normalized=name.normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s\u200c\u200d\u200e\u200f\u0640_0-9۰-۹٠-٩.,،؛:!?؟(){}\[\]-]/gu,"").toLowerCase();
     const {data:existing}=await db.from("clubs").select("id").eq("normalized_name",normalized).maybeSingle();
     if(existing) return reply({error:"CLUB_NAME_TAKEN"},409);
     let season:any=null;
