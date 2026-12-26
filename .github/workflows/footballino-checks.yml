@@ -51,11 +51,13 @@ jobs:
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
-          deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts supabase/functions/footballino-match-engine/index.ts
+          node --check scripts/match-engine-integrity-test.mjs
+          deno check supabase/functions/footballino-match-engine/index.ts supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts supabase/functions/footballino-match-engine/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
+          node scripts/match-engine-integrity-test.mjs
           node scripts/league-test.cjs
           node scripts/league-home-away-test.mjs
   chromium-runtime:
