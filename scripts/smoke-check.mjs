@@ -48,6 +48,9 @@ assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
   '2D match engine must load before the 3D module');
 
 assert(html.includes('id="scheduledMatchStatus"'), 'Scheduled match status is required');
+assert(html.includes('document.addEventListener("DOMContentLoaded",()=>{document.body.classList.add("view-"+footballinoView)'), 'Formation/match view class must be applied after body exists');
+assert(html.includes('href="#market-panel"') && html.includes('href="#club-world"'), 'Club and transfer links must be reachable from the main navigation');
+
 assert(match.includes("footballino:scheduled-match-start"), 'Matches must start only from the official fixture scheduler');
 assert(match.includes('let gameDt=dt*.3;'), 'A full 90-minute match must run at fixed normal speed');
 assert(!html.includes('id="pauseBtn"'), 'System matches must not expose a pause control');
