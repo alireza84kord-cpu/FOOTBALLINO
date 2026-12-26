@@ -75,7 +75,7 @@ function availableSubs(){return{players:players.filter(p=>p.team===0&&!p.red&&p.
 function resetKickoff(team){players.forEach(p=>{p.hasBall=false;if(!p.red){p.x=p.homeX;p.y=p.homeY}});ball.x=W/2;ball.y=H/2;const taker=players.filter(p=>p.team===team&&!p.red&&p.role!=='GK').sort((a,b)=>Math.hypot(a.x-W/2,a.y-H/2)-Math.hypot(b.x-W/2,b.y-H/2))[0];if(taker)giveBall(taker);else{ball.owner=-1;ball.target=-1}}
 function assertMatchIntegrity(){const ids=new Set(),teams=[0,0];for(const p of players){if(!Number.isInteger(p.id)||ids.has(p.id))throw new Error('MATCH_DUPLICATE_OR_INVALID_PLAYER_ID');ids.add(p.id);teams[p.team]++;if(!Number.isFinite(p.x)||!Number.isFinite(p.y))throw new Error('MATCH_NON_FINITE_PLAYER_POSITION');p.x=clamp(p.x,20,W-20);p.y=clamp(p.y,20,H-20);}if(players.length!==22||ids.size!==22||teams[0]!==11||teams[1]!==11)throw new Error('MATCH_ROSTER_INTEGRITY');if(!Number.isFinite(ball.x)||!Number.isFinite(ball.y))throw new Error('MATCH_NON_FINITE_BALL_POSITION');ball.x=clamp(ball.x,0,W);ball.y=clamp(ball.y,0,H);return true;}
 function update(dt){
-  const gameDt=dt*.3;elapsed+=gameDt;clock();
+  let gameDt=dt*.3;elapsed+=gameDt;clock();
   if(elapsed-lastAnalysis>12){lastAnalysis=elapsed;analyzeBoth();}
   if(elapsed>=90){elapsed=90;running=false;matchEnded=true;showMatchSummary();const status=$('scheduledMatchStatus');if(status)status.textContent='مسابقه به پایان رسید؛ نتیجه در انتظار ثبت سیستمی است.';$('pitchMessage').textContent='سوت پایان مسابقه';log('پایان','داور سوت پایان مسابقه را به صدا درآورد.');return}
   decision+=gameDt;eventTimer+=gameDt;
