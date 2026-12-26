@@ -201,12 +201,12 @@ if(wrap){
   ];
   function retargetExternalClip(sourceClip,model,name){
     const boneNames=new Map();model.traverse(node=>{if(node.isBone)boneNames.set(node.name.toLowerCase(),node.name);});
-    const normalizeBone=name=>String(name||'').split('/').pop().split(':').pop().replace(/^mixamorig/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    const normalizeBone=name=>String(name||'').split('/').pop().split(':').pop().split('.').pop().replace(/^(armature|root)/i,'').replace(/^mixamorig/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
     const targetBones=new Map();model.traverse(node=>{if(node.isBone){const key=normalizeBone(node.name);if(key&&!targetBones.has(key))targetBones.set(key,node.name)}});
     const tracks=[];
     for(const track of sourceClip.tracks){
       const match=track.name.match(/^(.+?)\.(quaternion|position|scale)$/);if(!match||match[2]!=='quaternion')continue;
-      const sourceBone=match[1].split('/').pop(),targetBone=targetBones.get(normalizeBone(sourceBone));if(!targetBone)continue;
+      const sourceBone=match[1].split('/').pop(),targetBone=boneNames.get(sourceBone.toLowerCase())||targetBones.get(normalizeBone(sourceBone));if(!targetBone)continue;
       const mapped=track.clone();mapped.name=targetBone+'.quaternion';tracks.push(mapped);
     }
     if(!tracks.length)return null;
