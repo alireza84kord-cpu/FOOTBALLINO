@@ -40,7 +40,7 @@ Deno.serve(async (req:Request) => {
   }
   if(action==="set_phone") {
    const id=String(body.user_id||""); const phone=String(body.phone||"").trim();
-   if(!/^\\+[1-9]\\d{7,14}$/.test(phone)) return reply({error:"INVALID_PHONE"},400);
+   if(!/^\+[1-9]\d{7,14}$/.test(phone)) return reply({error:"INVALID_PHONE"},400);
    const {data:targetData,error:targetError}=await db.auth.admin.getUserById(id); const targetUser=targetData?.user;
    if(targetError||!targetUser) throw new Error("USER_NOT_FOUND");
    if(targetUser.app_metadata?.role==="admin" && id!==caller.id) throw new Error("CANNOT_CHANGE_ADMIN_PHONE");
