@@ -81,14 +81,14 @@ async function runFixture(f:any) {
  const hYellow=events.filter(e=>e.team==="home"&&e.type==="yellow").length,hRed=events.filter(e=>e.team==="home"&&e.type==="red").length;
  const aYellow=events.filter(e=>e.team==="away"&&e.type==="yellow").length,aRed=events.filter(e=>e.team==="away"&&e.type==="red").length;
  const eventLabels:Record<string,string>={goal:"گل",yellow:"کارت زرد",red:"کارت قرمز",shot:"شوت",save:"مهار دروازه‌بان",pass:"پاس",tackle:"تکل"};
- const eventText=events.map(e=>String(e.minute)+"′ "+(e.team==="home"?home.name:away.name)+": "+(eventLabels[e.type]||"رویداد")+"؛ "+e.player+" — "+e.detail).join("\\n");
+ const eventText=events.map(e=>String(e.minute)+"′ "+(e.team==="home"?home.name:away.name)+": "+(eventLabels[e.type]||"رویداد")+"؛ "+e.player+" — "+e.detail).join("\n");
  const report=[home.name+" "+hg+" - "+ag+" "+away.name,
   "مالکیت توپ: "+hPoss+"٪ - "+(100-hPoss)+"٪",
   "شوت: "+hShots+" - "+aShots+" | شوت در چارچوب: "+hTarget+" - "+aTarget,
   "مهار دروازه‌بان: "+hSaves+" - "+aSaves+" | کارت زرد: "+hYellow+" - "+aYellow+" | کارت قرمز: "+hRed+" - "+aRed,
   eventText||"موقعیت‌های دو تیم به گل تبدیل نشد و مسابقه بدون گل پایان یافت.",
   "تحلیل موتور: قدرت حمله، دفاع، دروازه‌بان، استقامت، تاکتیک و امتیاز میزبانی در محاسبه لحاظ شد."
- ].join("\\n");
+ ].join("\n");
  const {error:recordError}=await admin.rpc("footballino_record_league_result",{
   p_fixture_id:f.id,p_home_goals:hg,p_away_goals:ag,p_home_yellow:hYellow,p_away_yellow:aYellow,p_home_red:hRed,p_away_red:aRed
  });
