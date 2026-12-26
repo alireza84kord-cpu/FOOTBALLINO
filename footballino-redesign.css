@@ -81,3 +81,26 @@ input::placeholder,textarea::placeholder{color:#91aa96!important}
  .league-table{font-size:10px}.league-table th,.league-table td{padding:9px 6px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Tactical editor and broadcast camera controls */
+.formation-preset-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0;padding:13px 15px;border:1px solid var(--fb-line-strong);border-radius:16px;background:linear-gradient(120deg,#0b3523,#123e2b)}
+.formation-preset-bar>span{font-weight:900;color:#ffe7a0;margin-inline-end:5px}
+.formation-preset-bar button{min-width:68px;padding:9px 14px!important;font-weight:900}
+.formation-preset-bar button.selected{background:linear-gradient(180deg,#ffe17a,#e5ac27)!important;color:#172818!important;border-color:#fff0a7!important;box-shadow:0 3px 0 #9c7000!important}
+.formation-preset-bar small{flex-basis:100%;color:#bfd2bd;font-size:11px}
+.camera-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.camera-tools button{min-height:38px;padding:8px 13px!important;background:rgba(5,25,17,.88)!important;border:1px solid #e6ca6d!important;color:#fff3c4!important;backdrop-filter:blur(8px)}
+.camera-tools button:disabled{opacity:.45}
+.view-formation .cluby-home-hero,.view-formation .cluby-home-shortcuts,.view-formation .competition-hub-panel,.view-formation .visual-hub,.view-formation .social-hub,.view-formation .public-chat-panel,.view-formation .lower-grid,.view-formation #events-panel{display:none!important}
+.view-formation .shell{max-width:1450px}
+.view-formation .match-panel{border:1px solid var(--fb-line-strong)!important;padding:clamp(12px,2vw,24px)!important}
+.view-formation .pitch-wrap{min-height:360px;aspect-ratio:16/9;max-height:620px}
+.view-formation .pitch-overlay{background:rgba(4,28,17,.78);border:1px solid #e6c45e;border-radius:12px;padding:9px 14px}
+.view-formation .formation-preset-bar{margin-top:16px}
+.view-formation .squad-panel{margin-top:16px}
+.view-formation .squad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.view-formation .player-row{display:flex;align-items:center;gap:10px;padding:10px;background:#0b291c;border:1px solid var(--fb-line);border-radius:12px}
+.view-formation .player-row select{max-width:116px;margin-inline-start:auto}
+.view-formation .match-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.view-formation #saveFormationButton{font-weight:900}
+@media(max-width:620px){.view-formation .pitch-wrap{min-height:250px;aspect-ratio:4/3}.view-formation .squad-grid{grid-template-columns:1fr}.formation-preset-bar{gap:6px}.formation-preset-bar button{flex:1;min-width:55px;padding:8px!important}.camera-tools button{font-size:10px!important;padding:7px 9px!important}}
