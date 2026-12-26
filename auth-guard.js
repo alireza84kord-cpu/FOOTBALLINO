@@ -11,8 +11,9 @@ if(!user){
   }
 }else{
   document.body.classList.remove('auth-checking');
-  const adminLink=document.querySelector('.admin-top-link');
-  if(adminLink&&user.app_metadata?.role!=='admin')adminLink.hidden=true;
+  const {data:profile}=await supabase.from('profiles').select('username').eq('user_id',user.id).maybeSingle();
+  const isSupportAdmin=user.app_metadata?.role==='admin'&&String(profile?.username||'').toLowerCase()==='support';
+  document.querySelectorAll('[data-admin-link]').forEach(link=>{link.hidden=!isSupportAdmin;});
   const avatar=document.querySelector('.avatar');
   if(avatar){
     avatar.textContent=(user.user_metadata?.full_name||user.phone||'F').slice(0,1).toUpperCase();
