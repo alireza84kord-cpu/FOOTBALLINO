@@ -77,13 +77,13 @@ begin
   v_multiple:=coalesce((v_poll.payload->>'allow_multiple')::boolean,false);
   if p_option_indexes is null or cardinality(p_option_indexes)<1 or cardinality(p_option_indexes)>v_options
      or (not v_multiple and cardinality(p_option_indexes)<>1)
-     or (select count(distinct x) from unnest(p_option_indexes) x)<>cardinality(p_option_indexes)
-     or exists(select 1 from unnest(p_option_indexes) x where x<0 or x>=v_options) then
+     or (select count(distinct choices.option_index) from unnest(p_option_indexes) as choices(option_index))<>cardinality(p_option_indexes)
+     or exists(select 1 from unnest(p_option_indexes) as choices(option_index) where choices.option_index<0 or choices.option_index>=v_options) then
     raise exception 'INVALID_POLL_VOTE';
   end if;
   delete from public.chat_poll_votes where message_id=p_message_id and user_id=auth.uid();
   insert into public.chat_poll_votes(message_id,user_id,option_index)
-  select p_message_id,auth.uid(),x from unnest(p_option_indexes) x;
+  select p_message_id,auth.uid(),choices.option_index from unnest(p_option_indexes) as choices(option_index);
   select count(distinct user_id) into v_count from public.chat_poll_votes where message_id=p_message_id;
   return jsonb_build_object('ok',true,'voters',v_count);
 end
