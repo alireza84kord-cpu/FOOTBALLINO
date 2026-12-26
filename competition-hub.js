@@ -102,10 +102,8 @@ async function processMatchEngine() {
   try {
     const {error:engineError}=await supabase.functions.invoke('footballino-match-engine',{body:{}});
     if(engineError)throw engineError;
-    const recentCutoff=Date.now()-7*24*60*60*1000;
-    const recentIds=state.fixtures.filter(f=>f.status==='played'&&Date.parse(f.kickoff_at||0)>=recentCutoff).map(f=>f.id);
-    const pendingIds=state.fixtures.filter(f=>f.status==='scheduled'&&Date.parse(f.kickoff_at||0)<=Date.now()-5*60*1000).map(f=>f.id);
-    const ids=[...new Set([...recentIds,...pendingIds])];
+    const currentFixtureId=window.FOOTBALLINO_CURRENT_FIXTURE_ID;
+    const ids=currentFixtureId?[currentFixtureId]:[];
     if(!ids.length)return;
     const [fixtures,reports]=await Promise.all([
       supabase.from('league_fixtures').select('*').in('id',ids),
