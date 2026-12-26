@@ -1,46 +1,38 @@
 # Footballino soccer motion-capture pack
 
-## Archive inspection
+## Source pack
 
-The user-provided `Mocap_Pack_05_Soccer.zip` was opened and inspected. It contains 21 soccer actions in three FBX skeleton variants: `iClone`, `Rokoko_Default`, and `UE5`. It also includes the `RTG_RKK_to_MH` Unreal Engine retarget-pose assets and an 8-page UE5.6 import guide.
+The selected source variant is **UE5 Manny**: 21 soccer-action FBX clips, approximately 81 MiB, committed under `source/UE5/`. The clip names, expected sizes and original SHA-256 values are recorded in `UE5_MANIFEST.json`; the committed files also include `source/UE5/SHA256SUMS.txt`.
 
-The selected source variant for the web match pipeline is `UE5 Manny` (21 binary FBX clips, approximately 84.5 MB uncompressed). The source FBX headers and SHA-256 hashes were checked. See `UE5_MANIFEST.json`.
-
-## Included actions
-
-- Dribble 1–3
-- Juggling 1–3
+Included actions:
+- Dribble 1–3 and juggling 1–3
 - Throw-in
-- Side-foot kick
-- Power kick
+- Side-foot kick and power kick
 - Penalty kick 1–2
 - Goal celebration 1–3
 - Goalkeeper save 1–3
 - Defending 1–2
-- Yellow card
-- Yellow and red card
+- Yellow card and yellow/red card
 
-## Import guide findings
+## Browser runtime
 
-The supplied guide is for Unreal Engine 5.6 / MetaHuman. Pages 2–7 describe copying `RTG_RKK_to_MH` into the Unreal project's Content folder, importing animation FBXs with no skeleton selected, then using Retarget Animations with the target MetaHuman skeleton and the custom retarget pose asset. That `.uasset` retarget asset is Unreal-specific; it cannot be loaded by the browser Three.js runtime.
+Footballino's live match is rendered with Three.js and rigged GLB player models, not Unreal Engine. The Unreal Engine 5.6 / MetaHuman guide and its `.uasset` retarget-pose asset are therefore not directly loadable by the browser runtime.
 
-Footballino's live match uses Three.js and rigged GLB player models. Therefore the UE5 FBX clips must be parsed with FBXLoader and their animation tracks retargeted to Footballino's 53-bone player rig. The archive has been inspected, but the FBX binary files are not yet in the GitHub repository and are not yet runtime-integrated. Do not claim mocap integration is complete until the 21 files are imported, bone mapping is verified, and 22-player Chromium/mobile playback tests pass.
+The existing `match3d.js` integration uses Three.js `FBXLoader`, maps the 21 UE5 Manny clips, and retargets animation tracks to the Footballino player rig. It loads a small essential set first and requests less common clips on demand. The `source/UE5/READY.json` marker enables this loader after the source assets are published.
 
-## Import source files
+## Runtime action mapping
 
-Run from the repository root:
+- Dribble: three dribble clips
+- Pass / shot: side-foot and power kicks
+- Penalty: two penalty kicks
+- Goalkeeper save: three save clips
+- Defending / tackle: two defending clips
+- Goal: three celebration clips
+- Throw-in: throw-in clip
+- Cards: yellow and yellow/red card clips
 
-```bash
-bash scripts/import-soccer-mocap.sh /path/to/Mocap_Pack_05_Soccer.zip
-```
+Juggling clips are included in the source pack for later use; they are not currently part of the essential match-event set.
 
-This extracts only the 21 UE5 Manny FBX files into `assets/3d/mocap/source/UE5/` and writes SHA-256 checksums. The iClone and Rokoko variants remain in the original archive and are not duplicated in the web build.
+## Validation boundary
 
-## Runtime integration plan
-
-1. Load the FBX files with Three.js `FBXLoader`.
-2. Inspect skeleton/bone names and animation clip durations for all 21 actions.
-3. Retarget quaternion tracks to the live player GLB rig; do not copy source root translation into match simulation coordinates.
-4. Map clips to events: dribble, juggle, throw-in, kick, penalty, save, celebration, defend and cards.
-5. Blend looping locomotion separately from one-shot football actions and restore the base pose after each event.
-6. Verify all 22 player mixers, event transitions, mobile memory use, and disposal on leaving the match.
+Publishing the source files and enabling the loader does not prove that the clips play correctly. The deployed website still needs browser checks for asset delivery, FBX parsing, bone retargeting, all 22 player rigs, event transitions, mobile performance and cleanup after leaving a match. See `IMPORT_STATUS.md` for the current checklist and verified/unverified distinction.
