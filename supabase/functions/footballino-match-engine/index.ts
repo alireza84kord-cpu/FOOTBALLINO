@@ -8,7 +8,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 type Player = { id:string; full_name:string; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
 type Club = { id:string; name:string; is_ai_team:boolean; stadium_level:number; supporters:number };
-type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; detail:string };
+type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; assist_player_id?:string; assist?:string; detail:string };
 function seeded(seed:number) { let x = seed >>> 0 || 0x9e3779b9; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 function poisson(lambda:number, rnd:()=>number) { const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=rnd()}while(p>limit&&k<8);return k-1; }
 function avg(xs:number[], fallback=50) { return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : fallback; }
@@ -48,7 +48,7 @@ async function runFixture(f:any) {
    const scorer=choose(scorers.length?scorers:squad,rnd);
    const assists=squad.filter(p=>p.id!==scorer.id&&(p.role==="MID"||p.role==="ATT"));
    const assist=assists.length&&rnd()>.22?choose(assists,rnd):null;
-   events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
+   events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,player_id:scorer.id,assist_player_id:assist?.id,assist:assist?.full_name,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
   }
  };
  goalEvents(hg,"home",h);goalEvents(ag,"away",a);
@@ -82,6 +82,8 @@ async function runFixture(f:any) {
   events,report_text:report,generated_at:new Date().toISOString()
  },{onConflict:"fixture_id"});
  if(reportError) throw reportError;
+ const {error:statsError}=await admin.rpc("footballino_record_match_player_stats",{p_fixture_id:f.id,p_events:events,p_player_ids:[...hp,...ap].map(p=>p.id)});
+ if(statsError) throw statsError;
  return {fixture_id:f.id,home:home.name,away:away.name,score:[hg,ag],events:events.length};
 }
 Deno.serve(async(req:Request)=>{
