@@ -179,7 +179,7 @@ if(wrap){
   // Professional character pipeline: accepts licensed photoreal GLB assets and motion-capture clips.
   // Provide window.FOOTBALLINO_ASSETS = { playerHome:'/assets/player-home.glb', playerAway:'/assets/player-away.glb' }.
   
-  const gltfLoader=new GLTFLoader(),fbxLoader=new FBXLoader(),characterTemplates={0:null,1:null},characterMixers=new Map(),externalAnimationSources=new Map(),retargetedAnimationNames=new Set(),mocapSources=new Map(),retargetedMocapNames=new Set();
+  const gltfLoader=new GLTFLoader(),characterTemplates={0:null,1:null},characterMixers=new Map(),externalAnimationSources=new Map(),retargetedAnimationNames=new Set();
   // Static sideline staff models add visual context; live athletes continue using the rigged team GLBs below.
   const staffLoader=new GLTFLoader();staffLoader.setCrossOrigin('anonymous');
   const staffFigures=[];
