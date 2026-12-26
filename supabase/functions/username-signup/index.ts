@@ -61,7 +61,9 @@ Deno.serve(async (req: Request) => {
     const ipLimit = await consume(ipKey, 20);
     if (!ipLimit.allowed) return json({ error: "RATE_LIMITED", retry_after: ipLimit.retry_after }, 429);
 
-    if (!/^[a-z0-9_]{3,24}$/.test(username) || /^(admin|administrator|support|root|system|footballino|moderator|help|api|null|undefined)$/.test(username))
+    if (/^(admin|administrator|support|root|system|footballino|moderator|help|api|null|undefined)$/.test(username))
+      return json({ error: "RESERVED_USERNAME" }, 400);
+    if (!/^[a-z0-9_]{3,24}$/.test(username))
       return json({ error: "INVALID_USERNAME" }, 400);
     if (!/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,64}$/.test(password))
       return json({ error: "INVALID_PASSWORD" }, 400);
