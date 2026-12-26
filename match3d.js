@@ -80,15 +80,15 @@ if(wrap){
   const savedFans=(()=>{try{return Math.max(0,Math.min(250000,Number(localStorage.getItem('footballino-home-fans-v1')||12000)))}catch{return 12000}})();const crowdLevel=(()=>{try{return Math.max(1,Math.min(9,Number(localStorage.getItem('footballino-home-stadium-v1')||1)))}catch{return 1}})();const crowdCapacity=[3000,5000,12000,18000,25000,50000,80000,100000,125000][crowdLevel-1];const attendance=Math.min(savedFans,crowdCapacity);const crowdFill=Math.min(1,attendance/Math.max(1,crowdCapacity));spectatorHeads.count=Math.round(headIndex*crowdFill);spectatorBodies.count=Math.round(headIndex*crowdFill);spectatorArms.count=Math.round(armIndex*crowdFill);window.FOOTBALLINO_CROWD={supporters:savedFans,attendance,capacity:crowdCapacity,fill:crowdFill};spectatorHeads.instanceMatrix.needsUpdate=true;spectatorBodies.instanceMatrix.needsUpdate=true;spectatorArms.instanceMatrix.needsUpdate=true;scene.add(spectatorHeads,spectatorBodies,spectatorArms);
   // Footballino nine-tier stadium progression. Each club's saved home ground is used whenever it hosts.
   const stadiumTierData=[
-    {name:'زمین محلی',capacity:3000,bonus:2,scale:.82,asset:'assets/3d/stadium/tiers/footballino-stadium-small.glb',assetScale:22.5},
-    {name:'ورزشگاه شهری',capacity:5000,bonus:4,scale:.88,asset:'assets/3d/stadium/footballino-stadium.glb',assetScale:23},
-    {name:'ورزشگاه منطقه‌ای',capacity:12000,bonus:6,scale:.94,asset:'assets/3d/stadium/tiers/footballino-stadium-lowpoly.glb',assetScale:23},
-    {name:'ورزشگاه استاندارد',capacity:18000,bonus:8,scale:1,asset:'assets/3d/stadium/tiers/footballino-stadium-soccer.glb',assetScale:23.5},
-    {name:'ورزشگاه حرفه‌ای',capacity:25000,bonus:10,scale:1.04,asset:'assets/3d/stadium/footballino-club-ground-starter.glb',assetScale:.42},
-    {name:'ورزشگاه بزرگ',capacity:50000,bonus:12,scale:1.08,asset:'assets/3d/stadium/tiers/footballino-stadium-dome.glb',assetScale:23},
-    {name:'ورزشگاه ممتاز',capacity:80000,bonus:14,scale:1.12,procedural:true,style:'oval',assetScale:1},
-    {name:'ورزشگاه بین‌المللی',capacity:100000,bonus:16,scale:1.16,asset:'assets/3d/stadium/footballino-stadium-detail.glb',assetScale:.23},
-    {name:'ورزشگاه افسانه‌ای',capacity:125000,bonus:18,scale:1.2,procedural:true,assetScale:1}
+    {name:'زمین محلی',capacity:5000,bonus:2,scale:.82,asset:'assets/3d/stadium/tiers/footballino-stadium-small.glb',assetScale:22.5},
+    {name:'ورزشگاه شهری',capacity:9000,bonus:4,scale:.88,asset:'assets/3d/stadium/footballino-stadium.glb',assetScale:23},
+    {name:'ورزشگاه منطقه‌ای',capacity:15000,bonus:6,scale:.94,asset:'assets/3d/stadium/tiers/footballino-stadium-lowpoly.glb',assetScale:23},
+    {name:'ورزشگاه استاندارد',capacity:22000,bonus:8,scale:1,asset:'assets/3d/stadium/tiers/footballino-stadium-soccer.glb',assetScale:23.5},
+    {name:'ورزشگاه حرفه‌ای',capacity:30000,bonus:10,scale:1.04,asset:'assets/3d/stadium/footballino-club-ground-starter.glb',assetScale:.42},
+    {name:'ورزشگاه بزرگ',capacity:38000,bonus:12,scale:1.08,asset:'assets/3d/stadium/tiers/footballino-stadium-dome.glb',assetScale:23},
+    {name:'ورزشگاه ممتاز',capacity:46000,bonus:14,scale:1.12,procedural:true,style:'oval',assetScale:1},
+    {name:'ورزشگاه بین‌المللی',capacity:56000,bonus:16,scale:1.16,asset:'assets/3d/stadium/footballino-stadium-detail.glb',assetScale:.23},
+    {name:'ورزشگاه افسانه‌ای',capacity:70000,bonus:18,scale:1.2,procedural:true,assetScale:1}
   ];
   let homeStadiumLevel=1;try{homeStadiumLevel=Math.max(1,Math.min(9,Number(localStorage.getItem('footballino-home-stadium-v1')||1)))}catch{}
   let homeStadium=stadiumTierData[homeStadiumLevel-1],stadiumBowl=null;window.FOOTBALLINO_HOME_STADIUM={level:homeStadiumLevel,...homeStadium};
