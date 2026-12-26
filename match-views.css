@@ -60,3 +60,12 @@
  .view-match .system-match-controls p{font-size:10px}
  .view-match .match-page-link{font-size:9px;padding:7px 8px;min-height:34px}
 }
+
+/* Match controls and kickoff state */
+.view-match .match-panel{border-radius:22px}
+.view-match .system-match-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.view-match .system-match-controls p{flex:1 1 100%;text-align:center;margin:0}
+.view-match .system-match-controls .match-page-link{min-width:150px}
+.view-match .system-match-controls button.match-page-link{font:700 11px Vazirmatn,sans-serif;cursor:pointer}
+.view-match .scoreboard{padding-block:24px}
+@media(max-width:650px){.view-match .system-match-controls .match-page-link{flex:1 1 calc(50% - 8px);min-width:0}}
