@@ -42,6 +42,7 @@ jobs:
           node --check --input-type=module < alliance-live.js
           node --check --input-type=module < friendly-live.js
           node --check scripts/league-test.cjs
+          node --check scripts/league-home-away-test.mjs
           node --check --input-type=module < social.js
           node --check --input-type=module < public-chat.js
           node --check --input-type=module < match-report.js
@@ -56,6 +57,7 @@ jobs:
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
           node scripts/league-test.cjs
+          node scripts/league-home-away-test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
