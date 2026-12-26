@@ -156,6 +156,7 @@ if(wrap){
     for(const x of [-1,1])for(const z of [-1,1]){const mast=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,15,8),dark);mast.position.set(x*29,7.5,z*22);root.add(mast);const lamps=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.5),new THREE.MeshStandardMaterial({color:'#fff4c8',emissive:'#ffe7a0',emissiveIntensity:1.8}));lamps.position.set(x*29,15.1,z*22);root.add(lamps)}
     return root;
   }
+  let disposed=false;
   function loadStadiumTier(level){
     const tier=stadiumTierData[Math.max(0,Math.min(8,level-1))],url=window.FOOTBALLINO_STADIUM_URL||tier.asset,token=++stadiumLoadToken;
     window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;
