@@ -71,6 +71,7 @@ begin
   select * into v_poll from public.chat_messages m
   where m.id=p_message_id and m.message_type='poll'
     and footballino_private.is_chat_member(m.room_id)
+    and exists(select 1 from public.chat_rooms r where r.id=m.room_id and r.scope_key='footballino_official_channel')
   for update;
   if not found then raise exception 'POLL_NOT_FOUND'; end if;
   v_options:=jsonb_array_length(v_poll.payload->'options');
@@ -97,7 +98,8 @@ begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED'; end if;
   select * into v_poll from public.chat_messages m
   where m.id=p_message_id and m.message_type='poll'
-    and footballino_private.is_chat_member(m.room_id);
+    and footballino_private.is_chat_member(m.room_id)
+    and exists(select 1 from public.chat_rooms r where r.id=m.room_id and r.scope_key='footballino_official_channel');
   if not found then raise exception 'POLL_NOT_FOUND'; end if;
   select jsonb_build_object(
     'options',coalesce((
@@ -118,3 +120,10 @@ revoke all on function public.footballino_vote_channel_poll(uuid,smallint[]) fro
 revoke all on function public.footballino_get_poll_results(uuid) from public,anon;
 grant execute on function public.footballino_vote_channel_poll(uuid,smallint[]) to authenticated;
 grant execute on function public.footballino_get_poll_results(uuid) to authenticated;
+
+do $ begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime')
+     and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='chat_poll_votes') then
+    alter publication supabase_realtime add table public.chat_poll_votes;
+  end if;
+end $;
