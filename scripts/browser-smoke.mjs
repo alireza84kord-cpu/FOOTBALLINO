@@ -159,7 +159,7 @@ try{
  await mockSupabase(page);
  await page.goto(base+'/index.html?qa=1',{waitUntil:'commit',timeout:30000});
  await page.waitForTimeout(12000);
- await page.evaluate(()=>window.dispatchEvent(new CustomEvent('footballino:scheduled-match-start',{detail:{fixtureId:'ci-scheduled-fixture'}})));
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('footballino:scheduled-match-start',{detail:{id:'ci-scheduled-fixture'}})));
  await page.waitForTimeout(500);
  assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
  assert.equal(await page.locator('#pitch').count(),1);
