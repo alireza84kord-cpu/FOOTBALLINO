@@ -35,7 +35,8 @@ async function runFixture(f:any) {
  const selectEleven=(xs:Player[])=>{
   const eligible=active(xs);
   const numbered=eligible.filter(p=>p.shirt_number>=1&&p.shirt_number<=11);
-  return (numbered.length>=11?numbered:eligible.sort((x,y)=>y.overall-x.overall)).slice(0,11);
+  if(numbered.length>=11)return numbered.slice(0,11);
+  return eligible.sort((x,y)=>y.overall-x.overall).slice(0,11).map((p,i)=>({...p,shirt_number:i+1}));
  };
  const h=selectEleven(hp),a=selectEleven(ap);
  if(h.length<11||a.length<11)throw new Error("STARTING_ELEVEN_INCOMPLETE");
