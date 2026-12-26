@@ -221,8 +221,8 @@ if(wrap){
     ['mocap_goalkeeper_save_01','15_Goalkeeper_Save_01_ue5.fbx'],['mocap_goalkeeper_save_02','16_Goalkeeper_Save_02_ue5.fbx'],['mocap_goalkeeper_save_03','17_Goalkeeper_Save_03_ue5.fbx'],
     ['mocap_defending_01','18_Defending_01_ue5.fbx'],['mocap_defending_02','19_Defending_02_ue5.fbx'],
     ['mocap_yellow_card','20_Yellow_Card_ue5.fbx'],['mocap_red_card','21_Yellow_And_Red_Card_ue5.fbx']
-  ].map(([name,file])=>({name,path:'assets/3d/mocap/source/UE5/'+file}));
-  const mocapLoader=new FBXLoader(),mocapSources=new Map(),mocapLoading=new Set(),mocapFailed=new Set();
+  ].map(([name,file])=>({name,path:mocapBase+file}));
+  const mocapLoader=new FBXLoader(),mocapSources=new Map(),mocapLoading=new Set(),mocapFailed=new Set(),mocapBase=window.FOOTBALLINO_MOCAP_BASE_URL||'assets/3d/mocap/source/UE5/';
   const essentialMocap=new Set(['mocap_dribble_01','mocap_dribble_02','mocap_dribble_03','mocap_side_foot_kick','mocap_power_kick','mocap_penalty_kick_01','mocap_goal_celebration_01','mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03','mocap_defending_01','mocap_defending_02']);
   function applyMocapClip(name,sourceClip){
     const cloned=sourceClip.clone();mocapSources.set(name,cloned);
@@ -244,10 +244,11 @@ if(wrap){
     finally{mocapLoading.delete(file.name)}
   }
   function loadEssentialMocap(){
-    window.FOOTBALLINO_MOCAP_STATUS={loaded:0,failed:[],total:mocapFiles.length,ready:false};
+    window.FOOTBALLINO_MOCAP_STATUS={loaded:0,failed:[],total:mocapFiles.length,ready:false,pendingAssets:!window.FOOTBALLINO_MOCAP_ASSETS_READY};
+    if(!window.FOOTBALLINO_MOCAP_ASSETS_READY)return;
     (async()=>{for(const file of mocapFiles){if(disposed)break;if(essentialMocap.has(file.name))await loadMocapClip(file)}})();
   }
-  function updateAnimationPackStatus(){const loaded=externalAnimationSources.size,retargeted=retargetedAnimationNames.size;window.FOOTBALLINO_ANIMATION_PACK_STATUS={loaded,retargeted,total:externalMotionFiles.length+mocapFiles.length,ready:loaded===externalMotionFiles.length&&mocapSources.size===mocapFiles.length};window.FOOTBALLINO_MOCAP_STATUS=window.FOOTBALLINO_MOCAP_STATUS||{loaded:mocapSources.size,failed:[...mocapFailed],total:mocapFiles.length,ready:false};}
+  function updateAnimationPackStatus(){const loaded=externalAnimationSources.size,retargeted=retargetedAnimationNames.size;window.FOOTBALLINO_ANIMATION_PACK_STATUS={loaded,retargeted,total:externalMotionFiles.length,ready:loaded===externalMotionFiles.length&&retargetedAnimationNames.size>=externalMotionFiles.length};window.FOOTBALLINO_MOCAP_STATUS=window.FOOTBALLINO_MOCAP_STATUS||{loaded:mocapSources.size,failed:[...mocapFailed],total:mocapFiles.length,ready:false};}
   function loadExternalMotionPack(){
     updateAnimationPackStatus();
     externalMotionFiles.forEach(file=>gltfLoader.load(file.path,gltf=>{
