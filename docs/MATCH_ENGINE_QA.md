@@ -15,7 +15,7 @@ The UE5 FBX runtime loader and normalized bone-name retargeter are wired into `m
 
 ## League scheduling correction
 
-The 10-club round-robin generator creates 9 rounds and 45 fixtures. A deterministic home/away assignment based on the shuffled draw order now ensures each club receives four or five home fixtures and four or five away fixtures. The round-robin simulation was checked for 45 unique pairings, five fixtures per round, no self-play and balanced home/away counts. The production database currently has only three real clubs, so a full live 10-club fixture generation was not run against production data.
+The 10-club round-robin generator creates 9 rounds and 45 fixtures. A deterministic home/away assignment based on the shuffled draw order now ensures each club receives four or five home fixtures and four or five away fixtures. The deterministic round-robin regression test runs 100 shuffled draws and checks 45 unique pairings, five fixtures per round, no self-play and balanced 4/5 home-away counts. The production database currently has only three real clubs, so a full live 10-club fixture generation was not run against production data.
 
 ## Public club profiles
 
@@ -37,4 +37,5 @@ The 10-club round-robin generator creates 9 rounds and 45 fixtures. A determinis
 - Database privilege check: anonymous callers cannot execute profile or Support-role RPCs; authenticated callers can.
 - Database phone unique-constraint test rejected a duplicate number.
 - Rollback-only round-robin algorithm test: 45 pairings, 9 rounds, 5 matches per round, no duplicate pairings, and 4/5 home-away matches per club.
+- Chromium smoke tests validate all 22 player actors, both sideline staff models, the level-1 stadium asset, crowd capacity and the 3D renderer diagnostics.
 - A full 10-club production fixture test remains pending because only three real clubs currently exist.
