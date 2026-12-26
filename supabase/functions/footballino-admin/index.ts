@@ -72,6 +72,21 @@ Deno.serve(async (req:Request) => {
    await audit(caller.id,banned?"user_banned":"user_unbanned",id,{});
    return reply({ok:true});
   }
+  if(action==="set_phone") {
+   const id=String(body.user_id||"");const phone=String(body.phone||"").replace(/[\\s()-]/g,"");
+   if(!/^\\+[1-9][0-9]{7,14}$/.test(phone)) return reply({error:"INVALID_PHONE_E164"},400);
+   const {data,error}=await db.auth.admin.getUserById(id);if(error||!data.user)throw new Error("USER_NOT_FOUND");
+   if(data.user.app_metadata?.role==="admin"&&id!==caller.id)throw new Error("CANNOT_CHANGE_ADMIN_PHONE");
+   const {data:existing,error:lookupError}=await db.from("profiles").select("user_id").eq("phone",phone).neq("user_id",id).maybeSingle();
+   if(lookupError)throw lookupError;if(existing) return reply({error:"PHONE_ALREADY_REGISTERED"},409);
+   const oldPhone=data.user.phone||null;
+   const {error:updateAuthError}=await db.auth.admin.updateUserById(id,{phone,phone_confirm:true,user_metadata:{...(data.user.user_metadata||{}),phone_number:phone}});
+   if(updateAuthError)throw updateAuthError;
+   const {error:updateProfileError}=await db.from("profiles").update({phone,updated_at:new Date().toISOString()}).eq("user_id",id);
+   if(updateProfileError){await db.auth.admin.updateUserById(id,{phone:oldPhone,phone_confirm:!!oldPhone,user_metadata:data.user.user_metadata||{}});throw updateProfileError;}
+   await audit(caller.id,"phone_updated",id,{old_phone:oldPhone,new_phone:phone});
+   return reply({ok:true,phone});
+  }
   if(action==="set_password") {
    const id=String(body.user_id||""); const password=String(body.password||"");
    if(password.length<10||password.length>128) return reply({error:"PASSWORD_LENGTH"},400);
