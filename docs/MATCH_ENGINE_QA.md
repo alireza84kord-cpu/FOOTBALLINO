@@ -50,3 +50,18 @@ The 10-club round-robin generator creates 9 rounds and 45 fixtures. A determinis
 - Rollback-only round-robin algorithm test: 45 pairings, 9 rounds, 5 matches per round, no duplicate pairings, and 4/5 home-away matches per club.
 - Chromium smoke tests validate all 22 player actors, both sideline staff models, the level-1 stadium asset, crowd capacity and the 3D renderer diagnostics.
 - A full 10-club production fixture test remains pending because only three real clubs currently exist.
+
+
+## Match engine consistency upgrade — 2026-12-27
+
+- Server match engine version is now `footballino-server-1.6`.
+- Shot totals, shots on target, goals and goalkeeper saves are now derived from the same official event list used by the 3D replay and report. Goals count as shots and shots on target; every non-goal on-target shot emits one matching goalkeeper-save event.
+- A server-side integrity assertion rejects a match result if event-derived goals, shots, on-target shots or saves do not equal the report totals.
+- The match report's persisted shot and on-target values are sourced from the validated event counts, not a second independent random calculation.
+- The 3D scene continues to consume server-authored event positions and event identities for its official replay. The local 2D interactive simulator is still a separate presentation/sandbox path and must not be mistaken for the authoritative league simulation.
+- CI now type-checks `supabase/functions/footballino-match-engine/index.ts` with Deno in addition to the existing Edge Functions.
+
+### Remaining verification
+- Await the GitHub Actions run for the commit that includes these changes; do not mark it passed while queued/running.
+- Browser replay QA must confirm every official goal, shot, save and card maps to the correct player/team and timeline.
+- Real Android device QA and FBX skeleton retargeting remain separate from static/type checks.
