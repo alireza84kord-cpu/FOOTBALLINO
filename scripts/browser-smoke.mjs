@@ -19,6 +19,10 @@ const divisionRows=[
 ];
 const seasonRows=divisionRows.map((d,i)=>({id:'s'+(i+1),division_id:d.id,season_no:1,status:'running'}));
 const entryRows=Array.from({length:9},(_,i)=>({id:'e'+i,season_id:'s4',division_id:'d3a',club_id:'club-'+i,owner_id:'owner-'+i,entry_status:'active',points:18-i,played:9,wins:5,draws:3,losses:1,goals_for:15-i,goals_against:6,final_rank:i+1,promoted:false,relegated:false}));
+const playerTotals=[
+ {season_id:'s4',division_id:'d3a',club_id:'club-0',player_id:'p-scorer',player_name:'گلزن آزمایشی',club_name:'باشگاه آزمایشی 1',goals:4,assists:1,appearances:9},
+ {season_id:'s4',division_id:'d3a',club_id:'club-1',player_id:'p-assist',player_name:'پاسور آزمایشی',club_name:'باشگاه آزمایشی 2',goals:1,assists:3,appearances:8}
+];
 const fixtureRows=[
  {id:'fx1',season_id:'s4',division_id:'d3a',round_no:1,home_club_id:'club-0',away_club_id:'club-1',kickoff_at:'2026-12-27T15:00:00Z',status:'played',home_goals:2,away_goals:1,played_at:'2026-12-20T15:00:00Z'},
  {id:'fx2',season_id:'s4',division_id:'d3a',round_no:2,home_club_id:'club-2',away_club_id:'club-3',kickoff_at:'2026-12-28T15:00:00Z',status:'scheduled'}
@@ -45,7 +49,7 @@ async function mockSupabase(page){
   if(path==='/rest/v1/league_seasons')return json(seasonRows);
   if(path==='/rest/v1/league_entries')return json(entryRows);
   if(path==='/rest/v1/league_fixtures')return json(fixtureRows);
-  if(path==='/rest/v1/league_player_season_totals')return json([]);
+  if(path==='/rest/v1/league_player_season_totals')return json(playerTotals);
   if(path==='/rest/v1/cup_competitions'||path==='/rest/v1/cup_fixtures'||path==='/rest/v1/alliances'||path==='/rest/v1/alliance_members')return json([]);
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
@@ -172,6 +176,9 @@ try{
  assert.equal(await page.locator('#join-league').count(),0,'League entry must not require a manual request');
  assert.ok((await page.locator('#footballino-comp-body').innerText()).includes('به‌صورت خودکار'),'The competition hub should explain automatic league enrollment');
  assert.ok(await page.locator('#footballino-comp-body .comp-fixture').count()>=2,'Played and upcoming league fixtures should render');
+ const leagueText=await page.locator('#footballino-comp-body').innerText();
+ assert.ok(leagueText.includes('جدول گلزنان')&&leagueText.includes('جدول پاس گل'),'Both player leaderboards should render');
+ assert.ok(leagueText.includes('گلزن آزمایشی')&&leagueText.includes('پاسور آزمایشی'),'Server player totals should populate the leaderboards');
  const bootState=await page.evaluate(()=>({ready:window.FOOTBALLINO_3D_READY===true,diagnostics:window.FOOTBALLINO_3D_DIAGNOSTICS?.(),mocap:window.FOOTBALLINO_MOCAP_STATUS}));
  assert.equal(bootState.ready,true,'3D scene boot marker missing; diagnostics='+JSON.stringify(bootState)+'; errors='+errors.join(' | '));
  const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
