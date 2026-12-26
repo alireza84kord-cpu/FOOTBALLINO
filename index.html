@@ -1,126 +1,250 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a2b">
-  <link rel="icon" href="data:,">
-  <title>فوتبالینو | مدیریت باشگاه</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="match-views.css">
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head>
-<body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.body.classList.add("view-"+footballinoView);document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";addEventListener("DOMContentLoaded",()=>{const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
-  <script type="module" src="auth-guard.js"></script>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
-    <div class="top-actions"><a class="messages-top-link" href="messages.html">✉ پیام‌ها</a><span class="header-wallet"><b id="headerCoins">—</b> 🪙 <b id="headerDiamonds">—</b> 💎</span><a class="admin-top-link" data-admin-link href="admin.html" hidden>پنل مدیریت</a><span class="online"><i></i> سرور آزمایشی</span><button class="avatar" aria-label="پروفایل">A</button></div>
-  </header>
-  <main class="shell">
-    <aside class="sidebar">
-      <div class="club-card"><div class="club-logo">FC</div><div><b>باشگاه من</b><small>تیم تازه‌تأسیس</small></div><span class="level">سطح ۱</span></div>
-      <nav>
-        <a class="active" href="#match">▣ <span>مسابقه زنده</span></a>
-        <a href="#squad">♟ <span>بازیکنان و پست‌ها</span></a>
-        <a href="#tactics">⚙ <span>تاکتیک‌ها</span></a>
-        <a href="#footballino-competition-hub">♜ <span>لیگ و جام‌ها</span></a>
-        <a href="#social-hub">♧ <span>اجتماعی</span></a>
-        <a href="messages.html">✉ <span>پیام‌ها</span></a>
-        <a href="admin.html" data-admin-link hidden>⚙ <span>پنل مدیریت</span></a>
-      </nav>
-      <div class="sidebar-note"><b>فوتبالینو آنلاین</b><p>اطلاعات باشگاه، کیف پول، نقل‌وانتقالات، رقابت‌ها و گفت‌وگوی عمومی از سرور دریافت و ذخیره می‌شوند.</p></div>
-    </aside>
-    <section class="content">
-      <div class="page-heading"><div><p class="eyebrow">مرکز مسابقات</p><h1>مسابقه زنده</h1><p class="muted">کنترل جریان بازی و تصمیم‌های تاکتیکی</p></div><span class="live-pill"><i></i> LIVE MATCH</span></div>
-      <section class="match-panel" id="match">
-        <div class="scoreboard">
-          <div class="team"><div class="team-badge home">FC</div><b>فوتبالینو</b><small>میزبان</small></div>
-          <div class="score"><strong id="homeScore">0</strong><span>:</span><strong id="awayScore">0</strong><small id="clock">00:00</small></div>
-          <div class="team"><div class="team-badge away">UT</div><b>یونایتد</b><small>میهمان</small></div>
-        </div>
-        <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان را روی زمین بکش و آزادانه در هر نقطه قرار بده</div><div class="camera-tools"><button id="zoomOut3d" type="button" aria-label="عقب بردن دوربین">−</button><button id="zoomIn3d" type="button" aria-label="نزدیک کردن دوربین">+</button><button id="replayGoal3d" type="button" disabled>▶ بازپخش گل</button><button id="reportMatchIssue" type="button">گزارش مشکل مسابقه</button></div><div class="replay-label" id="replayLabel">بازپخش آهسته</div></div>
-        <div class="match-controls system-match-controls"><span class="system-match-badge">● مسابقه سیستمی</span><p id="scheduledMatchStatus" role="status">در انتظار برنامه رسمی مسابقات؛ زمان و سرعت بازی توسط سیستم تعیین می‌شود.</p><a class="match-page-link" href="match-center.html">تماشای مسابقه در صفحه اختصاصی ↗</a><a class="match-page-link" href="formation.html">ویرایش چینش تیم</a><button type="button" class="match-page-link" id="saveFormationButton">ذخیره ترکیب</button></div>
-      </section>
-      <section class="panel squad-panel" id="squad"><div class="panel-title"><div><h2>فهرست بازیکنان و پست تخصصی</h2><p>آرایش کاملاً آزاد است؛ بازیکنان را روی زمین بکش. هر بازیکن خارج از منطقه پست تخصصی خودش با دقیقاً ۵۰٪ قدرت بازی می‌کند.</p></div><span class="panel-icon">♟</span></div><div class="squad-grid" id="squadList"></div><p class="hint">برای چیدمان آزاد، بازیکنان را مستقیماً روی زمین لمس کن و بکش. جای بازیکنان ذخیره می‌شود؛ انتخاب پست تخصصی از این فهرست انجام می‌شود.</p></section>
-      <section class="visual-hub" id="club-world">
-        <div class="hub-heading"><div><p class="eyebrow">مدیریت باشگاه</p><h2>دنیای باشگاه فوتبالینو</h2><p>بخش‌های اصلی باشگاه در یک نمای حرفه‌ای</p></div><span class="hub-live">CLUB HQ</span></div>
-        <div class="hub-grid">
-          <article class="hub-card transfer-card" id="transfers"><div class="hub-art"><span class="art-orb">⇄</span><span class="art-tag">TRANSFER MARKET</span><div class="art-lines"></div></div><div class="hub-copy"><span class="hub-kicker">بازار بازیکنان</span><h3>نقل‌وانتقالات</h3><p>جست‌وجوی استعدادها، مذاکره با بازیکنان و مدیریت پیشنهادها.</p><div class="hub-stats"><span><b>بازار</b><small>استعدادیابی</small></span><span><b>قرارداد</b><small>مذاکره</small></span></div></div></article>
-          <article class="hub-card medical-card" id="medical"><div class="hub-art"><span class="art-orb">✚</span><span class="art-tag">MEDICAL CENTER</span><div class="medical-pulse"></div></div><div class="hub-copy"><span class="hub-kicker">سلامت تیم</span><h3>پزشکی و ریکاوری</h3><p>بررسی مصدومیت، وضعیت آمادگی، درمان و بازگشت بازیکنان.</p><div class="hub-stats"><span><b>درمان</b><small>مصدومیت</small></span><span><b>ریکاوری</b><small>آمادگی</small></span></div></div></article>
-          <article class="hub-card stadium-card" id="stadium"><div class="hub-art"><span class="art-orb">⌂</span><span class="art-tag">HOME STADIUM · 9 TIERS</span><div class="stadium-bowl"></div></div><div class="hub-copy"><span class="hub-kicker">ورزشگاه خانگی باشگاه</span><h3>انتخاب و ارتقای ورزشگاه</h3><p id="stadiumTierDescription">ورزشگاه سطح ۱ · زمین محلی</p><label class="stadium-select-label" for="stadiumTier">سطح ورزشگاه میزبان</label><select id="stadiumTier" class="stadium-select"><option value="1">۱ · زمین محلی</option><option value="2">۲ · ورزشگاه شهری</option><option value="3">۳ · ورزشگاه منطقه‌ای</option><option value="4">۴ · ورزشگاه استاندارد</option><option value="5">۵ · ورزشگاه حرفه‌ای</option><option value="6">۶ · ورزشگاه بزرگ</option><option value="7">۷ · ورزشگاه ممتاز</option><option value="8">۸ · ورزشگاه بین‌المللی</option><option value="9">۹ · ورزشگاه افسانه‌ای</option></select><div class="stadium-price-box"><div class="wallet-line"><span>موجودی سکه: <b id="walletCoins">۱۰۰٬۰۰۰</b></span><span>موجودی الماس: <b id="walletDiamonds">۱۰۰</b></span></div><label for="stadiumCurrency">واحد پرداخت ارتقا</label><select id="stadiumCurrency" class="stadium-select"><option value="coins">سکه</option><option value="diamonds">الماس</option></select><p id="stadiumPricePreview">قیمت ارتقا در اینجا نمایش داده می‌شود.</p><button type="button" class="primary stadium-buy" id="buyStadiumBtn">خرید و ارتقای ورزشگاه</button><p id="stadiumPurchaseMessage" role="status"></p></div><div class="stadium-fans-control"><label for="homeFans">تعداد هواداران باشگاه</label><input id="homeFans" type="range" min="0" max="250000" step="1000" value="12000"><div class="fans-numbers"><b id="homeFansValue">۱۲٬۰۰۰</b><small>هوادار ثبت‌شده</small></div><div class="fans-numbers"><b id="homeAttendance">۵٬۰۰۰</b><small>حضور تخمینی در ورزشگاه (بدون درآمد بلیت)</small></div></div><div class="hub-stats"><span><b id="stadiumCapacity">۵٬۰۰۰</b><small>ظرفیت ورزشگاه</small></span><span><b id="stadiumBonus">+۱٪</b><small>قدرت اضافه میزبان</small></span></div></div></article>
-          <article class="hub-card training-card" id="training"><div class="hub-art"><span class="art-orb">⚡</span><span class="art-tag">TRAINING GROUND</span><div class="training-pitch"></div></div><div class="hub-copy"><span class="hub-kicker">پیشرفت بازیکنان</span><h3>تمرین و آکادمی</h3><p>برنامه تمرینی، رشد مهارت‌ها، تمرین گروهی و پرورش استعدادها.</p><div class="hub-stats"><span><b>تمرین</b><small>مهارت</small></span><span><b>آکادمی</b><small>استعداد</small></span></div></div></article>
-        </div>
-        <p class="hub-note">اطلاعات باشگاه، کیف پول، بازار، تمرین و پزشکی از سرور خوانده می‌شود. خریدها سمت سرور اعتبارسنجی می‌شوند.</p>
-<section class="live-ops-grid"><article class="panel live-ops-panel"><div class="panel-title"><div><h2>ترکیب کامل باشگاه</h2><p>۲۲ بازیکن ذخیره‌شده روی سرور و ارزش تخمینی هر بازیکن</p></div></div><div id="cloudRoster" class="cloud-roster">در حال بارگذاری بازیکنان…</div></article><article class="panel live-ops-panel"><div class="panel-title"><div><h2>تاریخچه کیف پول</h2><p>تراکنش‌های ثبت‌شده و قابل پیگیری</p></div></div><div id="walletHistory" class="wallet-history">در حال بارگذاری تراکنش‌ها…</div></article></section>
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:4173';
+const supabaseHost='https://xunqpvhrpsfovfhhrotr.supabase.co';
+const now=Math.floor(Date.now()/1000);
+const user={id:'11111111-1111-4111-8111-111111111111',aud:'authenticated',role:'authenticated',phone:'+989121234567',app_metadata:{provider:'phone',providers:['phone'],role:'admin'},user_metadata:{full_name:'آزمایش کاربر'},created_at:new Date().toISOString()};
+const jwt='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImV4cCI6MTk5OTk5OTk5OSwiaWF0IjoxNzAwMDAwMDAwLCJhcHBfbWV0YWRhdGEiOnsicHJvdmlkZXIiOiJwaG9uZSIsInByb3ZpZGVycyI6WyJwaG9uZSJdLCJyb2xlIjoiYWRtaW4ifX0.mG096x9YDcLWuNvaDriTJA1v1-D_mXAEqgu0uTuV1nI';
+const session={access_token:jwt,token_type:'bearer',expires_in:7200,expires_at:now+7200,refresh_token:Buffer.from('footballino-refresh-token').toString('base64url'),user};
+const club={id:'22222222-2222-4222-8222-222222222222',owner_id:user.id,name:'فوتبالینو تست',supporters:12000,stadium_level:1};
+const wallet={user_id:user.id,coins:100000,diamonds:100};
+const divisionRows=[
+ {id:'d1',name:'لیگ برتر',tier:1,club_limit:10,promotion_slots:0,relegation_slots:4,is_active:true},
+ {id:'d2a',name:'لیگ دسته یک - گروه الف',tier:2,club_limit:10,promotion_slots:2,relegation_slots:4,is_active:true},
+ {id:'d2b',name:'لیگ دسته یک - گروه ب',tier:2,club_limit:10,promotion_slots:2,relegation_slots:4,is_active:true},
+ {id:'d3a',name:'لیگ دسته دو - گروه الف',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3b',name:'لیگ دسته دو - گروه ب',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3c',name:'لیگ دسته دو - گروه ج',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true},
+ {id:'d3d',name:'لیگ دسته دو - گروه د',tier:3,club_limit:10,promotion_slots:2,relegation_slots:0,is_active:true}
+];
+const seasonRows=divisionRows.map((d,i)=>({id:'s'+(i+1),division_id:d.id,season_no:1,status:'running'}));
+const entryRows=Array.from({length:9},(_,i)=>({id:'e'+i,season_id:'s4',division_id:'d3a',club_id:'club-'+i,owner_id:'owner-'+i,entry_status:'active',points:18-i,played:9,wins:5,draws:3,losses:1,goals_for:15-i,goals_against:6,final_rank:i+1,promoted:false,relegated:false}));
+const fixtureRows=[
+ {id:'fx1',season_id:'s4',division_id:'d3a',round_no:1,home_club_id:'club-0',away_club_id:'club-1',kickoff_at:'2026-12-27T15:00:00Z',status:'played',home_goals:2,away_goals:1,played_at:'2026-12-20T15:00:00Z'},
+ {id:'fx2',season_id:'s4',division_id:'d3a',round_no:2,home_club_id:'club-2',away_club_id:'club-3',kickoff_at:'2026-12-28T15:00:00Z',status:'scheduled'}
+];
+const prices=Array.from({length:9},(_,i)=>({level:i+1,coins:[0,25000,60000,120000,220000,350000,520000,750000,1000000][i],diamonds:[0,10,20,35,60,90,130,180,250][i]}));
+const config={id:'global',player_base_price:2500,rating_exponent:2.15,prime_age:27,age_penalty_percent:1.8,potential_premium_percent:30,minimum_price:250};
+const roles=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','GK','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT','ATT'];
+const players=Array.from({length:22},(_,i)=>({id:'33333333-3333-4333-8333-'+String(i+1).padStart(12,'0'),club_id:club.id,full_name:'بازیکن آزمایشی '+(i+1),shirt_number:i+1,role:roles[i],overall:60+i%15,age:19+i%10,potential:70+i%20,speed:55+i%10,passing:58+i%10,shooting:54+i%12,dribbling:56+i%10,defending:52+i%12,goalkeeping:i<1?70:10,stamina:100}));
+const state={club:{...club},wallet:{...wallet},prices:prices.map(x=>({...x})),config:{...config},stadiumRpcCalled:false,stadiumRpcArgs:null,competitionJoinCalled:false};
+players[1].stamina=65;players[1].injury_until=new Date(Date.now()+86400000).toISOString();
+async function mockSupabase(page){
+ await page.route(supabaseHost+'/**',async route=>{
+  const u=new URL(route.request().url()),path=u.pathname,method=route.request().method();
+  const json=(body,status=200)=>route.fulfill({status,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, prefer, range, accept-profile, content-profile, x-supabase-api-version','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Expose-Headers':'content-range, x-supabase-api-version'},contentType:'application/json',body:JSON.stringify(body)});
+  if(method==='OPTIONS')return route.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, prefer, range, accept-profile, content-profile, x-supabase-api-version','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS'}});
+  if(path==='/auth/v1/user')return json(user);
+  if(path==='/functions/v1/username-login'){const body=route.request().postDataJSON();if(body.password==='WrongPass123!')return json({error:'نام کاربری یا رمز عبور اشتباه است.'},401);return json({session});}
+  if(path==='/functions/v1/username-signup'){const body=route.request().postDataJSON();state.signupPayload=body;if(body.club_name==='English Club')return json({error:'INVALID_CLUB_NAME'},400);if(body.username==='qa_existing')return json({error:'USERNAME_TAKEN'},409);if(body.phone==='+989121234568')return json({error:'PHONE_TAKEN'},409);if(body.password==='short1')return json({error:'INVALID_PASSWORD'},400);return json({session,user_id:user.id},201);}
+  if(path==='/rest/v1/profiles')return json({user_id:user.id,username:'support',account_status:'active'});
+  if(path==='/rest/v1/app_settings')return json({support_contact_url:'https://support.example.test/contact',support_contact_label:'ارتباط با پشتیبانی'});
+  if(path==='/rest/v1/wallets')return json(state.wallet);
+  if(path==='/rest/v1/clubs')return json(u.searchParams.get('status')==='eq.active'?[state.club,...Array.from({length:9},(_,i)=>({id:'club-'+i,name:'باشگاه آزمایشی '+(i+1),status:'active'}))]:state.club);
+  if(path==='/rest/v1/league_divisions')return json(divisionRows);
+  if(path==='/rest/v1/league_seasons')return json(seasonRows);
+  if(path==='/rest/v1/league_entries')return json(entryRows);
+  if(path==='/rest/v1/league_fixtures')return json(fixtureRows);
+  if(path==='/rest/v1/cup_competitions'||path==='/rest/v1/cup_fixtures'||path==='/rest/v1/alliances'||path==='/rest/v1/alliance_members')return json([]);
+  if(path==='/rest/v1/stadium_prices')return json(state.prices);
+  if(path==='/rest/v1/economy_config')return json(state.config);
+  if(path==='/rest/v1/players')return json(players);
+  if(path==='/rest/v1/market_listings')return json([]);
+  if(path==='/rest/v1/wallet_transactions')return json([]);
+  if(path==='/rest/v1/rpc/footballino_purchase_stadium'){
+   const a=route.request().postDataJSON();state.stadiumRpcCalled=true;state.stadiumRpcArgs=a;const p=state.prices[a.p_target_level-1];
+   if(a.p_target_level!==state.club.stadium_level+1)return json({message:'INVALID_STADIUM_LEVEL'},400);
+   const cost=p[a.p_currency];if(state.wallet[a.p_currency]<cost)return json({message:'INSUFFICIENT_FUNDS'},400);
+   state.wallet[a.p_currency]-=cost;state.club.stadium_level=a.p_target_level;
+   return json({ok:true,level:state.club.stadium_level,currency:a.p_currency,price:cost,coins:state.wallet.coins,diamonds:state.wallet.diamonds});
+  }
+  if(path==='/rest/v1/rpc/footballino_admin_update_economy'){
+   const a=route.request().postDataJSON();state.prices=a.p_stadium_prices.map((x,i)=>({level:i+1,...x}));state.config={...state.config,player_base_price:a.p_player_base_price,rating_exponent:a.p_rating_exponent,prime_age:a.p_prime_age,age_penalty_percent:a.p_age_penalty_percent,potential_premium_percent:a.p_potential_premium_percent,minimum_price:a.p_minimum_price};return json(true);
+  }
+  if(path==='/rest/v1/rpc/footballino_join_league'){state.competitionJoinCalled=true;return json({ok:true,division_id:'d3a',tier:3});}
+  if(path.startsWith('/rest/v1/rpc/'))return json({ok:true});
+  return json({},200);
+ });
+}
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']});
+const errors=[];
+try{
+ const authPage=await browser.newPage({viewport:{width:390,height:844}});
+ authPage.on('pageerror',e=>errors.push('auth: '+e.message));
+ authPage.on('console',m=>{if(m.type()==='error')errors.push('auth console: '+m.text())});
+ authPage.on('response',r=>{if(r.status()>=400)errors.push('auth HTTP '+r.status()+' '+r.url())});
+ await mockSupabase(authPage);
+ await authPage.goto(base+'/auth.html',{waitUntil:'commit'});
+ await authPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await authPage.setViewportSize({width:320,height:760});
+ assert.equal(await authPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Auth page must not overflow on narrow mobile');
+ await authPage.setViewportSize({width:390,height:844});
+ assert.equal(await authPage.title(),'ورود و ثبت‌نام | فوتبالینو');
+ assert.equal(await authPage.locator('#loginUsername').count(),1,'Username field missing');
+ assert.equal(await authPage.locator('#loginPassword').count(),1,'Password field missing');
+ await authPage.locator('#loginSubmit').click();
+ assert.match(await authPage.locator('#authStatus').textContent(),/نام کاربری/,'Empty login form should show validation');
+ await authPage.locator('#loginPassword').fill('HiddenPass123!');
+ await authPage.locator('[data-toggle="loginPassword"]').click();
+ assert.equal(await authPage.locator('#loginPassword').getAttribute('type'),'text','Password visibility toggle failed');
+ await authPage.locator('[data-toggle="loginPassword"]').click();
+ assert.equal(await authPage.locator('#loginPassword').getAttribute('type'),'password','Password hide toggle failed');
+ await authPage.locator('#forgotPassword').click();
+ await authPage.locator('#supportLink').waitFor({state:'visible',timeout:5000});
+ assert.equal(await authPage.locator('#supportLink').isVisible(),true,'Support link must come from admin settings');
+ assert.equal(await authPage.locator('#supportLink').getAttribute('href'),'https://support.example.test/contact');
+ await authPage.locator('#backToLogin').click();
+ await authPage.locator('#loginUsername').fill('qa_footballino');
+ await authPage.locator('#loginPassword').fill('WrongPass123!');
+ await authPage.locator('#loginSubmit').click();
+ await authPage.waitForTimeout(150);
+ assert.equal(await authPage.locator('#authStatus').textContent(),'نام کاربری یا رمز عبور اشتباه است.','Invalid login must use generic error');
+ errors.length=0;
+ await authPage.locator('#loginPassword').fill('CorrectPass123!');
+ await authPage.locator('#loginSubmit').click();
+ try{await authPage.waitForURL('**/index.html',{timeout:7000,waitUntil:'commit'})}catch{throw new Error('Username login did not redirect. Status: '+await authPage.locator('#authStatus').textContent()+'; diagnostics: '+errors.join(' | '))}
+ assert.match(authPage.url(),/index\.html$/,'Username/password login must enter the game');
+ await authPage.goto(base+'/index.html',{waitUntil:'commit'});
+ await authPage.waitForTimeout(300);
+ assert.match(authPage.url(),/index\.html$/,'Persisted session must survive a browser reload');
+ await authPage.close();
 
-<section class="panel live-ops-panel" id="market-panel"><div class="panel-title"><div><h2>بازار نقل‌وانتقالات</h2><p>قیمت خودکار بر اساس قدرت، سن و پتانسیل · مالیات فروش ۵٪ · حداقل ۱۷ بازیکن در باشگاه</p></div><span class="panel-icon">⇄</span></div><div class="market-create"><label>بازیکن خودت<select id="marketPlayer"></select></label><label class="market-auto-price">قیمت‌گذاری خودکار<output id="marketPricePreview">بر اساس قدرت، سن و پتانسیل بازیکن</output></label><label>واحد<select id="marketCurrency"><option value="coins">سکه</option></select></label><button class="primary" id="marketListBtn">ثبت آگهی فروش</button></div><p id="marketStatus" role="status"></p><div class="market-filters" aria-label="فیلترهای بازار">
-<label>جست‌وجوی نام بازیکن<input id="marketSearch" type="search" placeholder="نام بازیکن…"></label>
-<label>پست تخصصی<select id="marketRole"><option value="">همه پست‌ها</option><option value="GK">دروازه‌بان</option><option value="DEF">مدافع</option><option value="MID">هافبک</option><option value="ATT">مهاجم</option></select></label>
-<label>حداقل قدرت<input id="marketMinOverall" type="number" min="1" max="100" placeholder="مثلاً ۷۰"></label>
-<label>حداکثر قیمت (سکه)<input id="marketMaxPrice" type="number" min="1" placeholder="بدون محدودیت"></label>
-<label>حداقل سن<input id="marketMinAge" type="number" min="15" max="45" placeholder="—"></label>
-<label>حداکثر سن<input id="marketMaxAge" type="number" min="15" max="45" placeholder="—"></label>
-<label>حداقل پتانسیل<input id="marketMinPotential" type="number" min="1" max="100" placeholder="—"></label>
-<label>مرتب‌سازی<select id="marketSort"><option value="newest">جدیدترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="overall_desc">بالاترین قدرت</option></select></label>
-</div><p id="marketFilterCount" class="muted" aria-live="polite"></p>
-<div id="marketListings" class="market-listings">در حال بارگذاری بازار…</div></section>
-<section class="live-ops-grid"><article class="panel live-ops-panel" id="training-panel"><div class="panel-title"><div><h2>تمرین بازیکنان</h2><p>تمرین روزانه و افزایش مهارت</p></div></div><label>بازیکن<select id="trainingPlayer"></select></label><label>مهارت<select id="trainingSkill"><option value="speed">سرعت</option><option value="passing">پاس</option><option value="shooting">شوت</option><option value="dribbling">دریبل</option><option value="defending">دفاع</option><option value="goalkeeping">دروازه‌بانی</option></select></label><button class="primary" id="trainingBtn">شروع تمرین · ۵۰۰ سکه</button><p id="trainingStatus" role="status"></p></article>
-<article class="panel live-ops-panel" id="medical-panel"><div class="panel-title"><div><h2>مرکز پزشکی</h2><p>درمان و بازگشت بازیکن به ترکیب</p></div></div><label>بازیکن<select id="medicalPlayer"></select></label><button class="primary" id="medicalBtn">درمان مصدوم · ۱٬۲۰۰ سکه</button><button type="button" id="recoveryBtn" class="auth-secondary">ریکاوری استقامت · ۲۵۰ سکه</button><p id="medicalStatus" role="status"></p></article></section>
-<p id="cloudStatus" role="status" class="cloud-status"></p>
-      </section>
-      <section class="panel substitution-panel" id="substitutionPanel"><div class="panel-title"><div><h2>مدیریت تعویض‌ها</h2><p>حداکثر ۵ تعویض؛ فقط بازیکن هم‌پست جایگزین می‌شود.</p></div><span class="panel-icon">⇄</span></div><div class="substitution-controls"><label>بازیکن خارج‌شونده<select id="subOut"><option value="">انتخاب بازیکن</option></select></label><label>بازیکن ذخیره<select id="subIn"><option value="">انتخاب ذخیره هم‌پست</option></select></label><button type="button" class="primary" id="applySubstitution">ثبت تعویض</button></div><p id="substitutionStatus" role="status"></p></section>
-      <section class="panel campaign-player-panel" id="player-campaigns"><div class="panel-title"><div><h2>مأموریت‌ها و چالش‌های باشگاه</h2><p>پیشرفت از عملکرد واقعی باشگاه محاسبه می‌شود؛ پاداش فقط یک‌بار قابل دریافت است.</p></div><span class="panel-icon">✦</span></div><div id="playerCampaignList" class="player-campaign-list">در حال بارگذاری مأموریت‌ها…</div></section>
-      <section class="panel social-hub" id="social-hub">
-        <div class="panel-title"><div><p class="eyebrow">جامعه فوتبالینو</p><h2>اجتماعی باشگاه‌ها</h2><p>پست‌ها، دیدگاه‌ها و دنبال‌کردن باشگاه‌های دیگر</p></div><span class="panel-icon">♧</span></div>
-        <form id="socialPostForm" class="social-compose"><label for="socialPostBody">پست جدید</label><textarea id="socialPostBody" maxlength="600" rows="3" placeholder="از اتفاقات باشگاهت بگو…" required></textarea><label class="social-media-picker" for="socialPostMedia">＋ افزودن عکس یا ویدئو<input id="socialPostMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><div id="socialMediaPreview" class="social-media-preview"></div><div class="social-compose-foot"><small>حداکثر ۶۰۰ نویسه · عکس یا ویدئوی حداکثر ۵۰ مگابایت</small><button class="primary" type="submit">انتشار پست</button></div></form>
-        <div class="social-feed-head"><b>آخرین پست‌های جامعه</b><button type="button" class="auth-secondary" id="socialRefresh">به‌روزرسانی</button></div>
-        <div id="socialFeed" class="social-feed" aria-live="polite"><p class="muted">در حال بارگذاری پست‌ها…</p></div>
-        <p id="socialStatus" class="cloud-status" role="status"></p>
-      </section>
-      <section class="panel public-chat-panel" id="public-chat">
-        <div class="panel-title"><div><p class="eyebrow">ارتباط زنده جامعه</p><h2>گپ عمومی فوتبالینو</h2><p>گفت‌وگوی کوتاه میان مدیران باشگاه‌ها</p></div><span class="panel-icon">💬</span></div>
-        <div id="publicChatMessages" class="public-chat-messages" aria-live="polite"><p class="muted">در حال اتصال به گپ عمومی…</p></div>
-        <form id="publicChatForm" class="public-chat-compose"><input id="publicChatInput" maxlength="500" required placeholder="پیامت را بنویس…"><button class="primary" type="submit">ارسال</button></form>
-        <p id="publicChatStatus" class="cloud-status" role="status"></p>
-      </section>
-      <div class="lower-grid">
-        <section class="panel" id="tactics"><div class="panel-title"><div><h2>دستور تاکتیکی</h2><p>تغییر رویکرد تیم در جریان مسابقه</p></div><span class="panel-icon">⌘</span></div>
-          <div class="tactics">
-            <button class="tactic selected" data-tactic="balanced"><b>⚖</b><span>متعادل</span></button>
-            <button class="tactic" data-tactic="attack"><b>↗</b><span>هجومی</span></button>
-            <button class="tactic" data-tactic="defend"><b>⬇</b><span>دفاعی</span></button>
-            <button class="tactic" data-tactic="press"><b>⚡</b><span>پرس شدید</span></button>
-          </div><p class="hint" id="tacticHint">تیم با حفظ تعادل بین حمله و دفاع بازی می‌کند.</p>
-        </section>
-        <section class="panel" id="events-panel"><div class="panel-title"><div><h2>گزارش مسابقه</h2><p>اتفاقات مهم بازی</p></div><span class="panel-icon">≡</span></div><div class="events" id="events"><p class="empty">هنوز مسابقه‌ای شروع نشده است.</p></div></section>
-      </div>
-      <footer>FOOTBALLINO · نسخه آنلاین</footer>
-    </section>
-  </main>
-  <script src="economy.js"></script>
-  <script src="match.js"></script>
-  <script src="substitution-ui.js"></script>
-  <script type="module" src="match3d.js"></script>
-  <script type="module" src="cloud-game.js"></script>
-  <script type="module" src="competition-hub.js"></script>
-  <script type="module" src="social.js"></script>
-  <script type="module" src="public-chat.js"></script>
-  <script type="module" src="match-report.js"></script>
-  <script type="module" src="formation-save.js"></script>
-  <nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
-    <button type="button" data-bottom-nav="club"><span>🏟️</span><small>کلاب من</small></button>
-    <button type="button" data-bottom-nav="league"><span>◉</span><small>لیگ</small></button>
-    <button type="button" data-bottom-nav="social"><span>♧</span><small>اجتماعی</small></button>
-    <button type="button" data-bottom-nav="cup"><span>🏆</span><small>جام</small></button>
-    <button type="button" data-bottom-nav="alliance"><span>🛡️</span><small>اتحاد</small></button>
-  </nav>
-  <script>
-    document.querySelectorAll('[data-bottom-nav]').forEach(button=>button.addEventListener('click',()=>{
-      const key=button.dataset.bottomNav;document.querySelectorAll('[data-bottom-nav]').forEach(x=>x.classList.toggle('active',x===button));
-      const root=document.getElementById('footballino-competition-hub');
-      if(key==='club')document.getElementById('match')?.scrollIntoView({behavior:'smooth',block:'start'});
-      else if(key==='social')document.getElementById('social-hub')?.scrollIntoView({behavior:'smooth',block:'start'});
-      else if(root){const tab=key==='league'?'league':key==='cup'?'cup':'alliance';root.querySelector('[data-tab="'+tab+'"]')?.click();root.scrollIntoView({behavior:'smooth',block:'start'});}
-    }));
-  </script>
-</body>
-</html>
+ const registerPage=await browser.newPage({viewport:{width:390,height:844}});
+ registerPage.on('pageerror',e=>errors.push('register: '+e.message));
+ await mockSupabase(registerPage);
+ await registerPage.goto(base+'/auth.html',{waitUntil:'commit'});
+ await registerPage.waitForFunction(()=>window.FOOTBALLINO_AUTH_READY===true,{timeout:10000});
+ await registerPage.locator('#registerTab').click();
+ const signupFields=['#clubName','#registerUsername','#registerPassword','#phone'];
+ assert.equal(await registerPage.locator('#registerForm input').count(),4,'Registration must contain exactly four fields');
+ for(const id of signupFields)assert.equal(await registerPage.locator(id).count(),1,'Missing signup field '+id);
+ assert.equal(await registerPage.locator('#otpForm').count(),0,'SMS OTP flow must not exist');
+ await registerPage.locator('#clubName').fill('English Club');
+ await registerPage.locator('#registerUsername').fill('qa_new_user');
+ await registerPage.locator('#registerPassword').fill('StrongPass123');
+ await registerPage.locator('#phone').fill('09121234567');
+ await registerPage.locator('#registerSubmit').click();
+ assert.match(await registerPage.locator('#authStatus').textContent(),/فارسی/,'English-only club name must be rejected');
+ await registerPage.locator('#clubName').fill('باشگاه تست');
+ await registerPage.locator('#registerUsername').fill('نام‌کاربری');
+ await registerPage.locator('#registerSubmit').click();
+ assert.match(await registerPage.locator('#authStatus').textContent(),/نام کاربری باید/,'Non-English username must be rejected');
+ await registerPage.locator('#registerUsername').fill('qa_new_user');
+ await registerPage.locator('#registerPassword').fill('short1');
+ await registerPage.locator('#registerSubmit').click();
+ assert.match(await registerPage.locator('#authStatus').textContent(),/حداقل ۸/,'Short password must be rejected');
+ await registerPage.locator('#registerPassword').fill('StrongPass123');
+ await registerPage.locator('#phone').fill('12345');
+ await registerPage.locator('#registerSubmit').click();
+ assert.match(await registerPage.locator('#authStatus').textContent(),/شماره موبایل معتبر نیست/,'Invalid phone must be rejected');
+ await registerPage.locator('#phone').fill('09121234567');
+ await registerPage.locator('#registerSubmit').click();
+ await registerPage.waitForURL('**/index.html',{timeout:15000,waitUntil:'commit'});
+ assert.ok(registerPage.url().endsWith('index.html'),'Four-field no-SMS signup must create a session and enter the game');
+ assert.deepEqual(Object.keys(state.signupPayload).sort(),['club_name','password','phone','username'],'Signup must send exactly four fields');
+ assert.equal(state.signupPayload.phone,'+989121234567','Iranian mobile must normalize to E.164');
+ assert.equal(state.signupPayload.username,'qa_new_user');
+ await registerPage.close();
+ const unauth=await browser.newPage();
+ await unauth.goto(base+'/index.html',{waitUntil:'commit'});
+ await unauth.waitForURL('**/auth.html');
+ assert.match(unauth.url(),/auth\.html$/,'Unauthenticated users must be redirected to username/password login');
+ await unauth.close();
+
+ const page=await browser.newPage({viewport:{width:1365,height:900}});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url())});
+ await page.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(page);
+ await page.goto(base+'/index.html?qa=1',{waitUntil:'commit',timeout:30000});
+ await page.waitForTimeout(12000);
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('footballino:scheduled-match-start',{detail:{fixtureId:'ci-scheduled-fixture'}})));
+ await page.waitForTimeout(500);
+ assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
+ assert.equal(await page.locator('#pitch').count(),1);
+ assert.equal(await page.locator('#startBtn').count(),0,'System-scheduled matches must not expose a manual start button');
+ assert.equal(await page.locator('#squadList .player-row').count(),11);
+ assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
+ assert.equal(await page.locator('#footballino-competition-hub').count(),1,'Competition hub should mount');
+ assert.ok(await page.locator('#footballino-comp-body .comp-card').count()>=5,'League pyramid, table and fixture cards should render');
+ assert.equal(await page.locator('#join-league').count(),1,'New club should be able to join an open bottom-tier group');
+ assert.ok(await page.locator('#footballino-comp-body .comp-fixture').count()>=2,'Played and upcoming league fixtures should render');
+ await page.locator('#join-league').click();
+ await page.waitForFunction(()=>document.querySelector('#footballino-comp-message')?.textContent.includes('ثبت‌نام'));
+ assert.equal(state.competitionJoinCalled,true,'League registration must call the secure server RPC');
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
+ const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
+ assert.deepEqual(matchIntegrity,{count:22,unique:22,teams:[11,11],playersInBounds:true,ballInBounds:true},'Match must retain 22 unique players and keep every entity in bounds');
+ assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API?.probeRedCardExclusion()),{ok:true,activeOpponentCount:10,activeTeammateCount:9},'Sent-off players must be excluded from defensive and teammate AI candidate sets');
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.assertMatchIntegrity()),true,'Runtime match integrity guard failed');
+ assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.probeBoundsGuard()),{ok:true,player:{x:20,y:505},ball:{x:1000,y:0}},'Players and ball must be clamped to the pitch boundaries');
+
+ await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
+ assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
+  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
+ assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
+ assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
+ assert.equal(await page.locator('#marketListings').count(),1);
+ assert.equal(await page.locator('a[href="match-center.html"]').count(),1,'Dedicated match page link missing');
+ assert.equal(await page.locator('a[href="formation.html"]').count(),1,'Dedicated formation page link missing');
+ assert.equal(await page.locator('#cloudRoster .cloud-roster-row').count(),22,'All 22 server players should render');
+ assert.equal(await page.locator('#walletHistory').count(),1,'Wallet transaction history should render');
+ assert.equal(await page.locator('#trainingBtn').count(),1);
+ assert.equal(await page.locator('#recoveryBtn').count(),1);
+ await page.locator('#marketPlayer').selectOption({index:1});
+ assert.match(await page.locator('#marketPricePreview').textContent(),/سکه/,'Automatic player price preview missing');
+ 
+ await page.locator('#marketListBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#marketStatus').textContent.includes('در بازار قرار گرفت'));
+ await page.locator('#trainingPlayer').selectOption({index:1});
+ await page.locator('#trainingSkill').selectOption('speed');
+ await page.locator('#trainingBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#trainingStatus').textContent.includes('تمرین ثبت شد'));
+ await page.locator('#medicalPlayer').selectOption({index:1});
+ await page.locator('#medicalBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#medicalStatus').textContent.includes('درمان انجام شد'));
+ await page.locator('#recoveryBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#medicalStatus').textContent.includes('ریکاوری انجام شد'));
+ await page.locator('#stadiumTier').selectOption('2');
+ assert.equal(await page.locator('#stadiumTier').inputValue(),'2','Stadium target level selection failed');
+ await page.locator('#buyStadiumBtn').click();
+ await page.waitForTimeout(300);
+ assert.equal(state.stadiumRpcCalled,true,'Server-side stadium purchase RPC was not called; message='+await page.locator('#stadiumPurchaseMessage').textContent());
+ assert.equal(state.stadiumRpcArgs.p_target_level,2,'Stadium RPC received the wrong target level');
+ assert.equal(state.club.stadium_level,2,'Server-side stadium purchase was not called');
+ assert.equal(state.wallet.coins,75000,'Server wallet was not debited');
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
+ await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('.avatar').click();
+ await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
+ assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).length),0,'Logout must clear the persisted session');
+ await page.close();
+
+ const admin=await browser.newPage({viewport:{width:1365,height:900}});
+ admin.on('pageerror',e=>errors.push('admin: '+e.message));
+ await admin.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(admin);
+ await admin.goto(base+'/admin.html',{waitUntil:'commit'});
+ await admin.waitForTimeout(300);
+ assert.equal(await admin.locator('#stadiumPriceRows tr').count(),9,'Admin must show nine stadium tiers');
+ assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="coins"]').count(),9);
+ assert.equal(await admin.locator('#stadiumPriceRows input[data-currency="diamonds"]').count(),9);
+ await admin.locator('#stadiumPriceRows input[data-tier="1"][data-currency="coins"]').fill('30000');
+ await admin.locator('#playerBasePrice').fill('5000');
+ await admin.locator('#saveEconomy').click();
+ await admin.waitForTimeout(300);
+ await admin.locator('#supportContactUrl').fill('https://support.example.test/help');
+ await admin.locator('#supportContactLabel').fill('پشتیبانی فوتبالینو');
+ await admin.locator('#saveSupport').click();
+ await admin.waitForTimeout(150);
+ assert.match(await admin.locator('#supportSaveStatus').textContent(),/ذخیره/,'Admin support contact should save to server');
+ assert.equal(state.prices[1].coins,30000,'Admin stadium price update did not reach server');
+ assert.equal(state.config.player_base_price,5000,'Admin player base price update did not reach server');
+ assert.deepEqual(errors,[],'Browser runtime errors detected');
+ console.log('Footballino username/password login, phone signup, auth gate, 3D scene, server wallet, market UI and admin cloud pricing tests passed.');
+}finally{await browser.close()}
