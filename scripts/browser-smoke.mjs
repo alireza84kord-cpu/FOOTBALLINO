@@ -242,14 +242,22 @@ try{
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_HOME_STADIUM.level),2,'3D stadium tier did not update live');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true&&/footballino-stadium\.glb$/.test(window.FOOTBALLINO_STADIUM_ASSET),{timeout:15000});
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_CROWD.capacity),9000,'Crowd capacity did not update');
- const mocapStatus=await page.evaluate(()=>window.FOOTBALLINO_LOAD_ALL_MOCAP?.());
- assert.deepEqual({loaded:mocapStatus?.loaded,retargeted:mocapStatus?.retargeted,total:mocapStatus?.total,ready:mocapStatus?.ready,failed:mocapStatus?.failed?.length},{loaded:21,retargeted:21,total:21,ready:true,failed:0},'All 21 UE5 soccer mocap FBX clips must load and retarget to live player rigs');
  page.once('dialog',dialog=>dialog.accept());
  await page.locator('.avatar').click();
  await page.waitForURL('**/auth.html',{timeout:10000,waitUntil:'commit'});
  assert.match(page.url(),/auth\.html$/,'Logout must return to the authentication page');
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith('-auth-token')).length),0,'Logout must clear the persisted session');
  await page.close();
+
+ const mocapPage=await browser.newPage({viewport:{width:1365,height:900}});
+ mocapPage.on('pageerror',e=>errors.push('mocap: '+e.message));
+ await mocapPage.addInitScript(s=>localStorage.setItem('footballino-auth-v1',JSON.stringify(s)),session);
+ await mockSupabase(mocapPage);
+ await mocapPage.goto(base+'/index.html?qa=mocap',{waitUntil:'commit',timeout:30000});
+ await mocapPage.waitForFunction(()=>typeof window.FOOTBALLINO_LOAD_ALL_MOCAP==='function'&&Number(window.FOOTBALLINO_3D_DIAGNOSTICS?.().riggedPlayers)>0,{timeout:45000});
+ const mocapStatus=await mocapPage.evaluate(()=>window.FOOTBALLINO_LOAD_ALL_MOCAP());
+ assert.deepEqual({loaded:mocapStatus?.loaded,retargeted:mocapStatus?.retargeted,total:mocapStatus?.total,ready:mocapStatus?.ready,failed:mocapStatus?.failed?.length},{loaded:21,retargeted:21,total:21,ready:true,failed:0},'All 21 UE5 soccer mocap FBX clips must load and retarget to live player rigs');
+ await mocapPage.close();
 
  const admin=await browser.newPage({viewport:{width:1365,height:900}});
  admin.on('pageerror',e=>errors.push('admin: '+e.message));
