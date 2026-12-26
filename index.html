@@ -64,6 +64,12 @@
         <div id="socialFeed" class="social-feed" aria-live="polite"><p class="muted">در حال بارگذاری پست‌ها…</p></div>
         <p id="socialStatus" class="cloud-status" role="status"></p>
       </section>
+      <section class="panel public-chat-panel" id="public-chat">
+        <div class="panel-title"><div><p class="eyebrow">ارتباط زنده جامعه</p><h2>گپ عمومی فوتبالینو</h2><p>گفت‌وگوی کوتاه میان مدیران باشگاه‌ها</p></div><span class="panel-icon">💬</span></div>
+        <div id="publicChatMessages" class="public-chat-messages" aria-live="polite"><p class="muted">در حال اتصال به گپ عمومی…</p></div>
+        <form id="publicChatForm" class="public-chat-compose"><input id="publicChatInput" maxlength="500" required placeholder="پیامت را بنویس…"><button class="primary" type="submit">ارسال</button></form>
+        <p id="publicChatStatus" class="cloud-status" role="status"></p>
+      </section>
       <div class="lower-grid">
         <section class="panel" id="tactics"><div class="panel-title"><div><h2>دستور تاکتیکی</h2><p>تغییر رویکرد تیم در جریان مسابقه</p></div><span class="panel-icon">⌘</span></div>
           <div class="tactics">
@@ -84,5 +90,6 @@
   <script type="module" src="cloud-game.js"></script>
   <script type="module" src="competition-hub.js"></script>
   <script type="module" src="social.js"></script>
+  <script type="module" src="public-chat.js"></script>
 </body>
 </html>
