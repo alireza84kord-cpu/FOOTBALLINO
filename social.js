@@ -9,6 +9,10 @@ async function init(){
  const {data:club,error:clubError}=await supabase.from('clubs').select('id,name,badge_url,owner_id').eq('owner_id',user.id).maybeSingle();
  if(clubError)throw clubError;if(!club)throw new Error('باشگاه فعال برای این حساب پیدا نشد.');
  ownClub=club;
+ const ownCrest=document.querySelector('.club-logo');
+ if(ownCrest){if(club.badge_url){const img=document.createElement('img');img.src=club.badge_url;img.alt='لوگوی باشگاه';img.loading='lazy';img.onerror=()=>{ownCrest.textContent=(club.name||'ف').slice(0,1)};ownCrest.replaceChildren(img)}else ownCrest.textContent=(club.name||'ف').slice(0,1)}
+ const homeCrest=document.querySelector('.team-badge.home');
+ if(homeCrest){if(club.badge_url){const img=document.createElement('img');img.src=club.badge_url;img.alt='لوگوی باشگاه';img.loading='lazy';homeCrest.replaceChildren(img)}else homeCrest.textContent=(club.name||'ف').slice(0,1)}
  await loadFeed();
  $('socialPostForm')?.addEventListener('submit',publish);
  $('socialRefresh')?.addEventListener('click',()=>loadFeed().catch(e=>status(e.message,true)));
@@ -34,7 +38,7 @@ async function loadFeed(){
   const cs=commentMap.get(p.id)||[],ls=(likes||[]).filter(x=>x.post_id===p.id);
   const card=document.createElement('article');card.className='social-post';
   const head=document.createElement('div');head.className='social-post-head';
-  const crest=document.createElement('div');crest.className='social-crest';crest.textContent=(club.name||'ف').slice(0,1);
+  const crest=document.createElement('div');crest.className='social-crest';crest.textContent=(club.name||'ف').slice(0,1);if(club.badge_url){const img=document.createElement('img');img.src=club.badge_url;img.alt='لوگوی '+club.name;img.loading='lazy';img.onerror=()=>{crest.textContent=(club.name||'ف').slice(0,1)};crest.replaceChildren(img)}
   const meta=document.createElement('div');meta.className='social-post-meta';
   const name=document.createElement('b');name.textContent=club.name;
   const time=document.createElement('small');time.textContent=new Date(p.created_at).toLocaleString('fa-IR');
