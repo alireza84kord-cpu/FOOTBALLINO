@@ -57,6 +57,12 @@ assert(match.includes("مسابقه به پایان رسید؛ نتیجه در �
 assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
 assert(match3d.includes('action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce'), 'Locomotion and one-shot actions must use different animation loop modes');
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
+assert(html.includes('id="formationPresetBar"') && html.includes('data-formation-preset="433"') && html.includes('data-formation-preset="442"') && html.includes('data-formation-preset="352"'), 'Tactical preset controls missing');
+assert(match.includes('function applyFormationPreset(key)') && match.includes('applyPreset:applyFormationPreset'), 'Formation presets must update the real match formation API');
+assert(match.includes('formationDirty=true;refreshSquadPower()'), 'Applying a formation preset must mark it dirty and refresh squad power');
+assert(html.includes('id="cameraMode3d"') && match3d.includes('function onCameraMode()') && match3d.includes("cameraMode==='wide'") && match3d.includes("cameraMode==='goal'"), 'Cinematic broadcast camera modes missing');
+assert(match3d.includes("cameraModeButton.removeEventListener('click',onCameraMode)"), 'Camera mode listener must be cleaned up on scene disposal');
+
 assert(match3d.includes('new THREE.WebGLRenderer'), 'WebGL renderer missing');
 assert.equal(playerGlb.toString('ascii', 0, 4), 'glTF', 'Bundled match player must be a valid GLB container');
 assert.equal(playerLowGlb.toString('ascii', 0, 4), 'glTF', 'Bundled low LOD player must be a valid GLB container');
