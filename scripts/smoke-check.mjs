@@ -109,6 +109,11 @@ assert(economy.includes('stadiumPrices') && economy.includes('diamonds'), 'Both 
 assert(match.includes('economy.quotePlayer'), 'Squad player valuations are not connected to base pricing');
 assert(cloudGame.includes("supabase.rpc('footballino_purchase_stadium'"), 'Stadium upgrade must use server wallet purchase RPC');
 assert(html.includes('۹ · ورزشگاه افسانه‌ای'), 'Stadium level 9 missing');
+assert(match.includes('function activeOpponents(team)') && match.includes('!x.red'), 'Sent-off players must be excluded from defensive AI candidates');
+assert(match.includes('activeTeammates(p)') && match.includes('activeOpponents(p.team).reduce'), 'Sent-off players must be excluded from pass targets and defensive pressure');
+assert(match.includes('function assertMatchIntegrity()') && match.includes('MATCH_ROSTER_INTEGRITY') && match.includes('MATCH_DUPLICATE_OR_INVALID_PLAYER_ID'), 'Runtime 22-player roster integrity guard missing');
+assert(match.includes('ball.x=clamp(ball.x,0,W)') && match.includes('ball.y=clamp(ball.y,0,H)'), 'Ball bounds guard missing');
+assert(match.includes('FOOTBALLINO_MATCH_TEST_API') && match.includes('probeRedCardExclusion'), 'Red-card AI regression probe missing');
 assert(match.includes('function homeAdvantage(p)'), 'Home advantage function missing');
 assert(match.includes('function homeSupportBonus()'), 'Supporter-based home advantage missing');
 assert(match.includes('Math.min(.03,'), 'Home support bonus must be capped at 3 percent');
