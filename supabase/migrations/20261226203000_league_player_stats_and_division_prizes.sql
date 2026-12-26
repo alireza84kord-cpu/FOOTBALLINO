@@ -16,7 +16,7 @@ create policy league_player_match_stats_public_read on public.league_player_matc
 grant select on public.league_player_match_stats to anon,authenticated;
 grant all on public.league_player_match_stats to service_role;
 
-drop view if exists public.league_player_season_totals;
+drop view if exists public.league_player_leaderboard;
 create table if not exists public.league_player_season_totals(
  season_id uuid not null references public.league_seasons(id) on delete cascade,
  division_id uuid not null references public.league_divisions(id),
