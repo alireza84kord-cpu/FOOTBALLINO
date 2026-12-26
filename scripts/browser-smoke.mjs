@@ -45,6 +45,7 @@ async function mockSupabase(page){
   if(path==='/rest/v1/league_seasons')return json(seasonRows);
   if(path==='/rest/v1/league_entries')return json(entryRows);
   if(path==='/rest/v1/league_fixtures')return json(fixtureRows);
+  if(path==='/rest/v1/league_player_season_totals')return json([]);
   if(path==='/rest/v1/cup_competitions'||path==='/rest/v1/cup_fixtures'||path==='/rest/v1/alliances'||path==='/rest/v1/alliance_members')return json([]);
   if(path==='/rest/v1/stadium_prices')return json(state.prices);
   if(path==='/rest/v1/economy_config')return json(state.config);
