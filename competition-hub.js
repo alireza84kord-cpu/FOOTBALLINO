@@ -4,7 +4,7 @@ const rootId = 'footballino-competition-hub';
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
-let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
+let state = { tab: 'league', selectedSeasonId: null, divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
 let busy = false;
 let engineBusy = false;
 let lastEngineCheck = 0;
@@ -72,6 +72,12 @@ function mount() {
   const content = document.querySelector('.content');
   const footer = content?.querySelector('footer');
   if (content) content.insertBefore(section, footer || null);
+  section.addEventListener('change',event=>{
+    if(event.target?.matches?.('[data-league-season]')){
+      state.selectedSeasonId=event.target.value||null;
+      render();
+    }
+  });
   section.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
     state.tab = btn.dataset.tab;
     section.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
@@ -146,11 +152,16 @@ function renderLeague() {
   const ownEntry=club ? state.entries.find(e=>e.club_id===club.id && state.seasons.some(s=>s.id===e.season_id && s.status!=='completed')) : null;
   const ownSeason=ownEntry ? state.seasons.find(s=>s.id===ownEntry.season_id) : null;
   const openSeasons=state.seasons.filter(s=>s.status==='scheduled'||s.status==='running');
-  const latest=ownSeason || openSeasons.sort((a,b)=>{
+  const latest=state.seasons.find(s=>s.id===state.selectedSeasonId) || ownSeason || openSeasons.sort((a,b)=>{
     const da=state.divisions.find(d=>d.id===a.division_id), db=state.divisions.find(d=>d.id===b.division_id);
     return (db?.tier||0)-(da?.tier||0) || b.season_no-a.season_no;
   })[0] || state.seasons[0];
   const division=latest && state.divisions.find(d=>d.id===latest.division_id);
+  const seasonOptions=[...state.seasons].sort((a,b)=>{
+    const da=state.divisions.find(d=>d.id===a.division_id),db=state.divisions.find(d=>d.id===b.division_id);
+    return (da?.tier||0)-(db?.tier||0)||String(da?.name||'').localeCompare(String(db?.name||''),'fa')||b.season_no-a.season_no;
+  }).map(s=>{const d=state.divisions.find(x=>x.id===s.division_id);return '<option value="'+s.id+'" '+(s.id===latest?.id?'selected':'')+'>'+(d?.name||'لیگ')+' · فصل '+fa(s.season_no)+' · '+statusFa(s.status)+'</option>';}).join('');
+
   const table=latest ? state.entries.filter(e=>e.season_id===latest.id).sort((a,b)=>
     (b.points-a.points)||((b.goals_for-b.goals_against)-(a.goals_for-a.goals_against))||
     (b.goals_for-a.goals_for)||((a.yellow_cards||0)-(b.yellow_cards||0))
@@ -177,6 +188,7 @@ function renderLeague() {
   const fixtureRow=f=>`<div class="comp-fixture"><span>${esc(clubName(f.home_club_id))}</span><b>${f.status==='played'||f.status==='forfeit'?fa(f.home_goals)+' : '+fa(f.away_goals):'هفته '+fa(f.round_no)+' · '+(f.kickoff_at?new Date(f.kickoff_at).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'}):statusFa(f.status))}</b><span>${esc(clubName(f.away_club_id))}</span></div>`;
   const reportRow=f=>{const report=state.reports.find(r=>r.fixture_id===f.id);return fixtureRow(f)+(report?`<details class="comp-match-report"><summary>گزارش فنی مسابقه</summary><pre>${esc(report.report_text)}</pre></details>`:'');};
   return `
+    <div class="comp-card" style="margin-bottom:14px"><label for="footballino-league-season-select">انتخاب لیگ و فصل</label><select id="footballino-league-season-select" data-league-season style="width:100%;margin-top:8px;padding:10px;border-radius:10px;background:#0d1727;color:#fff;border:1px solid #33445d"><option value="">انتخاب لیگ</option>${seasonOptions}</select></div>
     <div class="comp-grid">
       <article class="comp-card"><span class="comp-tag">فصل لیگ</span><h3>${esc(latest ? 'فصل '+latest.season_no : 'لیگ در انتظار آغاز')}</h3><p>${esc(division?.name||'لیگ فوتبالینو')} · ${statusFa(latest?.status||'scheduled')}</p><p>ظرفیت گروه: ${fa(division?.club_limit||10)} باشگاه</p>${own?'<p>جایگاه باشگاه شما: <b>'+fa(own.final_rank||table.findIndex(x=>x.id===own.id)+1)+'</b> · '+fa(own.points)+' امتیاز</p>':''}${club&&!own?'<p>ثبت‌نام باشگاه به‌صورت خودکار انجام می‌شود؛ نیازی به ارسال درخواست نیست.</p>':''}${!club?'<p>برای ورود به لیگ ابتدا وارد حساب باشگاهت شو.</p>':''}</article>
       <article class="comp-card"><span class="comp-tag">قوانین رسمی</span><h3>امتیاز و جابه‌جایی</h3><p>برد ۳ امتیاز · مساوی ۱ امتیاز · باخت صفر</p><p>از هر گروه معمولاً ۲ تیم صعود و ۴ تیم سقوط می‌کنند؛ لیگ برتر صعود ندارد و پایین‌ترین سطح سقوط ندارد.</p><p>ترتیب جدول: امتیاز، تفاضل گل، رودررو و کارت‌های انضباطی.</p></article>
