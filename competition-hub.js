@@ -18,6 +18,7 @@ function startDueFixture(){
   });
   if(!due)return;
   dispatchedFixtures.add(due.id);
+  window.FOOTBALLINO_CURRENT_FIXTURE_ID=due.id;
   window.dispatchEvent(new CustomEvent('footballino:scheduled-match-start',{detail:{fixtureId:due.id,seasonId:due.season_id,homeClubId:due.home_club_id,awayClubId:due.away_club_id,kickoffAt:due.kickoff_at}}));
 }
 
