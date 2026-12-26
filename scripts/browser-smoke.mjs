@@ -185,13 +185,13 @@ try{
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
- assert.equal(await page.locator('#marketListings').count(),1);
+ assert.equal(await page.locator('#marketListings').count(),1);\n assert.equal(await page.locator('a[href="match-center.html"]').count(),1,'Dedicated match page link missing');\n assert.equal(await page.locator('a[href="formation.html"]').count(),1,'Dedicated formation page link missing');
  assert.equal(await page.locator('#cloudRoster .cloud-roster-row').count(),22,'All 22 server players should render');
  assert.equal(await page.locator('#walletHistory').count(),1,'Wallet transaction history should render');
  assert.equal(await page.locator('#trainingBtn').count(),1);
  assert.equal(await page.locator('#recoveryBtn').count(),1);
- await page.locator('#marketPlayer').selectOption({index:1});
- await page.locator('#marketPrice').fill('18000');
+ await page.locator('#marketPlayer').selectOption({index:1});\n assert.match(await page.locator('#marketPricePreview').textContent(),/سکه/,'Automatic player price preview missing');
+ 
  await page.locator('#marketListBtn').click();
  await page.waitForFunction(()=>document.querySelector('#marketStatus').textContent.includes('در بازار قرار گرفت'));
  await page.locator('#trainingPlayer').selectOption({index:1});
