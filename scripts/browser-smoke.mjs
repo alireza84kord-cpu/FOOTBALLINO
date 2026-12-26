@@ -162,7 +162,7 @@ try{
  await page.waitForTimeout(500);
  assert.equal(await page.title(),'فوتبالینو | مدیریت باشگاه');
  assert.equal(await page.locator('#pitch').count(),1);
- assert.equal(await page.locator('#startBtn').count(),1);
+ assert.equal(await page.locator('#startBtn').count(),0,'System-scheduled matches must not expose a manual start button');
  assert.equal(await page.locator('#squadList .player-row').count(),11);
  assert.equal(await page.locator('#pitch3d').count(),1,'3D canvas should initialize; errors='+errors.join(' | '));
  assert.equal(await page.locator('#footballino-competition-hub').count(),1,'Competition hub should mount');
