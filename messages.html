@@ -2,21 +2,21 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2b">
-<title>پیام‌رسان فوتبالینو</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="messages.css">
+<title>پیام‌رسان فوتبالینو</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="messages.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="messages-page">
 <header class="msg-top"><a href="index.html" class="msg-brand">⚽ فوتبالینو <small>پیام‌رسان باشگاه‌ها</small></a><a href="index.html" class="msg-back">بازگشت به باشگاه ←</a></header>
 <main class="msg-shell">
 <aside class="msg-sidebar">
- <div class="msg-sidebar-head"><div><small>ارتباطات</small><h1>گفت‌وگوها</h1></div><button id="newRoomOpen" class="msg-create">＋ پیام جدید</button></div>
+ <div class="msg-sidebar-head"><div><small>ارتباطات</small><h1>گفت‌وگوها</h1><p class="msg-muted">برای شروع گفت‌وگوی خصوصی، وارد پروفایل کاربر شو.</p></div></div>
  <label class="msg-search">⌕ <input id="roomSearch" placeholder="جست‌وجوی گفت‌وگو"></label>
  <div class="msg-filter"><button class="active" data-filter="all">همه</button><button data-filter="dm">خصوصی</button><button data-filter="group">گروه‌ها</button><button data-filter="channel">کانال‌ها</button></div>
  <div id="roomList" class="msg-room-list"><p class="msg-muted">در حال بارگذاری…</p></div>
  <div class="msg-special"><button data-special="alliance">🛡 چت اتحاد</button><button data-special="league">🏆 چت لیگ</button></div>
 </aside>
 <section class="msg-main">
- <div id="emptyChat" class="msg-empty"><div class="msg-empty-icon">✉</div><h2>به پیام‌رسان فوتبالینو خوش آمدی</h2><p>یک گفت‌وگو را انتخاب کن یا گفت‌وگوی جدید بساز.</p></div>
+ <div id="emptyChat" class="msg-empty"><div class="msg-empty-icon">✉</div><h2>به پیام‌رسان فوتبالینو خوش آمدی</h2><p>گفت‌وگوی خصوصی از دکمهٔ «پیام خصوصی» در پروفایل هر کاربر آغاز می‌شود.</p></div>
  <div id="activeChat" class="msg-active" hidden>
   <header class="msg-chat-head"><div class="msg-avatar" id="activeAvatar">F</div><div class="msg-chat-title"><b id="activeTitle">گفت‌وگو</b><small id="activeSubtitle">پیام‌رسان فوتبالینو</small></div><div class="msg-head-actions"><button id="reportUserBtn" title="گزارش کاربر">⚑</button><button id="blockUserBtn" title="مسدودسازی">⊘</button></div></header>
   <div id="chatMessages" class="msg-messages"></div>
@@ -25,10 +25,5 @@
  </div>
 </section>
 </main>
-<dialog id="newRoomDialog" class="msg-dialog"><form method="dialog" class="msg-dialog-close"><button aria-label="بستن">×</button></form><h2>شروع پیام خصوصی</h2>
-<label>نوع گفت‌وگو<select id="newRoomType"><option value="dm">پیام خصوصی</option></select></label>
-<label id="roomTitleWrap" hidden>نام گروه یا کانال<input id="newRoomTitle" maxlength="70" placeholder="ایجاد گروه و کانال فقط از پنل Support ممکن است."></label>
-<label>نام کاربری طرف گفت‌وگو<input id="newRoomUsers" placeholder="username1, username2"></label>
-<p id="newRoomStatus" role="status"></p><button id="createRoomBtn" class="msg-primary" type="button">ساخت گفت‌وگو</button></dialog>
 <script type="module" src="messages.js"></script><script type="module" src="auth-guard.js"></script>
 </body></html>
