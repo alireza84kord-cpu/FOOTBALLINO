@@ -4,7 +4,7 @@ const rootId = 'footballino-competition-hub';
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
-let state = { tab: 'league', selectedSeasonId: null, divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
+let state = { tab: 'league', selectedSeasonId: null, officialReplayed: new Set(), divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
 let busy = false;
 let engineBusy = false;
 let lastEngineCheck = 0;
@@ -100,9 +100,12 @@ async function processMatchEngine() {
   if(!authData?.user)return;
   engineBusy=true;
   try {
-    const {data,error}=await supabase.functions.invoke('footballino-match-engine',{body:{}});
-    if(error)throw error;
-    const ids=(data?.processed||[]).map(x=>x.fixture_id).filter(Boolean);
+    const {error:engineError}=await supabase.functions.invoke('footballino-match-engine',{body:{}});
+    if(engineError)throw engineError;
+    const recentCutoff=Date.now()-7*24*60*60*1000;
+    const recentIds=state.fixtures.filter(f=>f.status==='played'&&Date.parse(f.kickoff_at||0)>=recentCutoff).map(f=>f.id);
+    const pendingIds=state.fixtures.filter(f=>f.status==='scheduled'&&Date.parse(f.kickoff_at||0)<=Date.now()-5*60*1000).map(f=>f.id);
+    const ids=[...new Set([...recentIds,...pendingIds])];
     if(!ids.length)return;
     const [fixtures,reports]=await Promise.all([
       supabase.from('league_fixtures').select('*').in('id',ids),
@@ -110,13 +113,16 @@ async function processMatchEngine() {
     ]);
     if(fixtures.error)throw fixtures.error;
     if(reports.error)throw reports.error;
-    const freshFixtures=rows(fixtures.data),freshReports=rows(reports.data);
+    const freshFixtures=rows(fixtures.data).filter(f=>f.status==='played'),freshReports=rows(reports.data);
     state.fixtures=state.fixtures.map(old=>freshFixtures.find(x=>x.id===old.id)||old);
     state.reports=[...freshReports,...state.reports.filter(old=>!ids.includes(old.fixture_id))];
     for(const fixture of freshFixtures){
+      if(state.officialReplayed.has(fixture.id))continue;
       const report=freshReports.find(x=>x.fixture_id===fixture.id);
+      if(!report?.events?.length)continue;
+      state.officialReplayed.add(fixture.id);
       window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{
-        fixtureId:fixture.id,homeGoals:fixture.home_goals,awayGoals:fixture.away_goals,report:report?.report_text||'',events:report?.events||[],homeStats:report?.home_stats||{},awayStats:report?.away_stats||{}
+        fixtureId:fixture.id,homeGoals:fixture.home_goals,awayGoals:fixture.away_goals,report:report.report_text||'',events:report.events||[],homeStats:report.home_stats||{},awayStats:report.away_stats||{}
       }}));
     }
     render();
