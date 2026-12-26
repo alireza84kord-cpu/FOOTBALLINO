@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const engine = await readFile(new URL('../supabase/functions/footballino-match-engine/index.ts', import.meta.url), 'utf8');
+const scene = await readFile(new URL('../match3d.js', import.meta.url), 'utf8');
+const messages = await readFile(new URL('../messages.js', import.meta.url), 'utf8');
+const social = await readFile(new URL('../social.js', import.meta.url), 'utf8');
+const admin = await readFile(new URL('../admin-console.js', import.meta.url), 'utf8');
+
+assert.match(engine, /footballino-server-5\.5/, 'authoritative engine version must be 5.5');
+assert.match(engine, /const goals=Math\.min\(onTarget,poisson\(xg,rnd\)\)/, 'goals must be outcomes of on-target shot attempts');
+assert.match(engine, /type:isGoal\?"goal":"shot"/, 'each attempt must be represented by one goal-or-shot event');
+assert.match(engine, /if\(isOnTarget\)\{const gk=/, 'every non-goal on-target shot must create a goalkeeper save event');
+assert.match(engine, /hc\.onTarget!==hc\.goals\+hSaves/, 'home on-target shots must reconcile to goals plus saves');
+assert.match(engine, /ac\.onTarget!==ac\.goals\+aSaves/, 'away on-target shots must reconcile to goals plus saves');
+assert.match(engine, /hc\.shots!==hShots\|\|ac\.shots!==aShots/, 'report shot totals must reconcile with event totals');
+assert.match(engine, /events,report_text:report/, 'persisted report must store the official event list');
+assert.match(engine, /positions:.*x:number;y:number/s, 'official events must carry player positions');
+assert.match(scene, /footballino:official-match-result/, '3D replay must subscribe to official server results');
+assert.match(scene, /officialEventQueue=Array\.isArray\(result\.events\)/, '3D replay must be driven by official event queue');
+assert.match(scene, /officialTargetPositions/, '3D replay must consume server-authored player positions');
+assert.match(messages, /footballino_open_direct_message/, 'private messaging must use server-side DM creation');
+assert.match(messages, /postgres_changes/, 'messenger must subscribe to realtime message updates');
+assert.match(messages, /footballino_vote_channel_poll/, 'channel polls must support voting');
+assert.match(messages, /footballino_moderator_delete_chat_message/, 'group moderation delete must be wired');
+assert.match(messages, /footballino_moderator_mute_public_user/, 'group moderation mute must be wired');
+assert.match(messages, /footballino-chat/.test(messages) ? /MediaRecorder/ : /$^/, 'voice-message recording path must exist');
+assert.match(messages, /footballino-chat/ , 'voice messages must use private storage bucket');
+assert.match(social, /footballino-social/, 'social feed must use its dedicated data workflow');
+assert.match(admin, /footballino-admin/, 'admin operations must go through privileged server function');
+assert.match(admin, /footballino_admin_update_player/, 'admin player controls must call secured database RPC');
+assert.match(admin, /footballino_admin_update_wallet/, 'admin economy controls must call secured database RPC');
+console.log('Match engine 5.5 event integrity, official 3D replay wiring, messenger/social/admin integration checks passed.');
