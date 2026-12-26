@@ -1,0 +1,13 @@
+# League leaderboards and prizes
+
+- Every official league fixture writes one per-player appearance row for each of the 22 starters/participants passed by the server engine.
+- Goal and assist totals are derived from the server event payload (player_id and assist_player_id), not from client-side score events.
+- league_player_leaderboard exposes only player name, club name, appearances, goals and assists; it is a read-only public projection.
+- The competition hub renders separate top-scorer and assist tables for the selected league season.
+- The Support-only league editor stores eight prize values per division: champion, runner-up, top scorer and top assister, each in coins and diamonds.
+- At finalization, the server creates an idempotent payout record and credits the human club owner's wallet. AI-owned clubs are excluded from wallet payouts. Tied top scorers/assisters each receive the full configured award.
+- The 3D match view now replays server-authored goals, assists, cards, passes, shots, saves and tackles using player shirt numbers. This is an authoritative event replay after the server result arrives, not yet a live server-driven 22-player positional simulation.
+
+## Motion capture assets
+
+The 21 UE5 Manny FBX files in the supplied archive have been validated locally. They are still not committed to assets/3d/mocap/source/UE5/; READY.json remains at clip_count: 0 so the client will not claim the pack is installed. The importer script and retargeting pipeline are present, but live playback on the 22 player rigs remains pending the binary transfer and browser verification.
