@@ -18,5 +18,5 @@ for(let r=1;r<=9;r++)s=L.playRound(s,r);
 assert.equal(s.fixtures.filter(x=>x.status==='played').length,45);
 assert.equal(L.stats(s).length,10);
 const table=L.stats(s);assert(table.every(x=>x.played===9));
-s=L.finishSeason(s);assert.equal(s.history.length,1);assert.equal(s.division.season,2);assert.equal(s.fixtures.length,0);
+s=L.finishSeason(s);assert.equal(s.history.length,1);assert.equal(s.division.season,2);assert.equal(s.fixtures.length,0);assert.equal(s.lastTransition.promoted.length,2,'Top two clubs should be marked for promotion');assert.equal(s.lastTransition.relegated.length,2,'Bottom two clubs should be marked for relegation');assert.equal(s.lastTransition.championId,undefined,'Champion is stored in season history, not transition');assert.equal(s.history[0].championId,table[0].id,'Season archive should retain champion');assert.equal(new Set([...s.lastTransition.promoted,...s.lastTransition.relegated]).size,4,'Promotion and relegation sets must not overlap');
 console.log('PASS: 10 clubs, 45 unique fixtures, 9 rounds × 5, ordered rounds, Sat–Thu random 14:00–20:00, table, season archive.');
