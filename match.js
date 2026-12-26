@@ -134,7 +134,7 @@ window.addEventListener('footballino:official-match-result',event=>{
  const result=event.detail||{};
  const active=window.FOOTBALLINO_ACTIVE_FIXTURE;
  const activeId=active&&(active.id||active.fixture_id);
- if(activeId&&result.fixtureId&&activeId!==result.fixtureId)return;
+ if(!activeId||!result.fixtureId||activeId!==result.fixtureId)return;
  running=false;matchEnded=true;elapsed=90;homeScore=Number(result.homeGoals)||0;awayScore=Number(result.awayGoals)||0;
  $('homeScore').textContent=String(homeScore);$('awayScore').textContent=String(awayScore);$('clock').textContent='90:00';
  const status=$('scheduledMatchStatus');if(status)status.textContent='نتیجه رسمی توسط موتور سرور ثبت شد.';
