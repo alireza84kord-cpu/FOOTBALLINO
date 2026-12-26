@@ -92,7 +92,7 @@ Deno.serve(async(req:Request)=>{
   const caller=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:authError}=await caller.auth.getUser();
   if(authError||!user)return json({error:"AUTH_REQUIRED"},401);
-  const {data:due,error}=await admin.from("league_fixtures").select("*").eq("status","scheduled").lte("kickoff_at",new Date().toISOString()).order("round_no").order("kickoff_at").limit(30);
+  const {data:due,error}=await admin.from("league_fixtures").select("*").eq("status","scheduled").lte("kickoff_at",new Date(Date.now()-5*60*1000).toISOString()).order("round_no").order("kickoff_at").limit(30);
   if(error)throw error;
   const processed=[];const skipped=[];
   for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){skipped.push({fixture_id:fixture.id,reason:e instanceof Error?e.message:"MATCH_ENGINE_ERROR"});}}
