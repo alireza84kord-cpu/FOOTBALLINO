@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="match-views.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
-<body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView))document.body.classList.add("view-"+footballinoView);</script>
+<body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.body.classList.add("view-"+footballinoView);document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";addEventListener("DOMContentLoaded",()=>{const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
   <script type="module" src="auth-guard.js"></script>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
