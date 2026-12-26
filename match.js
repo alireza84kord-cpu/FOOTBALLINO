@@ -130,6 +130,18 @@ function showMatchSummary(){if(matchSummaryShown)return;matchSummaryShown=true;c
 function loop(t){if(!running)return;let dt=Math.min((t-last)/1000,.05);last=t;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
 function start(){if(running)return;if(matchEnded){elapsed=0;homeScore=awayScore=0;matchEnded=false;matchSummaryShown=false;lastAnalysis=0;stats={shots:[0,0],target:[0,0],passes:[0,0],completedPasses:[0,0],possession:[0,0],fouls:[0,0],interceptions:[0,0],goals:[0,0],saves:[0,0],yellow:[0,0],red:[0,0],offsides:[0,0],corners:[0,0],subs:[0,0]};$('homeScore').textContent=$('awayScore').textContent='0';$('clock').textContent='00:00';eventsEl.innerHTML='';resetPlayers();resetKickoff(0)}running=true;last=performance.now();const status=$('scheduledMatchStatus');if(status)status.textContent='مسابقه رسمی در حال برگزاری است · سرعت عادی';$('pitchMessage').textContent='مسابقه در جریان است';if(elapsed===0&&!eventsEl.querySelector('.event')){resetKickoff(0);publishAnalysis();log('شروع','سوت آغاز مسابقه به صدا درآمد.')}raf=requestAnimationFrame(loop)}
 window.addEventListener('footballino:scheduled-match-start',event=>{if(running||matchEnded)return;const fixture=event.detail||{};window.FOOTBALLINO_ACTIVE_FIXTURE=fixture;const status=$('scheduledMatchStatus');if(status)status.textContent='مسابقه طبق برنامه رسمی آغاز شد.';$('pitchMessage').textContent='مسابقه رسمی در جریان است';start();});
+window.addEventListener('footballino:official-match-result',event=>{
+ const result=event.detail||{};
+ const active=window.FOOTBALLINO_ACTIVE_FIXTURE;
+ const activeId=active&&(active.id||active.fixture_id);
+ if(activeId&&result.fixtureId&&activeId!==result.fixtureId)return;
+ running=false;matchEnded=true;elapsed=90;homeScore=Number(result.homeGoals)||0;awayScore=Number(result.awayGoals)||0;
+ $('homeScore').textContent=String(homeScore);$('awayScore').textContent=String(awayScore);$('clock').textContent='90:00';
+ const status=$('scheduledMatchStatus');if(status)status.textContent='نتیجه رسمی توسط موتور سرور ثبت شد.';
+ $('pitchMessage').textContent='پایان مسابقه · نتیجه رسمی ثبت شد';
+ eventsEl.innerHTML='';if(result.report)log('گزارش رسمی موتور مسابقه',result.report);
+ window.FOOTBALLINO_OFFICIAL_RESULT=result;
+});
 const tacticText={balanced:'تعادل بین خطوط تیم حفظ می‌شود.',attack:'خط دفاع و هافبک‌ها جلوتر می‌آیند.',defend:'تیم عقب‌تر می‌نشیند و فضاها را می‌بندد.',press:'بازیکنان برای تصاحب سریع توپ جلو می‌کشند.'};
 document.querySelectorAll('[data-tactic]').forEach(b=>b.addEventListener('click',()=>{tactic=b.dataset.tactic;document.querySelectorAll('[data-tactic]').forEach(x=>x.classList.toggle('selected',x===b));$('tacticHint').textContent=tacticText[tactic];log('تاکتیک',tacticText[tactic])}));
 resetPlayers();giveBall(players[6]);renderSquad();window.FOOTBALLINO_FORMATION_API={get:formationData,apply:applyFormationData,markSaved(){saveFormation();formationDirty=false},isDirty(){return formationDirty}};window.FOOTBALLINO_MATCH_API={substitute:manualSubstitute,availableSubs,changeTactic(value){if(!['balanced','attack','defend','press'].includes(value))throw new Error('تاکتیک نامعتبر است.');tactic=value;document.querySelectorAll('[data-tactic]').forEach(b=>b.classList.toggle('selected',b.dataset.tactic===value));$('tacticHint').textContent=tacticText[value];log('تاکتیک',tacticText[value]);return true},getState(){return{running,elapsed,homeScore,awayScore,stats}}};
