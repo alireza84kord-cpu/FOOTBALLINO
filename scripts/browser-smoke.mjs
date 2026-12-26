@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const base='http://127.0.0.1:4173';
+const profileClubId='44444444-4444-4444-8444-444444444444';
 const supabaseHost='https://xunqpvhrpsfovfhhrotr.supabase.co';
 const now=Math.floor(Date.now()/1000);
 const user={id:'11111111-1111-4111-8111-111111111111',aud:'authenticated',role:'authenticated',phone:'+989121234567',app_metadata:{provider:'phone',providers:['phone'],role:'admin'},user_metadata:{full_name:'آزمایش کاربر'},created_at:new Date().toISOString()};
@@ -62,6 +63,11 @@ async function mockSupabase(page){
    const a=route.request().postDataJSON();state.prices=a.p_stadium_prices.map((x,i)=>({level:i+1,...x}));state.config={...state.config,player_base_price:a.p_player_base_price,rating_exponent:a.p_rating_exponent,prime_age:a.p_prime_age,age_penalty_percent:a.p_age_penalty_percent,potential_premium_percent:a.p_potential_premium_percent,minimum_price:a.p_minimum_price};return json(true);
   }
   if(path==='/rest/v1/rpc/footballino_join_league'){state.competitionJoinCalled=true;return json({ok:true,division_id:'d3a',tier:3});}
+  if(path==='/rest/v1/rpc/footballino_public_club_profile'){
+   const a=route.request().postDataJSON();
+   if(a.p_club_id!==profileClubId)return json(null);
+   return json({club:{id:profileClubId,name:'باشگاه آزمایشی قهرمان',badge_url:null,cover_url:null,bio:'پروفایل آزمایشی',supporters:12500,stadium_level:3},owner:{username:'qa_club_owner',full_name:'مدیر آزمایشی'},honors:{league_titles:2,cup_titles:1,promotions:1,relegations:0}});
+  }
   if(path.startsWith('/rest/v1/rpc/'))return json({ok:true});
   return json({},200);
  });
@@ -246,5 +252,22 @@ try{
  assert.equal(state.prices[1].coins,30000,'Admin stadium price update did not reach server');
  assert.equal(state.config.player_base_price,5000,'Admin player base price update did not reach server');
  assert.deepEqual(errors,[],'Browser runtime errors detected');
+
+ const profilePage=await browser.newPage({viewport:{width:390,height:844}});
+ profilePage.on('pageerror',e=>errors.push('club profile: '+e.message));
+ await mockSupabase(profilePage);
+ await profilePage.goto(base+'/club-profile.html?club='+profileClubId,{waitUntil:'domcontentloaded'});
+ await profilePage.waitForFunction(()=>document.querySelector('#clubProfile')?.hidden===false,{timeout:10000});
+ assert.equal(await profilePage.locator('#clubName').textContent(),'باشگاه آزمایشی قهرمان');
+ assert.equal(await profilePage.locator('#leagueTitles').textContent(),'۲');
+ assert.equal(await profilePage.locator('#cupTitles').textContent(),'۱');
+ assert.equal(await profilePage.locator('#promotions').textContent(),'۱');
+ assert.equal(await profilePage.locator('#totalTrophies').textContent(),'۳');
+ assert.equal(await profilePage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Club profile must fit a mobile viewport');
+ await profilePage.goto(base+'/club-profile.html?club=55555555-5555-4555-8555-555555555555',{waitUntil:'domcontentloaded'});
+ await profilePage.waitForFunction(()=>document.querySelector('#clubProfileStatus')?.textContent.includes('در دسترس عمومی نیست'),{timeout:10000});
+ await profilePage.close();
+ assert.deepEqual(errors,[],'Browser runtime errors detected');
+
  console.log('Footballino username/password login, phone signup, auth gate, 3D scene, server wallet, market UI and admin cloud pricing tests passed.');
 }finally{await browser.close()}
