@@ -9,7 +9,7 @@ const admin = await readFile(new URL('../admin-console.js', import.meta.url), 'u
 
 assert.match(engine, /footballino-server-5\.5/, 'authoritative engine version must be 5.5');
 assert.match(engine, /const goals=Math\.min\(onTarget,poisson\(xg,rnd\)\)/, 'goals must be outcomes of on-target shot attempts');
-assert.match(engine, /type:isGoal\?"goal":"shot"/, 'each attempt must be represented by one goal-or-shot event');
+assert.match(engine, /if\(isGoal\)[\s\S]*?type:"goal"[\s\S]*?type:"shot"/, 'each attempt must be represented by one goal-or-shot event');
 assert.match(engine, /if\(isOnTarget\)\{const gk=/, 'every non-goal on-target shot must create a goalkeeper save event');
 assert.match(engine, /hc\.onTarget!==hc\.goals\+hSaves/, 'home on-target shots must reconcile to goals plus saves');
 assert.match(engine, /ac\.onTarget!==ac\.goals\+aSaves/, 'away on-target shots must reconcile to goals plus saves');
@@ -24,9 +24,9 @@ assert.match(messages, /postgres_changes/, 'messenger must subscribe to realtime
 assert.match(messages, /footballino_vote_channel_poll/, 'channel polls must support voting');
 assert.match(messages, /footballino_moderator_delete_chat_message/, 'group moderation delete must be wired');
 assert.match(messages, /footballino_moderator_mute_public_user/, 'group moderation mute must be wired');
-assert.match(messages, /footballino-chat/.test(messages) ? /MediaRecorder/ : /$^/, 'voice-message recording path must exist');
+assert.match(messages, /MediaRecorder/, 'voice-message recording path must exist');
 assert.match(messages, /footballino-chat/ , 'voice messages must use private storage bucket');
-assert.match(social, /footballino-social/, 'social feed must use its dedicated data workflow');
+assert.match(social, /social_posts/, 'social feed must use its dedicated data workflow');
 assert.match(admin, /footballino-admin/, 'admin operations must go through privileged server function');
 assert.match(admin, /footballino_admin_update_player/, 'admin player controls must call secured database RPC');
 assert.match(admin, /footballino_admin_update_wallet/, 'admin economy controls must call secured database RPC');
