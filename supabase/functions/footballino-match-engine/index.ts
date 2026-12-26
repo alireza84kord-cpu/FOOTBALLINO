@@ -6,7 +6,7 @@ const admin = createClient(URL, SERVICE_KEY, { auth: { persistSession: false, au
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
-type Player = { id:string; full_name:string; shirt_number:number; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
+type Player = { id:string; full_name:string; shirt_number:number; role:string; overall:number; speed:number; passing:number; shooting:number; dribbling:number; defending:number; goalkeeping:number; stamina:number };
 type Club = { id:string; name:string; is_ai_team:boolean; stadium_level:number; supporters:number };
 type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; player_number?:number; assist_player_id?:string; assist?:string; assist_number?:number; positions?:Array<{team:"home"|"away";player_number:number;x:number;y:number}>; ball?:{x:number;y:number}; detail:string };
 function seeded(seed:number) { let x = seed >>> 0 || 0x9e3779b9; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
@@ -25,7 +25,7 @@ function weightedChoose<T>(xs:T[],weight:(item:T)=>number,rnd:()=>number):T {
 async function runFixture(f:any) {
  const [{data:clubs,error:clubErr},{data:players,error:playerErr},{data:tactics}] = await Promise.all([
   admin.from("clubs").select("id,name,is_ai_team,stadium_level,supporters").in("id",[f.home_club_id,f.away_club_id]),
-  admin.from("players").select("id,club_id,full_name,shirt_number,role,overall,shooting,passing,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
+  admin.from("players").select("id,club_id,full_name,shirt_number,role,overall,speed,passing,shooting,dribbling,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
   admin.from("club_tactics").select("club_id,tactic").in("club_id",[f.home_club_id,f.away_club_id])
  ]);
  if(clubErr||playerErr) throw clubErr||playerErr;
@@ -48,9 +48,9 @@ async function runFixture(f:any) {
  };
  const h=selectEleven(hp),a=selectEleven(ap);
  if(h.length<11||a.length<11)throw new Error("STARTING_ELEVEN_INCOMPLETE");
- const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.45+p.passing*.25+p.overall*.30)*(0.72+0.28*p.stamina/100)));
- const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.55+p.overall*.30+p.stamina*.15)));
- const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.65+p.overall*.2+p.stamina*.15)),48);
+ const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.32+p.passing*.18+p.dribbling*.22+p.speed*.13+p.overall*.15)*(0.72+0.28*p.stamina/100)));
+ const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.42+p.speed*.18+p.passing*.10+p.overall*.15+p.stamina*.15)));
+ const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.60+p.speed*.08+p.defending*.07+p.overall*.10+p.stamina*.15)),48);
  const tacticBoost=(t:string)=>t==="attack"?.12:t==="press"?.07:t==="defend"?-.13:0;
  const homeAdv=clamp((home.supporters/70000)*.12+(home.stadium_level/9)*.05,0,.18);
  const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(keeper(a)-50)/100+homeAdv+tacticBoost(ht)-tacticBoost(at)*.35,.15,3.2);
@@ -60,9 +60,9 @@ async function runFixture(f:any) {
  const goalEvents=(count:number,team:"home"|"away",squad:Player[])=>{
   for(let i=0;i<count;i++){
    const scorers=squad.filter(p=>p.role==="ATT"||p.role==="MID");
-   const scorer=weightedChoose(scorers.length?scorers:squad,p=>p.shooting*.72+p.overall*.28,rnd);
+   const scorer=weightedChoose(scorers.length?scorers:squad,p=>p.shooting*.52+p.dribbling*.15+p.speed*.08+p.overall*.25,rnd);
    const assists=squad.filter(p=>p.id!==scorer.id&&(p.role==="MID"||p.role==="ATT"));
-   const assist=assists.length&&rnd()>.22?weightedChoose(assists,p=>p.passing*.78+p.overall*.22,rnd):null;
+   const assist=assists.length&&rnd()>.22?weightedChoose(assists,p=>p.passing*.55+p.dribbling*.20+p.speed*.10+p.overall*.15,rnd):null;
    events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,player_id:scorer.id,player_number:scorer.shirt_number,assist_player_id:assist?.id,assist:assist?.full_name,assist_number:assist?.shirt_number,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
   }
  };
@@ -74,15 +74,15 @@ async function runFixture(f:any) {
   const defenders=squad.filter(p=>p.role==="DEF");
   const keepers=opponents.filter(p=>p.role==="GK");
   const passCount=4+Math.floor(rnd()*4);
-  for(let i=0;i<passCount;i++){const p=weightedChoose(midfielders.length?midfielders:squad,p=>p.passing*.8+p.overall*.2,rnd);events.push({minute:Math.floor(1+rnd()*88),type:"pass",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"پاس موفق در جریان حمله"});}
+  for(let i=0;i<passCount;i++){const p=weightedChoose(midfielders.length?midfielders:squad,p=>p.passing*.70+p.dribbling*.15+p.speed*.15,rnd);events.push({minute:Math.floor(1+rnd()*88),type:"pass",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"پاس موفق در جریان حمله"});}
   const shotCount=Math.max(2,Math.floor((attack(squad)/18)+rnd()*3));
   for(let i=0;i<shotCount;i++){
-   const p=weightedChoose(attackers.length?attackers:squad,p=>p.shooting*.7+p.overall*.3,rnd);
+   const p=weightedChoose(attackers.length?attackers:squad,p=>p.shooting*.58+p.dribbling*.17+p.speed*.10+p.overall*.15,rnd);
    events.push({minute:Math.floor(3+rnd()*85),type:"shot",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"ضربه به سمت دروازه"});
-   if(rnd()<.48){const gk=weightedChoose(keepers.length?keepers:opponents,p=>p.goalkeeping*.8+p.overall*.2,rnd);events.push({minute:Math.floor(3+rnd()*85),type:"save",team:team==="home"?"away":"home",player:gk.full_name,player_id:gk.id,player_number:gk.shirt_number,detail:"مهار شوت حریف"});}
+   if(rnd()<.48){const gk=weightedChoose(keepers.length?keepers:opponents,p=>p.goalkeeping*.70+p.speed*.10+p.defending*.05+p.stamina*.15,rnd);events.push({minute:Math.floor(3+rnd()*85),type:"save",team:team==="home"?"away":"home",player:gk.full_name,player_id:gk.id,player_number:gk.shirt_number,detail:"مهار شوت حریف"});}
   }
   const tackleCount=1+Math.floor(rnd()*3);
-  for(let i=0;i<tackleCount;i++){const p=weightedChoose(defenders.length?defenders:squad,p=>p.defending*.75+p.overall*.25,rnd);events.push({minute:Math.floor(5+rnd()*80),type:"tackle",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"تکل و قطع حمله حریف"});}
+  for(let i=0;i<tackleCount;i++){const p=weightedChoose(defenders.length?defenders:squad,p=>p.defending*.60+p.speed*.20+p.stamina*.20,rnd);events.push({minute:Math.floor(5+rnd()*80),type:"tackle",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"تکل و قطع حمله حریف"});}
  }
  for(const [team,squad] of [["home",h],["away",a]] as const){
   if(rnd()<.48){const candidates=squad.filter(x=>x.role==="DEF"||x.role==="MID");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(8+rnd()*78),type:"yellow",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"کارت زرد به دلیل خطای تاکتیکی"});}
@@ -113,7 +113,8 @@ async function runFixture(f:any) {
  const hShots=Math.max(hg,Math.floor(homeXg*4+rnd()*7)),aShots=Math.max(ag,Math.floor(awayXg*4+rnd()*7));
  const hTarget=Math.min(hShots,hg+Math.floor(rnd()*4)),aTarget=Math.min(aShots,ag+Math.floor(rnd()*4));
  const hSaves=Math.max(0,aTarget-ag),aSaves=Math.max(0,hTarget-hg);
- const hPoss=clamp(Math.round(50+(avg(h.map(p=>p.passing))-avg(a.map(p=>p.passing)))*.45+(ht==="press"?3:0)),30,70);
+ const control=(xs:Player[])=>avg(xs.map(p=>p.passing*.65+p.dribbling*.20+p.speed*.15));
+ const hPoss=clamp(Math.round(50+(control(h)-control(a))*.45+(ht==="press"?3:0)),30,70);
  const hYellow=events.filter(e=>e.team==="home"&&e.type==="yellow").length,hRed=events.filter(e=>e.team==="home"&&e.type==="red").length;
  const aYellow=events.filter(e=>e.team==="away"&&e.type==="yellow").length,aRed=events.filter(e=>e.team==="away"&&e.type==="red").length;
  const eventLabels:Record<string,string>={goal:"گل",yellow:"کارت زرد",red:"کارت قرمز",shot:"شوت",save:"مهار دروازه‌بان",pass:"پاس",tackle:"تکل"};
@@ -123,16 +124,16 @@ async function runFixture(f:any) {
   "شوت: "+hShots+" - "+aShots+" | شوت در چارچوب: "+hTarget+" - "+aTarget,
   "مهار دروازه‌بان: "+hSaves+" - "+aSaves+" | کارت زرد: "+hYellow+" - "+aYellow+" | کارت قرمز: "+hRed+" - "+aRed,
   eventText||"موقعیت‌های دو تیم به گل تبدیل نشد و مسابقه بدون گل پایان یافت.",
-  "تحلیل موتور: قدرت حمله، دفاع، دروازه‌بان، استقامت، تاکتیک و امتیاز میزبانی در محاسبه لحاظ شد."
+  "تحلیل موتور: سرعت، پاس، شوت، دریبل، دفاع، دروازه‌بانی، استقامت، تاکتیک و امتیاز میزبانی در محاسبه لحاظ شد."
  ].join("\n");
  const {error:recordError}=await admin.rpc("footballino_record_league_result",{
   p_fixture_id:f.id,p_home_goals:hg,p_away_goals:ag,p_home_yellow:hYellow,p_away_yellow:aYellow,p_home_red:hRed,p_away_red:aRed
  });
  if(recordError) throw recordError;
  const {error:reportError}=await admin.from("league_match_reports").upsert({
-  fixture_id:f.id,engine_version:"footballino-server-1.2",seed,
-  home_stats:{xg:Number(homeXg.toFixed(2)),shots:hShots,on_target:hTarget,saves:hSaves,possession:hPoss,yellow:hYellow,red:hRed},
-  away_stats:{xg:Number(awayXg.toFixed(2)),shots:aShots,on_target:aTarget,saves:aSaves,possession:100-hPoss,yellow:aYellow,red:aRed},
+  fixture_id:f.id,engine_version:"footballino-server-1.3",seed,
+  home_stats:{xg:Number(homeXg.toFixed(2)),attack:Number(attack(h).toFixed(2)),defense:Number(defense(h).toFixed(2)),keeper:Number(keeper(h).toFixed(2)),speed:Number(avg(h.map(p=>p.speed)).toFixed(2)),dribbling:Number(avg(h.map(p=>p.dribbling)).toFixed(2)),passing:Number(avg(h.map(p=>p.passing)).toFixed(2)),shooting:Number(avg(h.map(p=>p.shooting)).toFixed(2)),stamina:Number(avg(h.map(p=>p.stamina)).toFixed(2)),shots:hShots,on_target:hTarget,saves:hSaves,possession:hPoss,yellow:hYellow,red:hRed},
+  away_stats:{xg:Number(awayXg.toFixed(2)),attack:Number(attack(a).toFixed(2)),defense:Number(defense(a).toFixed(2)),keeper:Number(keeper(a).toFixed(2)),speed:Number(avg(a.map(p=>p.speed)).toFixed(2)),dribbling:Number(avg(a.map(p=>p.dribbling)).toFixed(2)),passing:Number(avg(a.map(p=>p.passing)).toFixed(2)),shooting:Number(avg(a.map(p=>p.shooting)).toFixed(2)),stamina:Number(avg(a.map(p=>p.stamina)).toFixed(2)),shots:aShots,on_target:aTarget,saves:aSaves,possession:100-hPoss,yellow:aYellow,red:aRed},
   events,report_text:report,generated_at:new Date().toISOString()
  },{onConflict:"fixture_id"});
  if(reportError) throw reportError;
@@ -158,6 +159,6 @@ Deno.serve(async(req:Request)=>{
   if(error)throw error;
   const processed=[];const skipped=[];
   for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){const detail=e as {message?:string;code?:string};skipped.push({fixture_id:fixture.id,reason:detail?.message||detail?.code||"MATCH_ENGINE_ERROR"});}}
-  return json({ok:true,processed,skipped,engine_version:"footballino-server-1.2"});
+  return json({ok:true,processed,skipped,engine_version:"footballino-server-1.3"});
  }catch(_e){return json({error:"MATCH_ENGINE_TEMPORARY_ERROR"},503);}
 });
