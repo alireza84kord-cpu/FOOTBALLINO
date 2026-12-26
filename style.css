@@ -128,3 +128,5 @@ button.primary,.stadium-buy,.comp-primary{background:linear-gradient(180deg,#ffd
 @media(max-width:420px){.market-filters{gap:7px;padding:9px}.market-filters label{font-size:11px}}
 
 .messages-top-link{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #355a58;border-radius:9px;background:#15332f;color:#9cf0d0;text-decoration:none;font-size:11px;font-weight:700}.messages-top-link:hover{border-color:#5ce0ae;background:#19483d}@media(max-width:520px){.top-actions{gap:8px}.messages-top-link{padding:7px 8px;font-size:10px}.online{display:none}}
+
+.club-profile-link,.social-club-profile-link{display:inline-block;color:#e6c27b;text-decoration:none;font-size:12px}.club-profile-link:hover,.social-club-profile-link:hover{text-decoration:underline;color:#f5d894}
