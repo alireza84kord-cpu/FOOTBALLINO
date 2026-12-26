@@ -34,6 +34,12 @@ jobs:
           node --check --input-type=module < supabase-client.js
           node --check --input-type=module < match3d.js
           node --check --input-type=module < messages.js
+          node --check --input-type=module < league-live.js
+          node --check --input-type=module < league-engine.js
+          node --check --input-type=module < cup-live.js
+          node --check --input-type=module < alliance-live.js
+          node --check --input-type=module < friendly-live.js
+          node --check scripts/league-test.cjs
           node --check --input-type=module < social.js
           node --check --input-type=module < public-chat.js
           node --check --input-type=module < match-report.js
@@ -47,6 +53,7 @@ jobs:
         run: |
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
+          node scripts/league-test.cjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:

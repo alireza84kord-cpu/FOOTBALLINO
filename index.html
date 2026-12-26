@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a2b">
   <link rel="icon" href="data:,">
   <title>فوتبالینو | مدیریت باشگاه</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="social-community.css"><link rel="stylesheet" href="match-views.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="social-community.css"><link rel="stylesheet" href="competition-hub.css"><link rel="stylesheet" href="match-views.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.body.classList.add("view-"+footballinoView);document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";addEventListener("DOMContentLoaded",()=>{const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
@@ -39,6 +39,15 @@
         </div>
         <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان را روی زمین بکش و آزادانه در هر نقطه قرار بده</div><div class="camera-tools"><button id="zoomOut3d" type="button" aria-label="عقب بردن دوربین">−</button><button id="zoomIn3d" type="button" aria-label="نزدیک کردن دوربین">+</button><button id="replayGoal3d" type="button" disabled>▶ بازپخش گل</button><button id="reportMatchIssue" type="button">گزارش مشکل مسابقه</button></div><div class="replay-label" id="replayLabel">بازپخش آهسته</div></div>
         <div class="match-controls system-match-controls"><span class="system-match-badge">● مسابقه سیستمی</span><p id="scheduledMatchStatus" role="status">در انتظار برنامه رسمی مسابقات؛ زمان و سرعت بازی توسط سیستم تعیین می‌شود.</p><a class="match-page-link" href="match-center.html">تماشای مسابقه در صفحه اختصاصی ↗</a><a class="match-page-link" href="formation.html">ویرایش چینش تیم</a><button type="button" class="match-page-link" id="saveFormationButton">ذخیره ترکیب</button></div>
+      </section>
+      <section class="panel competition-hub-panel" id="competition-quick-links">
+        <div class="panel-title"><div><p class="eyebrow">FOOTBALLINO COMPETITIONS</p><h2>مرکز رقابت‌های فوتبالینو</h2><p>لیگ‌های چندسطحی، جام حذفی، اتحاد باشگاه‌ها و مسابقات دوستانه.</p></div><span class="panel-icon">🏆</span></div>
+        <div class="competition-hub-grid">
+          <a class="competition-entry league-entry" href="league.html"><span>🏆</span><b>لیگ‌ها</b><small>جدول، برنامه مسابقات، صعود و سقوط</small><em>ورود به لیگ ←</em></a>
+          <a class="competition-entry cup-entry" href="cup.html"><span>🥇</span><b>جام حذفی</b><small>قرعه‌کشی، مراحل حذفی و قهرمانی</small><em>ورود به جام ←</em></a>
+          <a class="competition-entry friendly-entry" href="friendly.html"><span>⚽</span><b>بازی دوستانه</b><small>دعوت باشگاه‌ها و زمان‌بندی مسابقه</small><em>ارسال دعوت ←</em></a>
+          <a class="competition-entry alliance-entry" href="alliance.html"><span>🛡</span><b>اتحاد باشگاه‌ها</b><small>عضویت، مدیریت و همکاری چندباشگاهی</small><em>ورود به اتحاد ←</em></a>
+        </div>
       </section>
       <section class="panel squad-panel" id="squad"><div class="panel-title"><div><h2>فهرست بازیکنان و پست تخصصی</h2><p>آرایش کاملاً آزاد است؛ بازیکنان را روی زمین بکش. هر بازیکن خارج از منطقه پست تخصصی خودش با دقیقاً ۵۰٪ قدرت بازی می‌کند.</p></div><span class="panel-icon">♟</span></div><div class="squad-grid" id="squadList"></div><p class="hint">برای چیدمان آزاد، بازیکنان را مستقیماً روی زمین لمس کن و بکش. جای بازیکنان ذخیره می‌شود؛ انتخاب پست تخصصی از این فهرست انجام می‌شود.</p></section>
       <section class="visual-hub" id="club-world">
