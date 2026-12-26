@@ -52,6 +52,23 @@ async function runFixture(f:any) {
   }
  };
  goalEvents(hg,"home",h);goalEvents(ag,"away",a);
+ // Deterministic action log for the broadcast replay: passes, shots, saves and defensive actions.
+ for(const [team,squad,opponents] of [["home",h,a],["away",a,h]] as const){
+  const attackers=squad.filter(p=>p.role==="ATT"||p.role==="MID");
+  const midfielders=squad.filter(p=>p.role==="MID");
+  const defenders=squad.filter(p=>p.role==="DEF");
+  const keepers=opponents.filter(p=>p.role==="GK");
+  const passCount=4+Math.floor(rnd()*4);
+  for(let i=0;i<passCount;i++){const p=choose(midfielders.length?midfielders:squad,rnd);events.push({minute:Math.floor(1+rnd()*88),type:"pass",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"پاس موفق در جریان حمله"});}
+  const shotCount=Math.max(2,Math.floor((attack(squad)/18)+rnd()*3));
+  for(let i=0;i<shotCount;i++){
+   const p=choose(attackers.length?attackers:squad,rnd);
+   events.push({minute:Math.floor(3+rnd()*85),type:"shot",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"ضربه به سمت دروازه"});
+   if(rnd()<.48){const gk=choose(keepers.length?keepers:opponents,rnd);events.push({minute:Math.floor(3+rnd()*85),type:"save",team:team==="home"?"away":"home",player:gk.full_name,player_id:gk.id,player_number:gk.shirt_number,detail:"مهار شوت حریف"});}
+  }
+  const tackleCount=1+Math.floor(rnd()*3);
+  for(let i=0;i<tackleCount;i++){const p=choose(defenders.length?defenders:squad,rnd);events.push({minute:Math.floor(5+rnd()*80),type:"tackle",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"تکل و قطع حمله حریف"});}
+ }
  for(const [team,squad] of [["home",h],["away",a]] as const){
   if(rnd()<.48){const candidates=squad.filter(x=>x.role==="DEF"||x.role==="MID");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(8+rnd()*78),type:"yellow",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"کارت زرد به دلیل خطای تاکتیکی"});}
   if(rnd()<.035){const candidates=squad.filter(x=>x.role==="DEF");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(15+rnd()*70),type:"red",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"اخراج پس از خطای شدید"});}
@@ -63,7 +80,8 @@ async function runFixture(f:any) {
  const hPoss=clamp(Math.round(50+(avg(h.map(p=>p.passing))-avg(a.map(p=>p.passing)))*.45+(ht==="press"?3:0)),30,70);
  const hYellow=events.filter(e=>e.team==="home"&&e.type==="yellow").length,hRed=events.filter(e=>e.team==="home"&&e.type==="red").length;
  const aYellow=events.filter(e=>e.team==="away"&&e.type==="yellow").length,aRed=events.filter(e=>e.team==="away"&&e.type==="red").length;
- const eventText=events.map(e=>String(e.minute)+"′ "+(e.team==="home"?home.name:away.name)+": "+(e.type==="goal"?"گل":e.type==="yellow"?"کارت زرد":"کارت قرمز")+"؛ "+e.player+" — "+e.detail).join("\\n");
+ const eventLabels:Record<string,string>={goal:"گل",yellow:"کارت زرد",red:"کارت قرمز",shot:"شوت",save:"مهار دروازه‌بان",pass:"پاس",tackle:"تکل"};
+ const eventText=events.map(e=>String(e.minute)+"′ "+(e.team==="home"?home.name:away.name)+": "+(eventLabels[e.type]||"رویداد")+"؛ "+e.player+" — "+e.detail).join("\\n");
  const report=[home.name+" "+hg+" - "+ag+" "+away.name,
   "مالکیت توپ: "+hPoss+"٪ - "+(100-hPoss)+"٪",
   "شوت: "+hShots+" - "+aShots+" | شوت در چارچوب: "+hTarget+" - "+aTarget,
