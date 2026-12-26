@@ -128,3 +128,21 @@ button.primary,.stadium-buy,.comp-primary{background:linear-gradient(180deg,#ffd
 @media(max-width:420px){.market-filters{gap:7px;padding:9px}.market-filters label{font-size:11px}}
 
 .messages-top-link{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #355a58;border-radius:9px;background:#15332f;color:#9cf0d0;text-decoration:none;font-size:11px;font-weight:700}.messages-top-link:hover{border-color:#5ce0ae;background:#19483d}@media(max-width:520px){.top-actions{gap:8px}.messages-top-link{padding:7px 8px;font-size:10px}.online{display:none}}
+
+
+/* Premium Footballino visual layer — inspired by polished football-manager interfaces. */
+:root{--gold:#d8b45d;--gold-bright:#f0d48a;--navy-deep:#091321;--panel-glass:rgba(20,34,52,.88);--line-gold:rgba(216,180,93,.25);--shadow-premium:0 16px 42px rgba(0,0,0,.24)}
+button,.button,.primary,.auth-primary,.auth-secondary,.match-page-link,.admin-back,.competition-entry,.social-follow-btn,.msg-create,.msg-send,.msg-primary,.friendly-btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease,filter .18s ease}
+button:not(:disabled),.button,.primary,.auth-primary,.auth-secondary,.msg-create,.msg-send,.msg-primary,.friendly-btn{cursor:pointer}
+button:not(:disabled):hover,.button:hover,.primary:hover,.auth-primary:hover,.auth-secondary:hover,.msg-create:hover,.msg-send:hover,.msg-primary:hover,.friendly-btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 8px 22px rgba(0,0,0,.24)}
+button:active:not(:disabled),.primary:active,.auth-primary:active,.msg-send:active{transform:translateY(0) scale(.985)}
+button:disabled{opacity:.52;cursor:not-allowed;filter:saturate(.55)}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+:where(.panel,.hub-card,.competition-entry,.social-discovery-card,.newspaper-card,.public-chat-panel,.match-panel){box-shadow:var(--shadow-premium)}
+:where(.panel,.hub-card,.competition-entry,.social-discovery-card,.newspaper-card){border-color:var(--line-gold)}
+:where(input,select,textarea){transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+:where(input,select,textarea):focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,180,93,.13)}
+:where(.panel-title h2,.hub-copy h3){letter-spacing:-.25px}
+:where(.primary,.auth-primary,.msg-primary,.msg-send){background:linear-gradient(135deg,#e5c46f,#a77b2e);border:1px solid #f4d98e;color:#171b20;font-weight:900;box-shadow:0 6px 18px rgba(183,139,56,.2)}
+:where(.admin-top-link,.messages-top-link,.match-page-link,.admin-back){border:1px solid var(--line-gold);border-radius:12px;padding:9px 13px;background:linear-gradient(135deg,rgba(216,180,93,.12),rgba(255,255,255,.025));text-decoration:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
