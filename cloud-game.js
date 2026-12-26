@@ -25,7 +25,7 @@ async function refresh(){
  window.dispatchEvent(new CustomEvent('footballino:home-fans-change',{detail:{fans:club.supporters}}));
  const clubTitle=document.querySelector('.club-card b');if(clubTitle)clubTitle.textContent=club.name;
  const clubSub=document.querySelector('.club-card small');if(clubSub)clubSub.textContent='باشگاه سطح '+club.stadium_level;
- const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);
+ const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);const headCoins=$('headerCoins'),headDiamonds=$('headerDiamonds');if(headCoins)headCoins.textContent=fmt(w.coins);if(headDiamonds)headDiamonds.textContent=fmt(w.diamonds);
  const fans=$('homeFans');if(fans)fans.value=club.supporters;
  renderPlayerControls();$('marketPlayer')?.dispatchEvent(new Event('change'));renderMarket();renderCloudRoster();renderFeaturePrices();renderPlayerCampaigns().catch(e=>msg('cloudStatus','بارگذاری مأموریت‌ها ناموفق بود: '+friendly(e),true));window.FOOTBALLINO_REFRESH_HOME_STADIUM_UI?.();window.FOOTBALLINO_REFRESH_STADIUM_PRICE_PREVIEW?.();
  if(window.FOOTBALLINO_APPLY_CLOUD_SQUAD)window.FOOTBALLINO_APPLY_CLOUD_SQUAD(players);
