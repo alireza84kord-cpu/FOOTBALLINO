@@ -13,7 +13,7 @@
   <script type="module" src="auth-guard.js"></script>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
-    <div class="top-actions"><a class="admin-top-link" data-admin-link href="admin.html" hidden>پنل مدیریت</a><span class="online"><i></i> سرور آزمایشی</span><button class="avatar" aria-label="پروفایل">A</button></div>
+    <div class="top-actions"><span class="header-wallet"><b id="headerCoins">—</b> 🪙 <b id="headerDiamonds">—</b> 💎</span><a class="admin-top-link" data-admin-link href="admin.html" hidden>پنل مدیریت</a><span class="online"><i></i> سرور آزمایشی</span><button class="avatar" aria-label="پروفایل">A</button></div>
   </header>
   <main class="shell">
     <aside class="sidebar">
@@ -91,5 +91,21 @@
   <script type="module" src="competition-hub.js"></script>
   <script type="module" src="social.js"></script>
   <script type="module" src="public-chat.js"></script>
+  <nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
+    <button type="button" data-bottom-nav="club"><span>🏟️</span><small>کلاب من</small></button>
+    <button type="button" data-bottom-nav="league"><span>◉</span><small>لیگ</small></button>
+    <button type="button" data-bottom-nav="social"><span>♧</span><small>اجتماعی</small></button>
+    <button type="button" data-bottom-nav="cup"><span>🏆</span><small>جام</small></button>
+    <button type="button" data-bottom-nav="alliance"><span>🛡️</span><small>اتحاد</small></button>
+  </nav>
+  <script>
+    document.querySelectorAll('[data-bottom-nav]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.bottomNav;document.querySelectorAll('[data-bottom-nav]').forEach(x=>x.classList.toggle('active',x===button));
+      const root=document.getElementById('footballino-competition-hub');
+      if(key==='club')document.getElementById('match')?.scrollIntoView({behavior:'smooth',block:'start'});
+      else if(key==='social')document.getElementById('social-hub')?.scrollIntoView({behavior:'smooth',block:'start'});
+      else if(root){const tab=key==='league'?'league':key==='cup'?'cup':'alliance';root.querySelector('[data-tab="'+tab+'"]')?.click();root.scrollIntoView({behavior:'smooth',block:'start'});}
+    }));
+  </script>
 </body>
 </html>
