@@ -58,15 +58,17 @@ async function runFixture(f:any) {
  };
  const h=selectEleven(hp),a=selectEleven(ap);
  if(h.length<11||a.length<11)throw new Error("STARTING_ELEVEN_INCOMPLETE");
- const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.32+p.passing*.18+p.dribbling*.22+p.speed*.13+p.overall*.15)*(0.72+0.28*p.stamina/100)));
- const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.42+p.speed*.18+p.passing*.10+p.overall*.15+p.stamina*.15)));
+ const fatigue=(p:Player)=>clamp(.62+.38*(p.stamina/100),.62,1);
+ const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.32+p.passing*.18+p.dribbling*.22+p.speed*.13+p.overall*.15)*fatigue(p)));
+ const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.42+p.speed*.18+p.passing*.10+p.overall*.15+p.stamina*.15)*fatigue(p)));
  const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.60+p.speed*.08+p.defending*.07+p.overall*.10+p.stamina*.15)),48);
  const tacticBoost=(t:string)=>t==="attack"?.12:t==="press"?.07:t==="defend"?-.13:t==="counter"?.045:0;
  const tacticDefense=(t:string)=>t==="defend"?.16:t==="press"?.035:t==="counter"?-.045:t==="attack"?-.10:0;
  const counterMatchup=(t:string,opponent:string)=>t==="counter"&&(opponent==="attack"||opponent==="press")?.10:0;
+ const pressFatigue=(t:string)=>t==="press"?.035:0;
  const homeAdv=clamp((home.supporters/70000)*.12+(home.stadium_level/9)*.05,0,.18);
- const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(50-keeper(a))/100+homeAdv+tacticBoost(ht)+counterMatchup(ht,at)-tacticBoost(at)*.35+tacticDefense(at)*.22,.15,3.2);
- const awayXg=clamp(1.02+(attack(a)-defense(h))/35+(50-keeper(h))/100-homeAdv+tacticBoost(at)+counterMatchup(at,ht)-tacticBoost(ht)*.35+tacticDefense(ht)*.22,.12,3.0);
+ const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(50-keeper(a))/100+homeAdv+tacticBoost(ht)+counterMatchup(ht,at)-tacticBoost(at)*.35+tacticDefense(at)*.22-pressFatigue(at),.12,3.2);
+ const awayXg=clamp(1.02+(attack(a)-defense(h))/35+(50-keeper(h))/100-homeAdv+tacticBoost(at)+counterMatchup(at,ht)-tacticBoost(ht)*.35+tacticDefense(ht)*.22-pressFatigue(ht),.12,3.0);
  const hg=poisson(homeXg,rnd),ag=poisson(awayXg,rnd);
  const events:MatchEvent[]=[];
  const goalEvents=(count:number,team:"home"|"away",squad:Player[])=>{
@@ -141,14 +143,14 @@ async function runFixture(f:any) {
   "شوت: "+hShots+" - "+aShots+" | شوت در چارچوب: "+hTarget+" - "+aTarget,
   "مهار دروازه‌بان: "+hSaves+" - "+aSaves+" | کارت زرد: "+hYellow+" - "+aYellow+" | کارت قرمز: "+hRed+" - "+aRed,
   eventText||"موقعیت‌های دو تیم به گل تبدیل نشد و مسابقه بدون گل پایان یافت.",
-  "تحلیل موتور: سرعت، پاس، شوت، دریبل، دفاع، دروازه‌بانی، استقامت، تاکتیک و امتیاز میزبانی در محاسبه لحاظ شد."
+  "تحلیل موتور: xG میزبان " + homeXg.toFixed(2) + " و میهمان " + awayXg.toFixed(2) + "؛ خستگی بازیکنان، شدت پرس، آرایش تاکتیکی، کیفیت خطوط، دروازه‌بان و امتیاز میزبانی در شبیه‌سازی لحاظ شد."
  ].join("\n");
  const {error:recordError}=await admin.rpc("footballino_record_league_result",{
   p_fixture_id:f.id,p_home_goals:hg,p_away_goals:ag,p_home_yellow:hYellow,p_away_yellow:aYellow,p_home_red:hRed,p_away_red:aRed
  });
  if(recordError) throw recordError;
  const {error:reportError}=await admin.from("league_match_reports").upsert({
-  fixture_id:f.id,engine_version:"footballino-server-1.3",seed,
+  fixture_id:f.id,engine_version:"footballino-server-1.4",seed,
   home_stats:{xg:Number(homeXg.toFixed(2)),attack:Number(attack(h).toFixed(2)),defense:Number(defense(h).toFixed(2)),keeper:Number(keeper(h).toFixed(2)),speed:Number(avg(h.map(p=>p.speed)).toFixed(2)),dribbling:Number(avg(h.map(p=>p.dribbling)).toFixed(2)),passing:Number(avg(h.map(p=>p.passing)).toFixed(2)),shooting:Number(avg(h.map(p=>p.shooting)).toFixed(2)),stamina:Number(avg(h.map(p=>p.stamina)).toFixed(2)),shots:hShots,on_target:hTarget,saves:hSaves,possession:hPoss,yellow:hYellow,red:hRed},
   away_stats:{xg:Number(awayXg.toFixed(2)),attack:Number(attack(a).toFixed(2)),defense:Number(defense(a).toFixed(2)),keeper:Number(keeper(a).toFixed(2)),speed:Number(avg(a.map(p=>p.speed)).toFixed(2)),dribbling:Number(avg(a.map(p=>p.dribbling)).toFixed(2)),passing:Number(avg(a.map(p=>p.passing)).toFixed(2)),shooting:Number(avg(a.map(p=>p.shooting)).toFixed(2)),stamina:Number(avg(a.map(p=>p.stamina)).toFixed(2)),shots:aShots,on_target:aTarget,saves:aSaves,possession:100-hPoss,yellow:aYellow,red:aRed},
   events,report_text:report,generated_at:new Date().toISOString()
@@ -176,6 +178,6 @@ Deno.serve(async(req:Request)=>{
   if(error)throw error;
   const processed=[];const skipped=[];
   for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){const detail=e as {message?:string;code?:string};skipped.push({fixture_id:fixture.id,reason:detail?.message||detail?.code||"MATCH_ENGINE_ERROR"});}}
-  return json({ok:true,processed,skipped,engine_version:"footballino-server-1.3"});
+  return json({ok:true,processed,skipped,engine_version:"footballino-server-1.4"});
  }catch(_e){return json({error:"MATCH_ENGINE_TEMPORARY_ERROR"},503);}
 });
