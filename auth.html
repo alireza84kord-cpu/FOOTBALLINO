@@ -8,7 +8,7 @@
     <div class="auth-heading"><p class="eyebrow">به لیگ خوش آمدی</p><h1 id="authTitle">ورود به فوتبالینو</h1><p id="authSubtitle">با نام کاربری و رمز عبورت وارد باشگاه شو.</p></div>
     <div class="auth-tabs" role="tablist" aria-label="نوع حساب"><button type="button" class="active" id="loginTab" role="tab" aria-selected="true">ورود</button><button type="button" id="registerTab" role="tab" aria-selected="false">ثبت‌نام</button></div>
     <form id="loginForm" novalidate>
-      <label for="loginUsername">نام کاربری</label><input id="loginUsername" name="username" autocomplete="username" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="فقط حروف انگلیسی، عدد و _" required>
+      <label for="loginUsername">نام کاربری</label><input id="loginUsername" name="username" autocomplete="username" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="حروف انگلیسی، عدد و _" required>
       <label for="loginPassword">رمز عبور</label><div class="password-wrap"><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز عبور" required><button class="password-toggle" type="button" data-toggle="loginPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
       <button class="primary auth-submit" id="loginSubmit" type="submit">ورود به حساب</button>
       <button class="auth-link" type="button" id="forgotPassword">رمز عبور را فراموش کرده‌ام</button>
@@ -18,11 +18,11 @@
       <label for="clubName">۱. نام باشگاه</label><input id="clubName" name="club_name" maxlength="32" autocomplete="organization" placeholder="مثلاً عقاب‌های زاگرس" required>
       <p class="auth-hint">۳ تا ۳۲ نویسه؛ فقط حروف فارسی، فاصله و عدد. نام‌های تکراری یا بسیار مشابه پذیرفته نمی‌شوند.</p>
       <label for="registerUsername">۲. نام کاربری</label><input id="registerUsername" name="username" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" dir="ltr" placeholder="مثلاً ali_football24" required>
-      <p class="auth-hint">۳ تا ۲۴ نویسه؛ فقط حروف انگلیسی کوچک، عدد انگلیسی و زیرخط. نام کاربری یکتا است.</p>
+      <p class="auth-hint">۳ تا ۲۴ نویسه؛ حروف انگلیسی کوچک یا بزرگ، عدد انگلیسی و زیرخط (_). بزرگی یا کوچکی حروف فرقی ندارد؛ مثلاً Ali_24 و ali_24 یک نام کاربری هستند.</p>
       <label for="registerPassword">۳. رمز عبور</label><div class="password-wrap"><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" dir="ltr" placeholder="حداقل ۸ کاراکتر؛ انگلیسی و عدد" required><button class="password-toggle" type="button" data-toggle="registerPassword" aria-label="نمایش رمز عبور" aria-pressed="false">◉</button></div>
-      <p class="auth-hint">حداقل ۸ و حداکثر ۶۴ کاراکتر؛ فقط حروف انگلیسی و اعداد انگلیسی و شامل حداقل یک حرف و یک عدد.</p>
+      <p class="auth-hint">حداقل ۸ و حداکثر ۶۴ نویسه؛ فقط حروف انگلیسی (A تا Z و a تا z) و اعداد انگلیسی (0 تا 9). رمز باید حداقل یک حرف و یک عدد داشته باشد. حروف فارسی و اعداد فارسی پذیرفته نیستند.</p>
       <label for="phone">۴. شماره موبایل</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="18" placeholder="09121234567 یا +989121234567" required>
-      <p class="auth-hint">بدون پیامک و کد تأیید ذخیره می‌شود؛ پس از ثبت‌نام قابل تغییر یا حذف نیست.</p>
+      <p class="auth-hint"><strong>شماره را با دقت کامل و صحیح وارد کنید.</strong> این شماره پس از ثبت‌نام قابل تغییر یا حذف نیست و برای احراز مالکیت و بازیابی رمز عبور در صورت فراموشی استفاده می‌شود. اگر شماره اشتباه، خاموش یا در دسترس نباشد، ممکن است نتوانید مالکیت حساب را ثابت کنید و دسترسی به حساب و باشگاهتان را برای همیشه از دست بدهید. قبل از ساخت حساب، شماره را دوباره بررسی کنید. بدون پیامک و کد تأیید ثبت می‌شود.</p>
       <button class="primary auth-submit" id="registerSubmit" type="submit">ساخت حساب و باشگاه</button>
       <p class="auth-switch">قبلاً حساب ساخته‌ای؟ <button type="button" id="goLogin">وارد شو</button></p>
     </form>
