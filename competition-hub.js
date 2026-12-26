@@ -110,7 +110,7 @@ async function processMatchEngine() {
     for(const fixture of freshFixtures){
       const report=freshReports.find(x=>x.fixture_id===fixture.id);
       window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{
-        fixtureId:fixture.id,homeGoals:fixture.home_goals,awayGoals:fixture.away_goals,report:report?.report_text||''
+        fixtureId:fixture.id,homeGoals:fixture.home_goals,awayGoals:fixture.away_goals,report:report?.report_text||'',events:report?.events||[],homeStats:report?.home_stats||{},awayStats:report?.away_stats||{}
       }}));
     }
     render();
