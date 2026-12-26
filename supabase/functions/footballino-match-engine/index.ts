@@ -158,7 +158,7 @@ async function runFixture(f:any) {
  const aSaves=events.filter(e=>e.type==="save"&&e.team==="away").length;
  const eventCounts=(team:"home"|"away")=>({goals:events.filter(e=>e.type==="goal"&&e.team===team).length,shots:events.filter(e=>(e.type==="goal"||e.type==="shot")&&e.team===team).length,onTarget:events.filter(e=>(e.type==="goal"&&e.team===team)||(e.type==="shot"&&e.team===team&&e.detail==="شوت در چارچوب")).length,saves:events.filter(e=>e.type==="save"&&e.team===team).length});
  const hc=eventCounts("home"),ac=eventCounts("away");
- if(hc.goals!==hg||ac.goals!==ag||hc.shots!==hShots||ac.shots!==aShots||hc.onTarget!==hTarget||ac.onTarget!==aTarget||hc.saves!==hSaves||ac.saves!==aSaves)throw new Error("MATCH_EVENT_STAT_INTEGRITY_FAILED");
+ if(hc.goals!==hg||ac.goals!==ag||hc.shots!==hShots||ac.shots!==aShots||hc.onTarget!==hTarget||ac.onTarget!==aTarget||hc.saves!==hSaves||ac.saves!==aSaves||hc.onTarget!==hc.goals+hSaves||ac.onTarget!==ac.goals+aSaves)throw new Error("MATCH_EVENT_STAT_INTEGRITY_FAILED");
  const control=(xs:Player[])=>avg(xs.map(p=>p.passing*.65+p.dribbling*.20+p.speed*.15));
  const hPoss=clamp(Math.round(50+(control(h)-control(a))*.45+(ht==="press"?3:0)),30,70);
  const hYellow=events.filter(e=>e.team==="home"&&e.type==="yellow").length,hRed=events.filter(e=>e.team==="home"&&e.type==="red").length;
