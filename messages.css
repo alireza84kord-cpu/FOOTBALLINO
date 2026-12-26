@@ -11,3 +11,19 @@
 .msg-bubble{box-shadow:0 7px 20px #0002}
 .msg-create,.msg-send{border-radius:13px;font-weight:900}
 .msg-primary{border-radius:12px}
+
+/* Messenger polish: readable previews, unread state, focus and mobile ergonomics */
+.msg-room-preview{display:block;max-width:100%;margin-top:3px;color:#8fa9bd!important;font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-unread-dot{flex:none;color:#55e0a6;font-size:11px;filter:drop-shadow(0 0 6px #55e0a688)}
+.msg-room-info{overflow:hidden}
+.msg-room.active .msg-room-preview{color:#c4d9e7!important}
+.msg-room:focus-visible,.msg-filter button:focus-visible,.msg-compose button:focus-visible,.msg-head-actions button:focus-visible{outline:2px solid #e4c36c;outline-offset:2px}
+.msg-chat-head{box-shadow:0 6px 20px #0002}
+.msg-messages{scroll-behavior:smooth;overscroll-behavior:contain}
+.msg-bubble{animation:msgBubbleIn .18s ease-out both}
+@keyframes msgBubbleIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg-compose input::placeholder{color:#718ba1}
+.msg-compose .msg-send{box-shadow:0 5px 16px #168d6b44;transition:transform .15s,filter .15s}
+.msg-compose .msg-send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.msg-status{min-height:22px}
+@media(max-width:760px){.msg-shell{padding:7px;gap:8px}.msg-sidebar,.msg-main{border-radius:13px}.msg-sidebar{max-height:38%;min-height:205px}.msg-sidebar-head{padding:12px 14px}.msg-sidebar-head h1{font-size:17px}.msg-room{padding:8px}.msg-room-avatar{width:36px;height:36px;border-radius:12px}.msg-chat-head{height:62px;padding:9px 12px}.msg-messages{padding:12px}.msg-compose .msg-send{padding:0 12px}}
