@@ -19,6 +19,8 @@ assert.match(engine, /positions:.*x:number;y:number/s, 'official events must car
 assert.match(scene, /footballino:official-match-result/, '3D replay must subscribe to official server results');
 assert.match(scene, /officialEventQueue=Array\.isArray\(result\.events\)/, '3D replay must be driven by official event queue');
 assert.match(scene, /officialTargetPositions/, '3D replay must consume server-authored player positions');
+assert.match(scene, /source:"server-events-and-player-positions"/, 'replay timeline must be built from official event snapshots');
+assert.match(scene, /replayFrames:replayClip.length/, 'official replay frame count must be exposed for diagnostics');
 assert.match(messages, /footballino_open_direct_message/, 'private messaging must use server-side DM creation');
 assert.match(messages, /postgres_changes/, 'messenger must subscribe to realtime message updates');
 assert.match(messages, /footballino_vote_channel_poll/, 'channel polls must support voting');
