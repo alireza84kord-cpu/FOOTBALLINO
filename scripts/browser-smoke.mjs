@@ -191,6 +191,9 @@ try{
  assert.equal(diagnostics?.staff,2,'Expected two sideline staff models');
  assert.equal(diagnostics?.stadium,'ready','Expected a loaded or procedural stadium');
  assert.ok(diagnostics?.crowd?.capacity>0,'Expected crowd capacity');
+ await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__;s.event={id:9901,type:'goal',team:0,player:0,target:1};});
+ await page.waitForFunction(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.().confettiActive===true,{timeout:5000});
+ assert.ok((await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS().crowdCheerIntensity))>0,'Goal should trigger a crowd cheer surge');
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);
