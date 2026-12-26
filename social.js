@@ -25,11 +25,11 @@ async function loadFeed(){
   clubIds.length?supabase.from('social_follows').select('follower_club_id,followed_club_id').eq('follower_club_id',ownClub.id).in('followed_club_id',clubIds):Promise.resolve({data:[],error:null})
  ]);
  if(clubsError)throw clubsError;if(commentsError)throw commentsError;if(likesError)throw likesError;if(followsError)throw followsError;
- clubMap=new Map((clubs||[]).map(c=>[c.id,c]));liked=new Set((likes||[]).filter(x=>x.club_id===ownClub.id).map(x=>x.post_id));followed=new Set((follows||[]).map(x=>x.followed_club_id));
+ clubMap=new Map((clubs||[]).map(c=>[c.id,c]));const {data:blocks,error:blockError}=await supabase.from('user_blocks').select('blocked_user_id').eq('blocker_user_id',ownUser.id);if(blockError)throw blockError;const blockedUsers=new Set((blocks||[]).map(b=>b.blocked_user_id));const visiblePosts=(posts||[]).filter(p=>!blockedUsers.has(clubMap.get(p.club_id)?.owner_id));liked=new Set((likes||[]).filter(x=>x.club_id===ownClub.id).map(x=>x.post_id));followed=new Set((follows||[]).map(x=>x.followed_club_id));
  const commentMap=new Map();(comments||[]).forEach(c=>{if(!commentMap.has(c.post_id))commentMap.set(c.post_id,[]);commentMap.get(c.post_id).push(c)});
  root.replaceChildren();
- if(!posts?.length){root.innerHTML='<p class="muted">هنوز پستی منتشر نشده است. اولین پست جامعه را تو منتشر کن.</p>';return}
- posts.forEach(p=>{
+ if(!visiblePosts.length){root.innerHTML='<p class="muted">هنوز پستی منتشر نشده است. اولین پست جامعه را تو منتشر کن.</p>';return}
+ visiblePosts.forEach(p=>{
   const club=clubMap.get(p.club_id)||{name:'باشگاه فوتبالینو'};
   const cs=commentMap.get(p.id)||[],ls=(likes||[]).filter(x=>x.post_id===p.id);
   const card=document.createElement('article');card.className='social-post';
@@ -52,7 +52,7 @@ async function loadFeed(){
   if(p.club_id!==ownClub.id&&club.owner_id){const report=document.createElement('button');report.type='button';report.textContent='گزارش پست';report.addEventListener('click',async()=>{const reason=prompt('دلیل گزارش این پست:');if(reason===null)return;try{const {error}=await supabase.from('user_reports').insert({reporter_user_id:ownUser.id,reported_user_id:club.owner_id,report_type:'post',target_id:p.id,reason:reason.trim()});if(error)throw error;status('گزارش پست ثبت شد.')}catch(e){status(e.message,true)}});const block=document.createElement('button');block.type='button';block.textContent='مسدودسازی باشگاه';block.addEventListener('click',async()=>{if(!confirm('مدیر این باشگاه مسدود شود؟'))return;try{const {error}=await supabase.from('user_blocks').insert({blocker_user_id:ownUser.id,blocked_user_id:club.owner_id});if(error)throw error;status('کاربر مسدود شد.');await loadFeed()}catch(e){status(e.message,true)}});actions.append(report,block)}
   card.append(actions,commentBox,form);root.append(card);
  });
- status(posts.length+' پست بارگذاری شد.');
+ status(visiblePosts.length+' پست بارگذاری شد.');
 }
 function previewMedia(){const file=$('socialPostMedia')?.files?.[0],root=$('socialMediaPreview');if(!root)return;root.replaceChildren();if(!file)return;if(file.size>50*1024*1024){status('حجم فایل باید حداکثر ۵۰ مگابایت باشد.',true);$('socialPostMedia').value='';return}if(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(file.type)){status('فرمت مجاز: JPG، PNG، WEBP، MP4 یا WEBM.',true);$('socialPostMedia').value='';return}const url=URL.createObjectURL(file),el=document.createElement(file.type.startsWith('video/')?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.muted=true}el.className='social-media-preview-item';root.append(el)}
 async function publish(e){e.preventDefault();const input=$('socialPostBody'),button=e.submitter||document.querySelector('#socialPostForm button[type=submit]');const body=input.value.trim(),file=$('socialPostMedia')?.files?.[0];if(!body)return;button.disabled=true;try{let media_path=null,media_type=null,media_mime=null;if(file){const ext=file.name.split('.').pop().toLowerCase(),safeExt=/^(jpg|jpeg|png|webp|mp4|webm)$/.test(ext)?ext:'bin';media_path=ownUser.id+'/'+crypto.randomUUID()+'.'+safeExt;media_type=file.type.startsWith('video/')?'video':'image';media_mime=file.type;const {error:uploadError}=await supabase.storage.from('footballino-social').upload(media_path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError}const {error}=await supabase.from('social_posts').insert({club_id:ownClub.id,body,media_path,media_type,media_mime});if(error)throw error;input.value='';if($('socialPostMedia'))$('socialPostMedia').value='';$('socialMediaPreview')?.replaceChildren();status('پست منتشر شد.');await loadFeed()}catch(err){status(err.message,true)}finally{button.disabled=false}}
