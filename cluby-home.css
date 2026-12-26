@@ -72,3 +72,26 @@ linear-gradient(0deg,#247a42 0 2px,transparent 2px 100%)}
 .cluby-home-shortcut b{font-size:11px}
 .cluby-home-shortcut small{font-size:9px}
 }
+
+/* Premium visual system: consistent controls, cards and spacing */
+
+/* Footballino premium interaction system */
+:root{--fn-gold:#f4cd63;--fn-gold-deep:#a97919;--fn-green:#1c6a43;--fn-ink:#071a14;--fn-glass:rgba(9,35,25,.82)}
+button,a,.club-btn,.match-page-link,.cluby-home-primary{ -webkit-tap-highlight-color:transparent }
+button:not(:disabled),.club-btn,.match-page-link,.cluby-home-primary,.cluby-home-secondary,.cluby-home-shortcut{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease}
+button:not(:disabled):hover,.club-btn:hover,.match-page-link:hover,.cluby-home-primary:hover,.cluby-home-secondary:hover{filter:brightness(1.09);transform:translateY(-2px)}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe18a;outline-offset:3px}
+button:disabled{opacity:.52;cursor:not-allowed}
+
+body:not(.view-match):not(.view-formation) .panel,body:not(.view-match):not(.view-formation) .match-panel{border-radius:20px;box-shadow:0 18px 44px #0007,inset 0 1px #ffffff12}
+body:not(.view-match):not(.view-formation) button,body:not(.view-match):not(.view-formation) .match-controls button{min-height:40px;border:1px solid #d5b65c66;border-radius:11px;background:linear-gradient(145deg,#194b32,#0b2b1d);color:#f7e6ac;font:700 11px Vazirmatn,sans-serif;box-shadow:0 5px 13px #0003}
+body:not(.view-match):not(.view-formation) button.primary,body:not(.view-match):not(.view-formation) .primary{background:linear-gradient(180deg,#ffe27a,#dca51d);border-color:#ffe28a;color:#1a2a1c;box-shadow:0 4px 0 #8e6818}
+.cluby-home-shortcut{border-radius:16px;min-height:112px}
+.cluby-home-shortcut>span{box-shadow:0 5px 14px #0004}
+.comp-fixture{position:relative;min-height:66px;padding:12px 14px!important;border:1px solid #d7b85b30;border-radius:13px;margin:8px 0;background:linear-gradient(120deg,#143d2a,#0a291e);gap:8px!important}
+.comp-fixture b{display:grid;gap:6px;color:#ffe6a0}
+.fixture-countdown{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid #e6c45b66;border-radius:8px;background:#071b13;color:#8ff0bd;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.fixture-countdown.is-due{color:#ffe28b;border-color:#f0c75d;background:#3a2c0d}
+#footballino-competition-hub .comp-tabs button{min-height:42px;border-radius:12px;font-weight:800}
+#footballino-competition-hub .comp-tabs button.active{background:linear-gradient(180deg,#ffe17b,#dca71d);box-shadow:0 4px 0 #8c6819}
+@media(max-width:600px){.comp-fixture{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;font-size:10px!important}.fixture-countdown{font-size:9px}}
