@@ -4,7 +4,8 @@
   "private": true,
   "description": "Footballino Android wrapper",
   "scripts": {
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "check:3d-assets": "node scripts/check-3d-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.4.3",
