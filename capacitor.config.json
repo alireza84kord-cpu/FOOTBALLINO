@@ -1,0 +1,11 @@
+{
+  "appId": "ir.footballino.app",
+  "appName": "Footballino",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
