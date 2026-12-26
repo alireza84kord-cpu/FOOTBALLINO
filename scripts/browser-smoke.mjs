@@ -173,7 +173,8 @@ try{
  await page.locator('#join-league').click();
  await page.waitForFunction(()=>document.querySelector('#footballino-comp-message')?.textContent.includes('ثبت‌نام'));
  assert.equal(state.competitionJoinCalled,true,'League registration must call the secure server RPC');
- assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_READY===true),true,'3D scene boot marker missing');
+ const bootState=await page.evaluate(()=>({ready:window.FOOTBALLINO_3D_READY===true,diagnostics:window.FOOTBALLINO_3D_DIAGNOSTICS?.(),mocap:window.FOOTBALLINO_MOCAP_STATUS}));
+ assert.equal(bootState.ready,true,'3D scene boot marker missing; diagnostics='+JSON.stringify(bootState)+'; errors='+errors.join(' | '));
  const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
  assert.deepEqual(matchIntegrity,{count:22,unique:22,teams:[11,11],playersInBounds:true,ballInBounds:true},'Match must retain 22 unique players and keep every entity in bounds');
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API?.probeRedCardExclusion()),{ok:true,activeOpponentCount:10,activeTeammateCount:9},'Sent-off players must be excluded from defensive and teammate AI candidate sets');
@@ -184,6 +185,15 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
+ const diagnostics=await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.());
+ assert.equal(diagnostics?.ready,true,'3D diagnostics should report a live renderer');
+ assert.equal(diagnostics?.players,22,'Expected 22 player actors');
+ assert.equal(diagnostics?.staff,2,'Expected two sideline staff models');
+ assert.equal(diagnostics?.stadium,'ready','Expected a loaded or procedural stadium');
+ assert.ok(diagnostics?.crowd?.capacity>0,'Expected crowd capacity');
+ await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__;s.event={id:9901,type:'goal',team:0,player:0,target:1};});
+ await page.waitForFunction(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.().confettiActive===true,{timeout:5000});
+ assert.ok((await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS().crowdCheerIntensity))>0,'Goal should trigger a crowd cheer surge');
  assert.match(await page.evaluate(()=>window.FOOTBALLINO_STADIUM_ASSET),/footballino-stadium-small\.glb$/,'Level 1 must load its own stadium GLB');
  assert.equal(await page.locator('#squadList .player-value').count(),11,'Player values should render');
  assert.equal(await page.locator('#marketListings').count(),1);

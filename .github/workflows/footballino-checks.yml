@@ -28,6 +28,8 @@ jobs:
           node --check --input-type=module < auth-guard.js
           node --check --input-type=module < admin-cloud.js
           node --check --input-type=module < admin-guard.js
+          node --check --input-type=module < admin-console.js
+          node --check --input-type=module < profile.js
           node --check --input-type=module < cloud-game.js
           node --check --input-type=module < competition-hub.js
           node --check --input-type=module < admin-cloud.js
@@ -40,6 +42,7 @@ jobs:
           node --check --input-type=module < alliance-live.js
           node --check --input-type=module < friendly-live.js
           node --check scripts/league-test.cjs
+          node --check scripts/league-home-away-test.mjs
           node --check --input-type=module < social.js
           node --check --input-type=module < public-chat.js
           node --check --input-type=module < match-report.js
@@ -48,12 +51,13 @@ jobs:
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
-          deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts
+          deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
           node scripts/league-test.cjs
+          node scripts/league-home-away-test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
