@@ -136,8 +136,7 @@ async function load() {
     supabase.from('alliance_members').select('*'),
     supabase.from('clubs').select('id,name,status,is_ai_team').eq('status','active'),
     authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null}),
-    supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').order('generated_at',{ascending:false}).limit(100),
-    
+    supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').order('generated_at',{ascending:false}).limit(100)
   ]);
   for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine,reports]) if (result.error) throw result.error;
   state.divisions=rows(divs.data); state.seasons=rows(seasons.data); state.entries=rows(entries.data);
