@@ -2,7 +2,7 @@
 
 - Every official league fixture writes one per-player appearance row for each of the 22 starters/participants passed by the server engine.
 - Goal and assist totals are derived from the server event payload (player_id and assist_player_id), not from client-side score events.
-- league_player_leaderboard exposes only player name, club name, appearances, goals and assists; it is a read-only public projection.
+- league_player_season_totals exposes only player name, club name, appearances, goals and assists; it is a narrow read-only public table. Raw per-match rows and the payout ledger are Support-only.
 - The competition hub renders separate top-scorer and assist tables for the selected league season.
 - The Support-only league editor stores eight prize values per division: champion, runner-up, top scorer and top assister, each in coins and diamonds.
 - At finalization, the server creates an idempotent payout record and credits the human club owner's wallet. AI-owned clubs are excluded from wallet payouts. Tied top scorers/assisters each receive the full configured award.
