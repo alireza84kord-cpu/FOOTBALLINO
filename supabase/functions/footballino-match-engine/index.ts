@@ -26,7 +26,7 @@ async function runFixture(f:any) {
  const [{data:clubs,error:clubErr},{data:players,error:playerErr},{data:tactics}] = await Promise.all([
   admin.from("clubs").select("id,name,is_ai_team,stadium_level,supporters").in("id",[f.home_club_id,f.away_club_id]),
   admin.from("players").select("id,club_id,full_name,shirt_number,role,overall,speed,passing,shooting,dribbling,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
-  admin.from("club_tactics").select("club_id,tactic").in("club_id",[f.home_club_id,f.away_club_id])
+  admin.from("club_tactics").select("club_id,tactic,positions,roles").in("club_id",[f.home_club_id,f.away_club_id])
  ]);
  if(clubErr||playerErr) throw clubErr||playerErr;
  const home=clubs?.find((c:Club)=>c.id===f.home_club_id) as Club|undefined;
@@ -35,8 +35,18 @@ async function runFixture(f:any) {
  const hp=(players||[]).filter((p:Player&{club_id:string})=>p.club_id===home.id) as Player[];
  const ap=(players||[]).filter((p:Player&{club_id:string})=>p.club_id===away.id) as Player[];
  if(hp.length<11||ap.length<11) throw new Error("MATCH_ROSTER_INCOMPLETE");
- const ht=tactics?.find((x:any)=>x.club_id===home.id)?.tactic||"balanced";
- const at=tactics?.find((x:any)=>x.club_id===away.id)?.tactic||"balanced";
+ const homeTactics=tactics?.find((x:any)=>x.club_id===home.id);
+ const awayTactics=tactics?.find((x:any)=>x.club_id===away.id);
+ const applySavedRoles=(squad:Player[],config:any)=>{
+  const roles=Array.isArray(config?.roles)?config.roles:[];
+  for(const p of squad){
+   const role=roles[p.shirt_number-1];
+   if(p.shirt_number>=1&&p.shirt_number<=11&&["GK","DEF","MID","ATT"].includes(role))p.role=role;
+  }
+ };
+ applySavedRoles(hp,homeTactics);applySavedRoles(ap,awayTactics);
+ const ht=homeTactics?.tactic||"balanced";
+ const at=awayTactics?.tactic||"balanced";
  const seed=parseInt(f.id.replace(/-/g,"").slice(0,8),16)>>>0;
  const rnd=seeded(seed);
  const active=(xs:Player[])=>xs.filter(p=>p.stamina>0);
@@ -101,12 +111,17 @@ async function runFixture(f:any) {
   for(const [side,squad] of [["home",h],["away",a]] as const){
    for(const p of squad){
     const isHome=side==="home";
-    const base=isHome?(p.role==="GK"?48:p.role==="DEF"?210:p.role==="MID"?430:700):(p.role==="GK"?952:p.role==="DEF"?790:p.role==="MID"?570:300);
+    const config=isHome?homeTactics:awayTactics;
+    const saved=Array.isArray(config?.positions)?config.positions[p.shirt_number-1]:null;
+    const savedX=Array.isArray(saved)&&Number.isFinite(Number(saved[0]))?clamp(Number(saved[0]),25,975):null;
+    const savedY=Array.isArray(saved)&&Number.isFinite(Number(saved[1]))?clamp(Number(saved[1]),20,505):null;
+    const roleBase=isHome?(p.role==="GK"?48:p.role==="DEF"?210:p.role==="MID"?430:700):(p.role==="GK"?952:p.role==="DEF"?790:p.role==="MID"?570:300);
+    const base=savedX===null?roleBase:(isHome?savedX:1000-savedX);
     const toward=ev.type==="goal"||ev.type==="shot"?(isHome?1:-1):0;
     const actor=p.id===ev.player_id;
     const x=clamp(base+(ballX-base)*(p.role==="GK"?.035:p.role==="DEF"?.12:.19)+toward*(actor?24:0),25,975);
     const lane=((p.shirt_number-1)%11);
-    const baseY=42+lane*42;
+    const baseY=savedY===null?42+lane*42:savedY;
     const y=clamp(baseY+(ballY-baseY)*(actor?.24:.12)+(rnd()-.5)*10,20,505);
     ev.positions.push({team:side,player_number:p.shirt_number,x:Math.round(x),y:Math.round(y)});
    }
