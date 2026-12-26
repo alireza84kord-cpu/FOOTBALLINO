@@ -291,7 +291,9 @@ if(wrap){
     return new THREE.AnimationClip(name,sourceClip.duration,tracks,sourceClip.blendMode);
   }
   function updateSoccerMocapStatus(){window.FOOTBALLINO_SOCCER_MOCAP_STATUS={loaded:mocapSources.size,retargeted:retargetedMocapNames.size,total:soccerMocapFiles.length,ready:mocapSources.size===soccerMocapFiles.length&&retargetedMocapNames.size===soccerMocapFiles.length};}
-  function loadSoccerMocap(){
+  async function loadSoccerMocap(){
+    const marker=await fetch('assets/3d/mocap/source/UE5/READY.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(!marker||Number(marker.clip_count)!==soccerMocapFiles.length){window.FOOTBALLINO_SOCCER_MOCAP_STATUS={loaded:0,retargeted:0,total:soccerMocapFiles.length,ready:false,enabled:false,reason:'UE5 FBX source assets have not been imported'};return;}
     updateSoccerMocapStatus();
     soccerMocapFiles.forEach(file=>fbxLoader.load(file.path,fbx=>{
       if(disposed)return;const sourceClip=fbx.animations?.[0];if(!sourceClip){console.warn('Footballino mocap FBX has no animation:',file.path);return;}
