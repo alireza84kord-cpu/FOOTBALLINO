@@ -24,6 +24,7 @@ jobs:
       - name: Check JavaScript syntax and Edge Functions
         run: |
           node --check match.js
+          node --check match-physics.js
           node --check --input-type=module < auth.js
           node --check --input-type=module < auth-guard.js
           node --check --input-type=module < admin-cloud.js
@@ -54,6 +55,7 @@ jobs:
           node scripts/smoke-check.mjs
           node scripts/economy-test.mjs
           node scripts/league-test.cjs
+          node --test scripts/match-physics.test.mjs
   chromium-runtime:
     runs-on: ubuntu-latest
     steps:
