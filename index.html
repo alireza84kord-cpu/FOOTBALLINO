@@ -13,7 +13,7 @@
   <script type="module" src="auth-guard.js"></script>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
-    <div class="top-actions"><a class="admin-top-link" href="admin.html">پنل مدیریت</a><span class="online"><i></i> سرور آزمایشی</span><button class="avatar" aria-label="پروفایل">A</button></div>
+    <div class="top-actions"><a class="admin-top-link" data-admin-link href="admin.html" hidden>پنل مدیریت</a><span class="online"><i></i> سرور آزمایشی</span><button class="avatar" aria-label="پروفایل">A</button></div>
   </header>
   <main class="shell">
     <aside class="sidebar">
@@ -23,7 +23,7 @@
         <a href="#squad">♟ <span>بازیکنان و پست‌ها</span></a>
         <a href="#tactics">⚙ <span>تاکتیک‌ها</span></a>
         <a href="#league">♜ <span>لیگ و جام‌ها</span></a>
-        <a href="admin.html">⚙ <span>پنل مدیریت</span></a>
+        <a href="admin.html" data-admin-link hidden>⚙ <span>پنل مدیریت</span></a>
       </nav>
       <div class="sidebar-note"><b>نسخه آزمایشی</b><p>این نسخه، نمونه اولیه رابط مسابقه است. اطلاعات هنوز به حساب کاربری و سرور متصل نیست.</p></div>
     </aside>
@@ -35,10 +35,10 @@
           <div class="score"><strong id="homeScore">0</strong><span>:</span><strong id="awayScore">0</strong><small id="clock">00:00</small></div>
           <div class="team"><div class="team-badge away">UT</div><b>یونایتد</b><small>میهمان</small></div>
         </div>
-        <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان سفید را بکش و هرجا خواستی قرار بده</div><div class="camera-tools"><button id="zoomOut3d" type="button" aria-label="عقب بردن دوربین">−</button><button id="zoomIn3d" type="button" aria-label="نزدیک کردن دوربین">+</button><button id="replayGoal3d" type="button" disabled>▶ بازپخش گل</button></div><div class="replay-label" id="replayLabel">بازپخش آهسته</div></div>
+        <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان را روی زمین بکش و آزادانه در هر نقطه قرار بده</div><div class="camera-tools"><button id="zoomOut3d" type="button" aria-label="عقب بردن دوربین">−</button><button id="zoomIn3d" type="button" aria-label="نزدیک کردن دوربین">+</button><button id="replayGoal3d" type="button" disabled>▶ بازپخش گل</button></div><div class="replay-label" id="replayLabel">بازپخش آهسته</div></div>
         <div class="match-controls system-match-controls"><span class="system-match-badge">● مسابقه سیستمی</span><p id="scheduledMatchStatus" role="status">در انتظار برنامه رسمی مسابقات؛ زمان و سرعت بازی توسط سیستم تعیین می‌شود.</p></div>
       </section>
-      <section class="panel squad-panel" id="squad"><div class="panel-title"><div><h2>فهرست بازیکنان و پست تخصصی</h2><p>پست هر بازیکن را تعیین کن؛ بازیکن خارج از منطقه تخصصی با ۵۰٪ قدرت مؤثر بازی می‌کند.</p></div><span class="panel-icon">♟</span></div><div class="squad-grid" id="squadList"></div><p class="hint">برای چیدمان آزاد، بازیکنان سفید را مستقیماً روی زمین بکش. تغییر پست از این فهرست انجام می‌شود.</p></section>
+      <section class="panel squad-panel" id="squad"><div class="panel-title"><div><h2>فهرست بازیکنان و پست تخصصی</h2><p>آرایش کاملاً آزاد است؛ بازیکنان را روی زمین بکش. هر بازیکن خارج از منطقه پست تخصصی خودش با دقیقاً ۵۰٪ قدرت بازی می‌کند.</p></div><span class="panel-icon">♟</span></div><div class="squad-grid" id="squadList"></div><p class="hint">برای چیدمان آزاد، بازیکنان را مستقیماً روی زمین لمس کن و بکش. جای بازیکنان ذخیره می‌شود؛ انتخاب پست تخصصی از این فهرست انجام می‌شود.</p></section>
       <section class="visual-hub" id="club-world">
         <div class="hub-heading"><div><p class="eyebrow">مدیریت باشگاه</p><h2>دنیای باشگاه فوتبالینو</h2><p>بخش‌های اصلی باشگاه در یک نمای حرفه‌ای</p></div><span class="hub-live">CLUB HQ</span></div>
         <div class="hub-grid">
