@@ -22,6 +22,7 @@ The production Supabase project has the database migration `automatic_league_ai_
 - The league lifecycle cron is active every 10 minutes and the server match-engine poller is active every minute.
 - An end-to-end scheduled test fixture was processed by the cron engine: the official 1–2 score, goal/card events, and Persian text report were persisted; temporary test clubs and fixtures were then removed.
 - A rollback-only test verified that a completed season can finalize with a withdrawn human entry replaced by an AI club.
+- A rollback-only weekly-cycle test completed all seven groups, applied 2-up / 4-down movement, and prepared the next season.
 
 ## Important scope boundary
 This automates league membership, AI roster provisioning, weekly promotion/relegation, and fixture generation. The server-side footballino-match-engine is called by pg_cron + pg_net every minute, waits five minutes after kickoff, and calculates the official result from both squads' player attributes, stamina, goalkeeper ratings, tactics, and home advantage. It stores a deterministic event log and Persian text report; 0-0 is possible. The competition hub also polls the engine and applies the official score to the live scoreboard. The 3D broadcast movement and individual animation decisions are still client-side and are not yet synchronized event-by-event to the server event log. The 21 external FBX motion clips are validated in the uploaded archive but are not yet in the repository or confirmed running on the 22 live player rigs.
