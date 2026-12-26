@@ -4,7 +4,7 @@ const rootId = 'footballino-competition-hub';
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
-let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], myClub: null };
+let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], leaderboards: [], myClub: null };
 let busy = false;
 let engineBusy = false;
 let lastEngineCheck = 0;
@@ -119,7 +119,7 @@ async function processMatchEngine() {
 }
 async function load() {
   const { data: authData } = await supabase.auth.getUser();
-  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine, reports] = await Promise.all([
+  const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine, reports, leaderboards] = await Promise.all([
     supabase.from('league_divisions').select('*').eq('is_active', true).order('tier'),
     supabase.from('league_seasons').select('*').order('season_no', {ascending:false}),
     supabase.from('league_entries').select('*').order('points', {ascending:false}),
@@ -130,12 +130,13 @@ async function load() {
     supabase.from('alliance_members').select('*'),
     supabase.from('clubs').select('id,name,status,is_ai_team').eq('status','active'),
     authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null}),
-    supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').order('generated_at',{ascending:false}).limit(100)
+    supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').order('generated_at',{ascending:false}).limit(100),
+    supabase.from('league_player_leaderboard').select('season_id,division_id,club_id,player_id,player_name,club_name,goals,assists,appearances').order('goals',{ascending:false}).limit(1000)
   ]);
-  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine,reports]) if (result.error) throw result.error;
+  for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine,reports,leaderboards]) if (result.error) throw result.error;
   state.divisions=rows(divs.data); state.seasons=rows(seasons.data); state.entries=rows(entries.data);
   state.fixtures=rows(fixtures.data); state.cups=rows(cups.data); state.cupFixtures=rows(cupFixtures.data);
-  state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.reports=rows(reports.data); state.myClub=mine.data||null;
+  state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.reports=rows(reports.data); state.leaderboards=rows(leaderboards.data); state.myClub=mine.data||null;
   render();
   await processMatchEngine();
 }
@@ -155,6 +156,11 @@ function renderLeague() {
     (b.goals_for-a.goals_for)||((a.yellow_cards||0)-(b.yellow_cards||0))
   ) : [];
   const own=table.find(e=>e.club_id===club?.id);
+  const seasonPlayers=latest?state.leaderboards.filter(p=>p.season_id===latest.id):[];
+  const scorerRows=[...seasonPlayers].sort((a,b)=>b.goals-a.goals||b.assists-a.assists||a.player_name.localeCompare(b.player_name,'fa')).slice(0,10);
+  const assistRows=[...seasonPlayers].sort((a,b)=>b.assists-a.assists||b.goals-a.goals||a.player_name.localeCompare(b.player_name,'fa')).slice(0,10);
+  const leadersTable=(items,field,label)=>items.length?'<div class="comp-table-wrap"><table><thead><tr><th>رتبه</th><th>بازیکن</th><th>باشگاه</th><th>بازی</th><th>'+label+'</th></tr></thead><tbody>'+items.map((p,i)=>'<tr><td>'+fa(i+1)+'</td><td>'+esc(p.player_name)+'</td><td>'+esc(p.club_name)+'</td><td>'+fa(p.appearances)+'</td><td><b>'+fa(p[field])+'</b></td></tr>').join('')+'</tbody></table></div>':'<p>با ثبت مسابقات رسمی، جدول '+label+' اینجا تکمیل می‌شود.</p>';
+
   const fixtures=latest ? state.fixtures.filter(f=>f.season_id===latest.id) : [];
   const upcoming=fixtures.filter(f=>f.status==='scheduled').slice(0,10);
   const played=fixtures.filter(f=>f.status==='played'||f.status==='forfeit').sort((a,b)=>new Date(b.played_at||b.kickoff_at||0)-new Date(a.played_at||a.kickoff_at||0)).slice(0,10);
@@ -177,6 +183,10 @@ function renderLeague() {
     </div>
     <article class="comp-card" style="margin-top:14px"><h3>هرم لیگ فوتبالینو</h3><p>هر گروه ۱۰ باشگاه دارد؛ گروه‌ها در سطوح پایین‌تر به‌صورت ۱، ۲، ۴، ۸ و… تکثیر می‌شوند.</p><div class="comp-grid">${pyramid}</div></article>
     <article class="comp-card" style="margin-top:14px"><h3>جدول رده‌بندی · ${esc(division?.name||'')}</h3>${table.length?`<div class="comp-table-wrap"><table><thead><tr><th>رتبه</th><th>باشگاه</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>${standings}</tbody></table></div>`:'<p>هنوز باشگاهی در این گروه ثبت‌نام نکرده است. باشگاه‌های جدید از پایین هرم وارد رقابت می‌شوند.</p>'}</article>
+    <div class="comp-grid" style="margin-top:14px">
+      <article class="comp-card"><h3>⚽ جدول گلزنان · ${esc(division?.name||'')}</h3>${leadersTable(scorerRows,'goals','گل')}</article>
+      <article class="comp-card"><h3>🎯 جدول پاس گل · ${esc(division?.name||'')}</h3>${leadersTable(assistRows,'assists','پاس گل')}</article>
+    </div>
     <article class="comp-card" style="margin-top:14px"><h3>نتایج ثبت‌شده</h3>${played.length?played.map(reportRow).join(''):'<p>هنوز نتیجه‌ای برای این فصل ثبت نشده است.</p>'}</article>
     <article class="comp-card" style="margin-top:14px"><h3>بازی‌های پیش‌رو</h3>${upcoming.length?upcoming.map(fixtureRow).join(''):'<p>برنامه بازی‌های این گروه هنوز توسط مدیریت تولید نشده است.</p>'}</article>`;
 }
