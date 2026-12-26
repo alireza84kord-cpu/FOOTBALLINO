@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('fa-IR');
 const status=(id,msg)=>{const el=$(id);if(el)el.textContent=msg||''};
 const fail=(id,e)=>status(id,e?.message||String(e));
-const ensureAdmin=async()=>{const {data:{user},error}=await supabase.auth.getUser();if(error||!user||user.app_metadata?.role!=='admin'){location.replace('index.html');return false}return true};
+const ensureAdmin=async()=>{const {data:{user},error}=await supabase.auth.getUser();if(error||!user||user.app_metadata?.role!=='admin'){location.replace('index.html');return false}const {data:profile,error:profileError}=await supabase.from('profiles').select('username').eq('user_id',user.id).maybeSingle();if(profileError||String(profile?.username||'').toLowerCase()!=='support'){location.replace('index.html');return false}return true};
 const escDate=v=>v?new Date(v).toISOString().slice(0,16):'';
 const isoDate=v=>v?new Date(v).toISOString():null;
 if(await ensureAdmin()){
