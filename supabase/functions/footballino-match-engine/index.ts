@@ -32,7 +32,13 @@ async function runFixture(f:any) {
  const seed=parseInt(f.id.replace(/-/g,"").slice(0,8),16)>>>0;
  const rnd=seeded(seed);
  const active=(xs:Player[])=>xs.filter(p=>p.stamina>0);
- const h=active(hp),a=active(ap);
+ const selectEleven=(xs:Player[])=>{
+  const eligible=active(xs);
+  const numbered=eligible.filter(p=>p.shirt_number>=1&&p.shirt_number<=11);
+  return (numbered.length>=11?numbered:eligible.sort((x,y)=>y.overall-x.overall)).slice(0,11);
+ };
+ const h=selectEleven(hp),a=selectEleven(ap);
+ if(h.length<11||a.length<11)throw new Error("STARTING_ELEVEN_INCOMPLETE");
  const attack=(xs:Player[])=>avg(xs.filter(p=>p.role==="ATT"||p.role==="MID").map(p=>(p.shooting*.45+p.passing*.25+p.overall*.30)*(0.72+0.28*p.stamina/100)));
  const defense=(xs:Player[])=>avg(xs.filter(p=>p.role==="DEF"||p.role==="MID").map(p=>(p.defending*.55+p.overall*.30+p.stamina*.15)));
  const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.65+p.overall*.2+p.stamina*.15)),48);
@@ -121,7 +127,7 @@ async function runFixture(f:any) {
   events,report_text:report,generated_at:new Date().toISOString()
  },{onConflict:"fixture_id"});
  if(reportError) throw reportError;
- const {error:statsError}=await admin.rpc("footballino_record_match_player_stats",{p_fixture_id:f.id,p_events:events,p_player_ids:[...hp,...ap].map(p=>p.id)});
+ const {error:statsError}=await admin.rpc("footballino_record_match_player_stats",{p_fixture_id:f.id,p_events:events,p_player_ids:[...h,...a].map(p=>p.id)});
  if(statsError) throw statsError;
  return {fixture_id:f.id,home:home.name,away:away.name,score:[hg,ag],events:events.length};
 }
