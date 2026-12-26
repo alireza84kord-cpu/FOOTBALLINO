@@ -41,13 +41,13 @@ const threeScript = html.indexOf('src="match3d.js"');
 assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
   '2D match engine must load before the 3D module');
 
-assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
+assert(html.includes('id="scheduledMatchStatus"'), 'Scheduled match status is required');
 assert(match.includes("footballino:scheduled-match-start"), 'Matches must start only from the official fixture scheduler');
-assert(match.includes('let gameDt=dt*speed*.3;'), 'A full 90-minute match must run for five real-time minutes at normal speed');
+assert(match.includes('let gameDt=dt*.3;'), 'A full 90-minute match must run at fixed normal speed');
 assert(!html.includes('id="pauseBtn"'), 'System matches must not expose a pause control');
 assert(!html.includes('data-speed='), 'Match speed must remain fixed at normal speed');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
-assert(match.includes("$('startBtn').disabled=true;$('startBtn').textContent='مسابقه پایان یافت'"), 'Completed match must not expose a manual restart button');
+assert(match.includes("مسابقه به پایان رسید؛ نتیجه در انتظار ثبت سیستمی است."), 'Completed scheduled match status missing');
 assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
 assert(match3d.includes('action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce'), 'Locomotion and one-shot actions must use different animation loop modes');
 assert(match3d.includes('requestAnimationFrame(animate)'), '3D render loop missing');
