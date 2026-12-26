@@ -15,6 +15,6 @@ async function load(){
  $('powerFill').style.width=overall+'%';$('powerLabel').textContent=fa(overall)+' از ۱۰۰';
  $('playerDescription').textContent='این صفحه بر اساس اطلاعات رسمی ثبت‌شده برای بازیکن ساخته شده است. جزئیات فنی بیشتر زمانی نمایش داده می‌شود که ویژگی‌های فردی بازیکن در سرور ذخیره شده باشد.';
  $('backToClub').href='profile.html?club='+encodeURIComponent(clubId);$('clubProfileLink').href='profile.html?club='+encodeURIComponent(clubId);
- $('playerProfile').hidden=false;$('playerStatus').textContent='';
+ $('playerProfile').hidden=false;$('playerProfile').querySelector('.rating-ring').style.background='radial-gradient(circle,#0b3323 58%,transparent 60%),conic-gradient(#ffda55 0 '+overall+'%,#ffffff22 '+overall+'% 100%)';$('playerStatus').textContent='';
 }
 load().catch(e=>{$('playerStatus').textContent=e.message||'بارگذاری پروفایل بازیکن ناموفق بود.';$('playerStatus').classList.add('error')});
