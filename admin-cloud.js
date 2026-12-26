@@ -1,7 +1,9 @@
 import { supabase } from './supabase-client.js';
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('fa-IR');
 const {data:{session}}=await supabase.auth.getSession();
-if(!session||session.user.app_metadata?.role!=='admin')location.replace('index.html');
+let isSupportAdmin=false;
+if(session?.user?.app_metadata?.role==='admin'){const {data:profile,error}=await supabase.from('profiles').select('username').eq('user_id',session.user.id).maybeSingle();isSupportAdmin=!error&&String(profile?.username||'').toLowerCase()==='support';}
+if(!isSupportAdmin)location.replace('index.html');
 else{
  const [{data:prices,error:pErr},{data:config,error:cErr},{data:wallet,error:wErr},{data:support,error:sErr}]=await Promise.all([
   supabase.from('stadium_prices').select('level,coins,diamonds').order('level'),
