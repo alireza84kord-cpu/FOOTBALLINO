@@ -5,9 +5,9 @@ import { clone as cloneSkeleton } from 'https://cdn.jsdelivr.net/npm/three@0.160
 const wrap=document.querySelector('.pitch-wrap');
 if(wrap){
   let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(error){wrap.classList.remove('pitch-3d');console.error('Footballino 3D unavailable; falling back to the 2D match canvas.',error);}if(renderer){
-  const qualityPreset=window.FOOTBALLINO_QUALITY||((navigator.deviceMemory||4)<=4?'balanced':'high');const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);const pixelCap=qualityPreset==='ultra'?2:qualityPreset==='high'?(isMobile?1.5:1.75):(isMobile?1.15:1.35);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));
+  const qualityPreset=window.FOOTBALLINO_QUALITY||((navigator.deviceMemory||4)<=4?'balanced':'high');const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);const deviceMemory=Number(navigator.deviceMemory||4),cpuCores=Number(navigator.hardwareConcurrency||4),mobileShadowSupport=isMobile&&deviceMemory>=6&&cpuCores>=8;const pixelCap=qualityPreset==='ultra'?(isMobile?1.5:2):qualityPreset==='high'?(isMobile?1.5:1.75):(isMobile?1.15:1.35);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));
   renderer.setSize(wrap.clientWidth,wrap.clientHeight);
-  const shadowSize=isMobile?1024:qualityPreset==='ultra'?4096:qualityPreset==='high'?3072:1536;renderer.shadowMap.enabled=!isMobile&&qualityPreset!=='balanced';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
+  const shadowSize=isMobile?(mobileShadowSupport?1024:512):qualityPreset==='ultra'?4096:qualityPreset==='high'?3072:1536;renderer.shadowMap.enabled=qualityPreset!=='balanced'&&(!isMobile||mobileShadowSupport);renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=qualityPreset==='ultra'?1.12:qualityPreset==='high'?1.18:1.22;renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;renderer.setClearColor('#101c2b',1);
@@ -87,7 +87,7 @@ if(wrap){
     {name:'ورزشگاه حرفه‌ای',capacity:30000,bonus:10,scale:1.04,asset:'assets/3d/stadium/footballino-club-ground-starter.glb',assetScale:.42},
     {name:'ورزشگاه بزرگ',capacity:38000,bonus:12,scale:1.08,asset:'assets/3d/stadium/tiers/footballino-stadium-dome.glb',assetScale:23},
     {name:'ورزشگاه ممتاز',capacity:46000,bonus:14,scale:1.12,procedural:true,style:'oval',assetScale:1},
-    {name:'ورزشگاه بین‌المللی',capacity:56000,bonus:16,scale:1.16,asset:'assets/3d/stadium/footballino-stadium-detail.glb',assetScale:.23},
+    {name:'ورزشگاه بین‌المللی',capacity:56000,bonus:16,scale:1.16,asset:'assets/3d/stadium/footballino-stadium-detail.glb',mobileAsset:'assets/3d/stadium/footballino-stadium.glb',assetScale:.23},
     {name:'ورزشگاه افسانه‌ای',capacity:70000,bonus:18,scale:1.2,procedural:true,assetScale:1}
   ];
   let homeStadiumLevel=1;try{homeStadiumLevel=Math.max(1,Math.min(9,Number(localStorage.getItem('footballino-home-stadium-v1')||1)))}catch{}
@@ -156,7 +156,7 @@ if(wrap){
     return root;
   }
   function loadStadiumTier(level){
-    const tier=stadiumTierData[Math.max(0,Math.min(8,level-1))],url=window.FOOTBALLINO_STADIUM_URL||tier.asset,token=++stadiumLoadToken;
+    const tier=stadiumTierData[Math.max(0,Math.min(8,level-1))],url=window.FOOTBALLINO_STADIUM_URL||(isMobile&&tier.mobileAsset?tier.mobileAsset:tier.asset),token=++stadiumLoadToken;
     window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_LOADING=true;
     if(stadiumBowl){scene.remove(stadiumBowl);disposeVenue(stadiumBowl);stadiumBowl=null;}
     if(tier.procedural){const bowl=tier.style==='oval'?createFootballinoClassicOvalVenue():createFootballinoEliteVenue();if(disposed||token!==stadiumLoadToken){disposeVenue(bowl);return;}stadiumBowl=bowl;legacyStadiumPieces.forEach(o=>{if(o)o.visible=false});scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ASSET='procedural:footballino-elite';window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));return;}
@@ -165,7 +165,7 @@ if(wrap){
       if(stadiumBowl){scene.remove(stadiumBowl);disposeVenue(stadiumBowl);}
       const bowl=gltf.scene;stadiumBowl=bowl;bowl.name='FootballinoStadiumTier'+level;bowl.scale.setScalar(tier.assetScale);bowl.position.set(0,-.08,0);
       legacyStadiumPieces.forEach(o=>{if(o)o.visible=false;});
-      bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();m.roughness=Math.max(.48,m.roughness??.8);});}}});
+      bowl.traverse(o=>{if(o.isMesh){const nm=(o.name+' '+(o.parent?.name||'')).toLowerCase();if(/pitch|field|grass|goal|corner.?flag/.test(nm))o.visible=false;o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.roughness=Math.max(.48,m.roughness??.8);});}}});
       scene.add(bowl);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=null;window.FOOTBALLINO_STADIUM_ASSET=url;window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));
     },undefined,e=>{if(disposed||token!==stadiumLoadToken)return;window.FOOTBALLINO_STADIUM_ERROR=String(e?.message||e);try{const fallback=tier.style==='oval'?createFootballinoClassicOvalVenue():createFootballinoEliteVenue();if(stadiumBowl){scene.remove(stadiumBowl);disposeVenue(stadiumBowl);}stadiumBowl=fallback;legacyStadiumPieces.forEach(o=>{if(o)o.visible=false});scene.add(fallback);window.FOOTBALLINO_STADIUM_READY=true;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ASSET='procedural:fallback-tier-'+level;window.dispatchEvent(new CustomEvent('footballino:stadium-ready'));console.warn('Footballino stadium asset unavailable; procedural stadium fallback activated.',e);}catch(fallbackError){window.FOOTBALLINO_STADIUM_READY=false;window.FOOTBALLINO_STADIUM_LOADING=false;window.FOOTBALLINO_STADIUM_ERROR=String(fallbackError?.message||fallbackError);window.dispatchEvent(new CustomEvent('footballino:stadium-error',{detail:window.FOOTBALLINO_STADIUM_ERROR}));console.error('Footballino stadium fallback failed.',fallbackError);}});
   }
