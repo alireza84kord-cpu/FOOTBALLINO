@@ -146,3 +146,65 @@ button:disabled{opacity:.52;cursor:not-allowed;filter:saturate(.55)}
 :where(.primary,.auth-primary,.msg-primary,.msg-send){background:linear-gradient(135deg,#e5c46f,#a77b2e);border:1px solid #f4d98e;color:#171b20;font-weight:900;box-shadow:0 6px 18px rgba(183,139,56,.2)}
 :where(.admin-top-link,.messages-top-link,.match-page-link,.admin-back){border:1px solid var(--line-gold);border-radius:12px;padding:9px 13px;background:linear-gradient(135deg,rgba(216,180,93,.12),rgba(255,255,255,.025));text-decoration:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Security-sensitive visibility: author CSS must never override HTML hidden. */
+[hidden], [data-admin-link][hidden], [data-moderator-link][hidden] {
+  display: none !important;
+}
+
+/* Premium visual lift: richer emerald surfaces, gold highlights and tactile controls. */
+:root {
+  --fn-emerald: #0b3525;
+  --fn-emerald-light: #17613e;
+  --fn-gold-strong: #f3cf70;
+  --fn-gold-edge: rgba(243, 207, 112, .52);
+}
+.topbar {
+  background: linear-gradient(105deg, rgba(5,20,15,.98), rgba(13,57,37,.97), rgba(5,20,15,.98));
+  border-bottom: 1px solid var(--fn-gold-edge);
+  box-shadow: 0 10px 32px rgba(0,0,0,.32);
+  backdrop-filter: blur(18px);
+}
+.brand-mark {
+  background: linear-gradient(145deg, #fff0a8, #d29a2e);
+  color: #17251b;
+  border: 1px solid #fff0b0;
+  box-shadow: 0 5px 20px rgba(224,181,70,.3), inset 0 1px rgba(255,255,255,.8);
+}
+.primary, .auth-primary, .cluby-home-primary, .stadium-buy, .msg-primary {
+  background: linear-gradient(180deg, #fff0ad 0%, #f0c95e 42%, #c98d20 100%) !important;
+  color: #172319 !important;
+  border: 1px solid #ffe7a0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 #805b19, 0 10px 22px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.8) !important;
+  font-weight: 900 !important;
+}
+.primary:hover, .auth-primary:hover, .cluby-home-primary:hover, .stadium-buy:hover {
+  filter: brightness(1.08) saturate(1.08);
+  transform: translateY(-2px);
+}
+.panel, .match-panel, .club-card, .competition-entry, .hub-card, .profile-panel {
+  border-color: rgba(235,199,99,.24) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.27), inset 0 1px rgba(255,255,255,.04);
+}
+.cluby-bottom-nav {
+  background: rgba(4,24,16,.97);
+  border: 1px solid rgba(238,204,107,.55);
+  box-shadow: 0 16px 44px rgba(0,0,0,.48);
+  backdrop-filter: blur(20px);
+}
+.cluby-bottom-nav a.active {
+  background: linear-gradient(180deg,#ffeda0,#e9bd4b 60%,#bd841c);
+  color: #172319;
+  border-radius: 13px;
+  box-shadow: 0 4px 0 #805b19, 0 8px 18px rgba(0,0,0,.28);
+}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid #ffe59a !important;
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .topbar { box-shadow: 0 7px 22px rgba(0,0,0,.3); }
+  .cluby-bottom-nav { border-radius: 18px; }
+}
