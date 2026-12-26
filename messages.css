@@ -3,3 +3,11 @@
 @media(max-width:760px){.msg-channel-tool{min-width:36px!important;padding:0 7px!important;font-size:9px!important}.msg-compose{gap:5px;padding:9px}.msg-compose input{padding:10px}}
 
 .msg-moderation-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.msg-moderation-tools button{border:1px solid #8b5b54;border-radius:7px;padding:5px 8px;background:#472b30;color:#ffd9c9;font:inherit;font-size:9px;cursor:pointer}.msg-moderation-tools button+button{border-color:#8d7842;background:#443a24;color:#f5df9e}.msg-moderation-tools button:disabled{opacity:.5;cursor:wait}
+
+.msg-author{display:block;width:100%;margin-bottom:5px;color:#d9bd72;font-size:11px;font-weight:900;letter-spacing:.1px}
+.msg-bubble.mine .msg-author{color:#f0d48a}
+.msg-room{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.msg-room:hover{transform:translateX(-2px);border-color:#d8b45d66}
+.msg-bubble{box-shadow:0 7px 20px #0002}
+.msg-create,.msg-send{border-radius:13px;font-weight:900}
+.msg-primary{border-radius:12px}
