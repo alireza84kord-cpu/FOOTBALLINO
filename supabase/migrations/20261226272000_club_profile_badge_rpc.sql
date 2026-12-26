@@ -48,7 +48,7 @@ as $$
   limit 1;
 $$;
 
-revoke all on function public.footballino_public_club_profile(uuid) from public;
+revoke all on function public.footballino_public_club_profile(uuid) from public, anon;
 grant execute on function public.footballino_public_club_profile(uuid) to authenticated;
 
 create or replace function public.footballino_update_own_club_badge(p_badge_path text)
