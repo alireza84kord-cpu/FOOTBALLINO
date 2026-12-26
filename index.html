@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a2b">
   <link rel="icon" href="data:,">
   <title>فوتبالینو | مدیریت باشگاه</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="match-views.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="social-community.css"><link rel="stylesheet" href="match-views.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.body.classList.add("view-"+footballinoView);document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";addEventListener("DOMContentLoaded",()=>{const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
@@ -72,6 +72,24 @@
       <section class="panel social-hub" id="social-hub">
         <div class="panel-title"><div><p class="eyebrow">جامعه فوتبالینو</p><h2>اجتماعی باشگاه‌ها</h2><p>پست‌ها، دیدگاه‌ها و دنبال‌کردن باشگاه‌های دیگر</p></div><span class="panel-icon">♧</span></div>
         <form id="socialPostForm" class="social-compose"><label for="socialPostBody">پست جدید</label><textarea id="socialPostBody" maxlength="600" rows="3" placeholder="از اتفاقات باشگاهت بگو…" required></textarea><label class="social-media-picker" for="socialPostMedia">＋ افزودن عکس یا ویدئو<input id="socialPostMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><div id="socialMediaPreview" class="social-media-preview"></div><div class="social-compose-foot"><small>حداکثر ۶۰۰ نویسه · عکس یا ویدئوی حداکثر ۵۰ مگابایت</small><button class="primary" type="submit">انتشار پست</button></div></form>
+        <section class="social-discovery-card" aria-labelledby="socialDiscoveryTitle">
+          <div class="social-section-heading"><div><span class="social-kicker">DISCOVER CLUBS</span><h3 id="socialDiscoveryTitle">پیدا کردن دوستان</h3><p>نام باشگاه، نام کاربری یا نام مدیر را جست‌وجو کن و باشگاه‌های مورد علاقه‌ات را دنبال کن.</p></div><span class="social-section-icon">⌕</span></div>
+          <label class="social-search-box"><span>⌕</span><input id="socialCommunitySearch" type="search" maxlength="40" autocomplete="off" placeholder="جست‌وجوی باشگاه یا نام کاربری…"></label>
+          <div id="socialSearchResults" class="social-search-results" aria-live="polite"><p class="muted">برای شروع حداقل دو حرف بنویس.</p></div>
+        </section>
+        <section class="newspaper-card" aria-labelledby="newspaperTitle">
+          <div class="social-section-heading"><div><span class="social-kicker">FOOTBALLINO PRESS</span><h3 id="newspaperTitle">مطبوعات باشگاه‌ها</h3><p>هر باشگاه هر ۲۴ ساعت یک مطلب منتشر می‌کند. مطالب لیگ برتر و دستهٔ یک برای همه قابل مشاهده‌اند.</p></div><span class="social-section-icon">▤</span></div>
+          <form id="newspaperForm" class="newspaper-compose">
+            <label for="newspaperHeadline">تیتر مطبوعات</label><input id="newspaperHeadline" maxlength="100" required placeholder="تیتر خبر یا گزارش…">
+            <label for="newspaperSummary">خلاصه</label><input id="newspaperSummary" maxlength="280" placeholder="خلاصه کوتاه (اختیاری)…">
+            <label for="newspaperCategory">دسته‌بندی</label><select id="newspaperCategory"><option value="news">خبر</option><option value="match">گزارش مسابقه</option><option value="transfer">نقل‌وانتقالات</option><option value="interview">مصاحبه</option><option value="opinion">یادداشت</option></select>
+            <label for="newspaperBody">متن مطلب</label><textarea id="newspaperBody" rows="5" minlength="40" maxlength="5000" required placeholder="مطلبت را بنویس…"></textarea>
+            <div class="newspaper-compose-foot"><small>حداقل ۴۰ نویسه · یک مطلب در هر ۲۴ ساعت</small><button class="primary" type="submit">انتشار مطبوعات</button></div>
+          </form>
+          <p id="newspaperStatus" class="cloud-status" role="status"></p>
+          <div class="newspaper-feed-head"><b>آخرین مطبوعات</b><button type="button" class="auth-secondary" id="newspaperRefresh">به‌روزرسانی</button></div>
+          <div id="newspaperFeed" class="newspaper-feed" aria-live="polite"><p class="muted">در حال بارگذاری مطبوعات…</p></div>
+        </section>
         <div class="social-feed-head"><b>آخرین پست‌های جامعه</b><button type="button" class="auth-secondary" id="socialRefresh">به‌روزرسانی</button></div>
         <div id="socialFeed" class="social-feed" aria-live="polite"><p class="muted">در حال بارگذاری پست‌ها…</p></div>
         <p id="socialStatus" class="cloud-status" role="status"></p>
@@ -103,6 +121,7 @@
   <script type="module" src="cloud-game.js"></script>
   <script type="module" src="competition-hub.js"></script>
   <script type="module" src="social.js"></script>
+  <script type="module" src="social-community.js"></script>
   <script type="module" src="public-chat.js"></script>
   <script type="module" src="match-report.js"></script>
   <script type="module" src="formation-save.js"></script>
