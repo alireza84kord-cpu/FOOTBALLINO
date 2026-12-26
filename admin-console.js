@@ -44,6 +44,7 @@ if(await ensureAdmin()){
   seasons.forEach(s=>{const d=divisions.find(x=>x.id===s.division_id);const row=el('div','console-list-row');row.append(el('b','',(d?.name||'لیگ')+' · فصل '+s.season_no),el('small','','وضعیت: '+s.status+' · شناسه: '+s.id.slice(0,8)));list.append(row)});
   if(!seasons.length)list.append(el('p','muted','فصلی ثبت نشده است.'));
   await loadLeagueFixtures();
+  await loadLeagueRewards();
  }
  async function loadLeagueFixtures(){
   const seasonId=$('fixtureSeason').value;const box=$('leagueFixtureList');box.replaceChildren();fixtures=[];
@@ -52,6 +53,28 @@ if(await ensureAdmin()){
   fillSelect($('leagueFixture'),fixtures,f=>'هفته '+f.round_no+' · '+(clubNames[f.home_club_id]||'میزبان')+' '+(f.home_goals??'—')+' : '+(f.away_goals??'—')+' '+(clubNames[f.away_club_id]||'میهمان')+' · '+f.status,f=>f.id);
   fixtures.forEach(f=>box.append(el('div','console-list-row','هفته '+f.round_no+' · '+(clubNames[f.home_club_id]||'میزبان')+' '+(f.home_goals??'—')+' : '+(f.away_goals??'—')+' '+(clubNames[f.away_club_id]||'میهمان')+' · '+f.status)));
  }
+
+ async function loadLeagueRewards(){
+  const {data,error}=await supabase.from('league_division_rewards').select('*');if(error)throw error;
+  fillSelect($('rewardDivision'),divisions,x=>'دسته '+fmt(x.tier)+' · '+x.name,x=>x.id,'انتخاب لیگ');
+  const divisionId=$('rewardDivision').value,row=(data||[]).find(x=>x.division_id===divisionId)||{};
+  const fields={champion_coins:'rewardChampionCoins',champion_diamonds:'rewardChampionDiamonds',runner_up_coins:'rewardRunnerCoins',runner_up_diamonds:'rewardRunnerDiamonds',top_scorer_coins:'rewardScorerCoins',top_scorer_diamonds:'rewardScorerDiamonds',top_assist_coins:'rewardAssistCoins',top_assist_diamonds:'rewardAssistDiamonds'};
+  for(const [key,id] of Object.entries(fields))$(id).value=Number(row[key]||0);
+ }
+ $('rewardDivision').addEventListener('change',()=>loadLeagueRewards().catch(e=>fail('leagueRewardsStatus',e)));
+ $('saveLeagueRewards').addEventListener('click',async()=>{
+  const b=$('saveLeagueRewards');b.disabled=true;
+  try{
+   const {error}=await supabase.rpc('footballino_support_upsert_league_rewards',{
+    p_division_id:$('rewardDivision').value,
+    p_champion_coins:Number($('rewardChampionCoins').value)||0,p_champion_diamonds:Number($('rewardChampionDiamonds').value)||0,
+    p_runner_up_coins:Number($('rewardRunnerCoins').value)||0,p_runner_up_diamonds:Number($('rewardRunnerDiamonds').value)||0,
+    p_top_scorer_coins:Number($('rewardScorerCoins').value)||0,p_top_scorer_diamonds:Number($('rewardScorerDiamonds').value)||0,
+    p_top_assist_coins:Number($('rewardAssistCoins').value)||0,p_top_assist_diamonds:Number($('rewardAssistDiamonds').value)||0
+   });
+   if(error)throw error;await loadLeagueRewards();status('leagueRewardsStatus','جوایز این لیگ ذخیره شد؛ پس از پایان قطعی فصل به‌صورت خودکار پرداخت می‌شوند.');
+  }catch(e){fail('leagueRewardsStatus',e)}finally{b.disabled=false}
+ });
  $('fixtureSeason').addEventListener('change',()=>loadLeagueFixtures().catch(e=>fail('leagueOpsStatus',e)));
  $('refreshLeague').addEventListener('click',()=>loadLeague().then(()=>status('seasonStatus','اطلاعات لیگ به‌روز شد.')).catch(e=>fail('seasonStatus',e)));
  $('saveDivision').addEventListener('click',async()=>{const b=$('saveDivision');b.disabled=true;try{const {error}=await supabase.rpc('footballino_admin_upsert_league_division',{p_name:$('divisionName').value.trim(),p_tier:Number($('divisionTier').value),p_promotion_slots:Number($('divisionPromotion').value),p_relegation_slots:Number($('divisionRelegation').value),p_is_active:$('divisionActive').checked});if(error)throw error;await loadLeague();status('divisionStatus','گروه لیگ ذخیره شد.')}catch(e){fail('divisionStatus',e)}finally{b.disabled=false}});
