@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12602e">
 <title>پروفایل باشگاه | فوتبالینو</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="cluby-navigation.css">
 </head>
 <body class="profile-page auth-checking">
 <header class="profile-topbar"><a href="index.html" class="profile-brand">⚽ فوتبالینو <small>جامعه باشگاه‌ها</small></a><a href="index.html#social-hub" class="profile-back">بازگشت به جامعه ←</a></header>
+<nav class="cluby-secondary-nav" aria-label="میان‌برهای فرعی">
+<a href="index.html"><span>▦</span>داشبورد</a><a href="formation.html"><span>♟</span>ترکیب</a><a href="match-center.html"><span>⚽</span>مسابقه</a><a href="friendly.html"><span>🤝</span>دوستانه</a><a href="messages.html"><span>✉</span>پیام‌ها</a><a href="profile.html?mine=1"><span>👤</span>پروفایل</a>
+</nav>
 <main class="profile-shell">
   <p id="profileStatus" class="profile-status" role="status">در حال بارگذاری پروفایل…</p>
   <section id="clubProfile" class="club-profile" hidden>
@@ -31,4 +34,11 @@
   </section>
 </main>
 <script type="module" src="profile.js"></script><script type="module" src="auth-guard.js"></script>
+<nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
+<a class="active" href="index.html"><span>🏟️</span><small>کلاب من</small></a>
+<a class="" href="league.html"><span>◉</span><small>لیگ</small></a>
+<a class="" href="social.html"><span>♧</span><small>اجتماعی</small></a>
+<a class="" href="cup.html"><span>🏆</span><small>جام</small></a>
+<a class="" href="alliance.html"><span>🛡️</span><small>اتحاد</small></a>
+</nav>
 </body></html>

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a2b">
   <link rel="icon" href="data:,">
   <title>فوتبالینو | مدیریت باشگاه</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="social-community.css"><link rel="stylesheet" href="competition-hub.css"><link rel="stylesheet" href="match-views.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="social-community.css"><link rel="stylesheet" href="competition-hub.css"><link rel="stylesheet" href="match-views.css"><link rel="stylesheet" href="cluby-navigation.css"><link rel="stylesheet" href="cluby-home.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView)){document.body.classList.add("view-"+footballinoView);document.title=footballinoView==="formation"?"چینش و تاکتیک | فوتبالینو":"تماشای مسابقه | فوتبالینو";addEventListener("DOMContentLoaded",()=>{const h=document.querySelector(".page-heading h1"),e=document.querySelector(".page-heading .eyebrow");if(h)h.textContent=footballinoView==="formation"?"چینش و تاکتیک تیم":"تماشای مسابقه";if(e)e.textContent=footballinoView==="formation"?"TEAM TACTICS & LINEUP":"LIVE MATCH CENTER"})}</script>
@@ -15,6 +15,9 @@
     <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
     <div class="top-actions"><a class="messages-top-link" href="messages.html">✉ پیام‌ها</a><span class="header-wallet"><b id="headerCoins">—</b> 🪙 <b id="headerDiamonds">—</b> 💎</span><a class="admin-top-link" data-admin-link href="admin.html" hidden>پنل مدیریت</a><a class="admin-top-link" data-moderator-link href="moderator-center.html" hidden>مرکز نظارت</a><span class="online"><i></i> سرور آزمایشی</span><a class="profile-top-link" href="profile.html?mine=1">پروفایل من</a><button class="avatar" aria-label="خروج از حساب">A</button></div>
   </header>
+  <nav class="cluby-secondary-nav" aria-label="میان‌برهای فرعی">
+<a href="index.html"><span>▦</span>داشبورد</a><a href="formation.html"><span>♟</span>ترکیب</a><a href="match-center.html"><span>⚽</span>مسابقه</a><a href="friendly.html"><span>🤝</span>دوستانه</a><a href="messages.html"><span>✉</span>پیام‌ها</a><a href="profile.html?mine=1"><span>👤</span>پروفایل</a>
+</nav>
   <main class="shell">
     <aside class="sidebar">
       <div class="club-card"><div class="club-logo">FC</div><div><b>باشگاه من</b><small>تیم تازه‌تأسیس</small></div><span class="level">سطح ۱</span></div>
@@ -30,7 +33,16 @@
       <div class="sidebar-note"><b>فوتبالینو آنلاین</b><p>اطلاعات باشگاه، کیف پول، نقل‌وانتقالات، رقابت‌ها و گفت‌وگوی عمومی از سرور دریافت و ذخیره می‌شوند.</p></div>
     </aside>
     <section class="content">
-      <div class="page-heading"><div><p class="eyebrow">مرکز مسابقات</p><h1>مسابقه زنده</h1><p class="muted">کنترل جریان بازی و تصمیم‌های تاکتیکی</p></div><span class="live-pill"><i></i> LIVE MATCH</span></div>
+      <div class="page-heading"><div><p class="eyebrow">باشگاه من</p><h1>داشبورد باشگاه</h1><p class="muted">مدیریت تیم، رقابت‌ها و جامعه فوتبالینو</p></div><span class="live-pill"><i></i> LIVE MATCH</span></div>
+      <section class="cluby-home-dashboard" aria-label="داشبورد کلاب من">
+<div class="cluby-home-hero"><div class="cluby-home-hero-copy"><span class="cluby-home-kicker">FOOTBALLINO · CLUB HOUSE</span><h2>به خانه باشگاهت خوش آمدی</h2><p>ترکیب تیم را بچین، برای مسابقه آماده شو و مسیر قهرمانی را دنبال کن.</p><div class="cluby-home-actions"><a href="formation.html" class="cluby-home-primary">چیدن ترکیب <span>←</span></a><a href="profile.html?mine=1" class="cluby-home-secondary">مشاهده پروفایل</a></div></div><div class="cluby-home-emblem">⚽</div><div class="cluby-home-ground"></div></div>
+<div class="cluby-home-shortcuts">
+<a href="match-center.html" class="cluby-home-shortcut"><span>⚽</span><b>مسابقه</b><small>مرکز بازی و گزارش زنده</small></a>
+<a href="friendly.html" class="cluby-home-shortcut"><span>🤝</span><b>بازی دوستانه</b><small>دعوت از باشگاه‌های دیگر</small></a>
+<a href="league.html" class="cluby-home-shortcut"><span>🏆</span><b>لیگ و جدول</b><small>رتبه، برنامه و صعود</small></a>
+<a href="messages.html" class="cluby-home-shortcut"><span>💬</span><b>پیام‌ها</b><small>ارتباط با جامعه بازی</small></a>
+</div>
+</section>
       <section class="match-panel" id="match">
         <div class="scoreboard">
           <div class="team"><div class="team-badge home">FC</div><b>فوتبالینو</b><small>میزبان</small></div>
@@ -133,20 +145,11 @@
   <script type="module" src="match-report.js"></script>
   <script type="module" src="formation-save.js"></script>
   <nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
-    <button type="button" data-bottom-nav="club"><span>🏟️</span><small>کلاب من</small></button>
-    <button type="button" data-bottom-nav="league"><span>◉</span><small>لیگ</small></button>
-    <button type="button" data-bottom-nav="social"><span>♧</span><small>اجتماعی</small></button>
-    <button type="button" data-bottom-nav="cup"><span>🏆</span><small>جام</small></button>
-    <button type="button" data-bottom-nav="alliance"><span>🛡️</span><small>اتحاد</small></button>
-  </nav>
-  <script>
-    document.querySelectorAll('[data-bottom-nav]').forEach(button=>button.addEventListener('click',()=>{
-      const key=button.dataset.bottomNav;document.querySelectorAll('[data-bottom-nav]').forEach(x=>x.classList.toggle('active',x===button));
-      const root=document.getElementById('footballino-competition-hub');
-      if(key==='club')document.getElementById('match')?.scrollIntoView({behavior:'smooth',block:'start'});
-      else if(key==='social')document.getElementById('social-hub')?.scrollIntoView({behavior:'smooth',block:'start'});
-      else if(root){const tab=key==='league'?'league':key==='cup'?'cup':'alliance';root.querySelector('[data-tab="'+tab+'"]')?.click();root.scrollIntoView({behavior:'smooth',block:'start'});}
-    }));
-  </script>
+<a class="active" href="index.html"><span>🏟️</span><small>کلاب من</small></a>
+<a class="" href="league.html"><span>◉</span><small>لیگ</small></a>
+<a class="" href="social.html"><span>♧</span><small>اجتماعی</small></a>
+<a class="" href="cup.html"><span>🏆</span><small>جام</small></a>
+<a class="" href="alliance.html"><span>🛡️</span><small>اتحاد</small></a>
+</nav>
 </body>
 </html>

@@ -5,3 +5,91 @@
 
 .profile-role-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.profile-verified-badge{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #e8c85b;border-radius:999px;background:linear-gradient(135deg,#fff1ad,#e7bd3c);color:#153b27;font-size:12px;font-weight:900;box-shadow:0 3px 10px #0002}
 .profile-player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.profile-player-card,.profile-result{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#0d3527;color:#f5f5e9}.profile-player-card small,.profile-result small{color:#c4d6c9;font-size:11px}.profile-player-card>b{color:#f3d16b}.profile-table-wrap table{width:100%;border-collapse:collapse;font-size:12px}.profile-table-wrap th,.profile-table-wrap td{padding:9px 7px;border-bottom:1px solid #ffffff20;text-align:center}.profile-table-wrap th{color:#f0d16a}.profile-table-wrap tr.is-own-club{background:#e8c54a20;font-weight:900}.profile-results-list{display:grid;gap:8px}.profile-league-meta{font-weight:900;color:#f2d36e;margin-bottom:12px}
+
+/* Reference-led profile treatment: compact header, crest hero, gold counters and distinct panels. */
+.profile-page{background-color:#0b4d25;background-image:linear-gradient(180deg,#0b3d22aa,#0b4d25aa),repeating-linear-gradient(90deg,#0d5c2c 0 42px,#146b35 42px 84px)!important;background-attachment:fixed}
+.profile-topbar{position:relative;min-height:66px;background:linear-gradient(90deg,#0a3b25,#176a3c 52%,#0a3b25);border-bottom:1px solid #e2bf4f88}
+.profile-shell{width:min(1120px,96vw);margin:18px auto 28px}
+.club-profile{border-radius:18px;border:1px solid #d9b84e99;background:linear-gradient(145deg,#082d1d,#0c4228 58%,#082b1c);box-shadow:0 18px 48px #001c0b99}
+.profile-cover{min-height:190px;padding:24px;background:radial-gradient(ellipse at 10% 10%,#f0c84b30,transparent 35%),linear-gradient(110deg,#082d1c,#155c32 55%,#082b1c);position:relative}
+.profile-cover:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 32px,#ffffff08 33px 34px)}
+.profile-crest-wrap,.profile-title,.profile-actions{position:relative;z-index:1}
+.profile-crest-wrap{width:104px;height:104px;border-radius:18px;background:linear-gradient(145deg,#ffe17b,#a77816);box-shadow:0 9px 24px #0007}
+.profile-crest{border-radius:13px;background:linear-gradient(145deg,#102d20,#061c14)}
+.profile-title h1{font-size:clamp(24px,4vw,36px);text-shadow:0 3px 14px #0008}
+.profile-stats{padding:14px 18px 18px;gap:9px}
+.profile-stats article{background:linear-gradient(145deg,#16452d,#092b1e);border-color:#d6b34d55;border-radius:12px}
+.profile-stats article b{color:#ffd34d}
+.profile-panel{background:linear-gradient(145deg,#123d29,#092a1e);border-color:#73a77a66;border-radius:13px;box-shadow:0 8px 24px #001b0d66}
+.profile-panel-heading h2{color:#ffe28a}
+.profile-panel-heading{border-bottom-color:#e4c04b44}
+.profile-player-card{position:relative;min-height:72px;grid-template-columns:42px minmax(0,1fr);background:linear-gradient(100deg,#123e2b,#1a4a31);border-color:#c4a34b55}
+.profile-player-number{background:linear-gradient(180deg,#ffdf57,#d69b12);color:#172a1c}
+.profile-result-row,.honor-list article{background:#0b2d20;border-color:#c4a34b44}
+@media(max-width:650px){.profile-cover{padding:16px}.profile-crest-wrap{width:82px;height:82px}.profile-actions{gap:7px}.profile-actions .club-btn{font-size:10px}.profile-stats{padding:10px}.profile-panel{padding:13px}}
+
+/* Club profile: stadium banner, crest presentation, trophy strip and premium data cards */
+.profile-page{background-image:radial-gradient(ellipse at 50% 0,#236a3d 0,transparent 46%),linear-gradient(180deg,#0a271a,#061b14 80%)!important}
+.profile-topbar{background:linear-gradient(90deg,#071d15,#174a2e 48%,#071d15);border-bottom:1px solid #e6c45e88}
+.profile-shell{width:min(1160px,96vw);margin:18px auto 100px}
+.club-profile{border-radius:20px;background:#0a2b1d;border-color:#d7b85b;box-shadow:0 24px 70px #0009}
+.profile-cover{min-height:250px;align-items:flex-end;padding:28px 30px 24px;gap:20px;isolation:isolate;overflow:hidden;
+background:
+linear-gradient(0deg,#061a12 0%,#061a12cc 28%,transparent 100%),
+radial-gradient(ellipse at 50% 0%,#f6d56a44,transparent 48%),
+repeating-linear-gradient(90deg,transparent 0 9%,#ffffff0b 9.2% 9.5%,transparent 9.7% 18%),
+linear-gradient(180deg,#1d5837 0%,#16472f 45%,#0c2d20 100%)}
+.profile-cover:before{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;bottom:-125px;height:240px;border:2px solid #e1efc544;border-radius:50%;box-shadow:0 0 0 18px #d7edc611,0 0 0 40px #d7edc60a,0 0 0 62px #d7edc608;transform:perspective(220px) rotateX(18deg)}
+.profile-cover:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 10%,#f7d56a1c,transparent 48%),linear-gradient(90deg,#061c1488,transparent 40%,#061c1466)}
+.profile-crest-wrap{width:126px;height:126px;padding:7px;border-radius:24px;flex:none;background:linear-gradient(145deg,#fff0a5,#d2a12e 55%,#805718);box-shadow:0 0 0 5px #f4d77522,0 16px 34px #0009}
+.profile-crest{border-radius:18px;background:radial-gradient(circle at 50% 20%,#2b6841,#071b12 72%);color:#ffe28a;font-size:48px;box-shadow:inset 0 0 0 2px #e4c15b66}
+.profile-title{padding-bottom:4px}
+.profile-kicker{display:inline-block;padding:5px 9px;border:1px solid #e4c45c66;border-radius:30px;background:#061b1499;color:#ffe28a;font-size:9px;letter-spacing:1.6px}
+.profile-title h1{font-size:clamp(28px,4vw,40px);margin:9px 0 3px}
+.profile-title p{color:#d7e8d7}
+.profile-role-badges{gap:6px}
+.profile-verified-badge,.profile-role-badge{box-shadow:0 4px 13px #0005}
+.profile-actions{margin-right:auto;align-self:flex-end}
+.profile-stats{grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 20px 20px;gap:12px;background:linear-gradient(180deg,#0a281c,#0b2c1e)}
+.profile-stats article{position:relative;overflow:hidden;min-height:112px;align-content:center;border-color:#d6b54f66;border-radius:15px;background:linear-gradient(145deg,#1a5134,#0a2c1e);box-shadow:0 9px 20px #0005,inset 0 1px #ffffff18}
+.profile-stats article:after{content:"";position:absolute;left:-15px;bottom:-27px;width:82px;height:82px;border:1px solid #f4d36a33;border-radius:50%;box-shadow:0 0 0 10px #f4d36a0a}
+.profile-stats article span{font-size:25px;filter:drop-shadow(0 3px 4px #0007)}
+.profile-stats article b{font-size:29px;color:#ffdf72;text-shadow:0 2px 12px #0008}
+.profile-stats article small{font-size:11px;color:#d0e3d1}
+.profile-columns{gap:14px;padding:0 20px 20px}
+.profile-panel{border-color:#b89a4c66;border-radius:16px;background:linear-gradient(145deg,#16452e,#09271c);box-shadow:0 12px 28px #0006,inset 0 1px #ffffff12}
+.profile-panel-heading{border-bottom-color:#e0bf5a55;padding-bottom:12px}
+.profile-panel-heading h2{font-size:16px;color:#ffe38a}
+.profile-panel-heading span{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e1bf5a66;border-radius:12px;background:linear-gradient(145deg,#f6d96e,#b57d16);font-size:19px}
+.profile-bio{font-size:13px;color:#e1eee0}
+.profile-facts div{border:1px solid #d5b44b44;background:linear-gradient(145deg,#0b2c1e,#071c14)}
+.profile-facts b{color:#ffe39a}
+.profile-roster-panel,.profile-league-panel{margin:0 20px 18px}
+.profile-player-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.profile-player-card{position:relative;overflow:hidden;min-height:82px;padding:12px 13px;border:1px solid #d5b44b55;border-radius:13px;background:linear-gradient(120deg,#1a5034,#0a2b1d);box-shadow:0 7px 17px #0004}
+.profile-player-number{width:40px;height:40px;border-radius:12px;background:linear-gradient(180deg,#ffe27a,#c58c19);color:#182a1b;box-shadow:0 4px 10px #0004}
+.profile-player-card b{font-size:13px;color:#fff4c7}
+.profile-player-card small{font-size:10px;color:#b9d7c0}
+.profile-league-meta{border-color:#dfbd5c66;background:linear-gradient(90deg,#16462e,#0b2c1d);color:#ffe28a}
+.profile-standings th{background:#0b2c1e;color:#ffe28a}
+.profile-standings tr.is-own-club{background:#e2bf4b22}
+.profile-result-row{border:1px solid #d2ae4b55;background:linear-gradient(100deg,#123e29,#09291d);border-radius:10px}
+.profile-status{color:#ffe28a}
+@media(max-width:650px){
+.profile-cover{min-height:230px;padding:18px;align-items:center;gap:13px}
+.profile-crest-wrap{width:88px;height:88px;padding:5px;border-radius:17px}
+.profile-crest{border-radius:13px;font-size:34px}
+.profile-title{min-width:0}
+.profile-title h1{font-size:23px}
+.profile-actions{width:100%;margin:0;align-self:auto}
+.profile-actions .club-btn{flex:1;font-size:10px;padding:0 8px}
+.profile-stats{gap:8px;padding:11px}
+.profile-stats article{min-height:92px}
+.profile-stats article b{font-size:24px}
+.profile-stats article small{font-size:9px}
+.profile-columns{padding:0 11px 12px}
+.profile-roster-panel,.profile-league-panel{margin:0 11px 12px}
+.profile-player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-player-card{grid-template-columns:34px minmax(0,1fr);padding:9px}
+.profile-player-number{width:32px;height:32px}
+}
