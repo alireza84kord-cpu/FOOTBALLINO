@@ -18,6 +18,7 @@ done
 (
   cd "$DEST"
   sha256sum *.fbx > SHA256SUMS
+  printf '{"variant":"UE5 Manny","clip_count":21,"archive":"Mocap_Pack_05_Soccer.zip"}\n' > READY.json
 )
 echo "Imported $count UE5 Manny FBX clips into $DEST"
 echo "These are source FBX files. Do not mark runtime integration complete until FBXLoader parsing, bone mapping, animation blending and 22-player browser tests pass."

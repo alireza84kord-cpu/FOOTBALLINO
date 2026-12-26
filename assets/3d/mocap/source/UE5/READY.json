@@ -1,0 +1,7 @@
+{
+  "variant": "UE5 Manny",
+  "clip_count": 0,
+  "expected_clip_count": 21,
+  "ready": false,
+  "reason": "Source FBX files are validated in the supplied archive but have not yet been committed to this repository. Run scripts/import-soccer-mocap.sh to populate this folder and replace this marker."
+}
