@@ -1,0 +1,31 @@
+/* Footballino next-generation visual layer — original UI styling */
+:root{--fn-night:#07121d;--fn-panel:#0d1d2b;--fn-panel-2:#102b3b;--fn-blue:#36a9e8;--fn-cyan:#8bdcff;--fn-gold:#f2c65d;--fn-gold-hi:#ffe7a0;--fn-line:rgba(143,205,232,.2);--fn-glow:0 18px 48px rgba(0,0,0,.32)}
+html{scroll-behavior:smooth}
+body{background-image:radial-gradient(ellipse at 12% 0,rgba(27,111,160,.2),transparent 38%),radial-gradient(ellipse at 90% 15%,rgba(207,159,54,.12),transparent 34%),linear-gradient(180deg,#071521 0%,#061019 100%)}
+.panel,.social-hub,.msg-sidebar,.msg-main,.club-profile,.profile-panel,.competition-entry,.hub-card,.newspaper-card,.social-discovery-card{border:1px solid var(--fn-line);box-shadow:var(--fn-glow),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(16px)}
+.panel,.social-hub,.newspaper-card,.social-discovery-card{background:linear-gradient(145deg,rgba(16,43,59,.96),rgba(7,22,34,.97))}
+.panel-title h1,.panel-title h2,.profile-panel-heading h2,.social-section-heading h2{letter-spacing:-.35px;text-shadow:0 3px 20px rgba(58,164,218,.14)}
+.eyebrow,.social-kicker,.hub-kicker{color:var(--fn-cyan);letter-spacing:1.4px}
+button,.club-btn,.primary,.auth-secondary,.match-page-link,.msg-send{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.club-btn:hover,.primary:hover,.auth-secondary:hover,.match-page-link:hover,.msg-send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--fn-gold-hi);outline-offset:3px}
+.club-profile,.profile-panel{background:linear-gradient(145deg,#102b3b,#081a28)}
+.profile-cover{background:radial-gradient(ellipse at 10% 10%,rgba(56,169,232,.28),transparent 42%),linear-gradient(110deg,#0b2232,#174765 58%,#0a1e2c)}
+.profile-stats article,.profile-facts>div{background:linear-gradient(145deg,#153b50,#0a2333);border:1px solid var(--fn-line);border-radius:16px}
+.profile-stats b,.profile-facts b{color:var(--fn-gold-hi)}
+.msg-shell{gap:14px}
+.msg-sidebar,.msg-main{background:linear-gradient(155deg,#102b3b,#071827);border-color:var(--fn-line);border-radius:20px;overflow:hidden}
+.msg-top{background:rgba(5,17,28,.92);border-bottom:1px solid var(--fn-line);backdrop-filter:blur(16px)}
+.msg-room-list .msg-room,.msg-room-list button{border-radius:13px;transition:background .16s ease,border-color .16s ease}
+.msg-room-list .active,.msg-room-list button.active{background:linear-gradient(90deg,rgba(33,124,170,.28),rgba(12,46,66,.5));border-color:rgba(89,190,235,.35)}
+.msg-chat-head{background:linear-gradient(90deg,#102c3e,#0b1c2a);border-bottom:1px solid var(--fn-line)}
+.msg-compose{background:rgba(6,20,31,.94);border-top:1px solid var(--fn-line)}
+.msg-send,.primary{background:linear-gradient(135deg,#ffe08a,#d89a28);color:#152331;box-shadow:0 5px 16px rgba(202,145,35,.2);font-weight:900}
+.social-compose,.newspaper-compose{background:rgba(5,22,34,.48);border:1px solid var(--fn-line);border-radius:17px;padding:14px}
+.social-compose textarea,.newspaper-compose input,.newspaper-compose textarea,.social-search-box input{background:#071927;border:1px solid rgba(123,187,218,.24);color:#edf7ff}
+.social-post,.newspaper-article,.social-club-result{background:linear-gradient(145deg,#102b3d,#091c2a);border:1px solid var(--fn-line);border-radius:18px;box-shadow:0 12px 30px #0004}
+.social-feed-head,.newspaper-feed-head{padding:10px 0;border-bottom:1px solid var(--fn-line)}
+.competition-entry{background:linear-gradient(145deg,#12344a,#091c2a);border-radius:17px}
+.competition-entry:hover,.hub-card:hover{border-color:rgba(242,198,93,.58);box-shadow:0 18px 42px #0007,0 0 22px rgba(52,164,218,.1)}
+@media(max-width:680px){.msg-shell{gap:8px}.msg-sidebar,.msg-main{border-radius:14px}.social-compose,.newspaper-compose{padding:10px}.panel,.social-hub{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
