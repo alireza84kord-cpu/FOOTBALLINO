@@ -197,6 +197,8 @@ try{
 
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
+ const mocapStatus=await page.evaluate(()=>window.FOOTBALLINO_LOAD_ALL_MOCAP?.());
+ assert.deepEqual({loaded:mocapStatus?.loaded,retargeted:mocapStatus?.retargeted,total:mocapStatus?.total,ready:mocapStatus?.ready,failed:mocapStatus?.failed?.length},{loaded:21,retargeted:21,total:21,ready:true,failed:0},'All 21 UE5 soccer mocap FBX clips must load and retarget to live player rigs');
   assert.equal(await page.evaluate(()=>window.FOOTBALLINO_STAFF_READY),2,'Coach and doctor GLB staff models must load into the 3D scene');
  await page.waitForFunction(()=>window.FOOTBALLINO_STADIUM_READY===true,{timeout:15000});
  const diagnostics=await page.evaluate(()=>window.FOOTBALLINO_3D_DIAGNOSTICS?.());
