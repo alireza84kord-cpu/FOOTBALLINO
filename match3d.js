@@ -265,7 +265,48 @@ if(wrap){
   function playCharacterMotion(group,kind){const rig=characterMixers.get(group);if(!rig)return false;const aliases={idle:['idle_relaxed','idle','stand','breath'],run:['run_jog_forwards','run','jog','walk','locomotion'],walk:['walk_forwards','walk','locomotion'],sprint:['run_sprint','sprint','run','jog'],getup:['move_get_up_from_the_ground','get up','stand'],jump:['jump_take_off','jump_in_the_air','jump'],dribble:['dribble','ball control','control'],pass:['pass','short pass','kick'],shoot:['shoot','shot','strike','kick'],kick:['kick','shoot','shot','pass'],tackle:['tackle','slide'],dive:['dive','save','goalkeeper'],celebrat:['celebrat','cheer','victory','goal']};const mocapAliases={dribble:['mocap_dribble_01','mocap_dribble_02','mocap_dribble_03'],shoot:['mocap_power_kick','mocap_side_foot_kick','mocap_penalty_kick_01'],shot:['mocap_power_kick','mocap_side_foot_kick','mocap_penalty_kick_01'],pass:['mocap_side_foot_kick'],kick:['mocap_power_kick','mocap_side_foot_kick'],dive:['mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03'],save:['mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03'],tackle:['mocap_defending_01','mocap_defending_02'],defend:['mocap_defending_01','mocap_defending_02'],celebrat:['mocap_goal_celebration_01','mocap_goal_celebration_02','mocap_goal_celebration_03'],yellowcard:['mocap_yellow_card'],redcard:['mocap_red_card']};
     const wanted=[...(mocapAliases[kind]||[]),...(aliases[kind]||[kind])],keys=Object.keys(rig.actions),match=wanted.map(w=>keys.find(k=>k.toLowerCase()===w||k.toLowerCase().includes(w))).find(Boolean);
     if(!match){const lazy=mocapFiles.find(f=>(mocapAliases[kind]||[]).includes(f.name));if(lazy)loadMocapClip(lazy);}if(!match)return false;const action=rig.actions[match],looping=['idle','run','walk','dribble'].includes(kind);if(rig.active!==action||rig.activeKind!==kind){if(rig.active)rig.active.fadeOut(.12);action.reset();action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce,looping?Infinity:1);action.clampWhenFinished=!looping;action.fadeIn(.12).play();rig.active=action;rig.activeKind=kind;}rig.lastActionAt=performance.now();return true;}
-  function triggerFootballAction(group,kind,phase){const rig=characterMixers.get(group);const played=playCharacterMotion(group,kind);if(played)return;const model=group.userData.glbModel;if(model){const pulse=Math.sin(Math.max(0,Math.min(1,phase))*Math.PI);if(kind==='kick'||kind==='pass'||kind==='shoot'){model.rotation.x=-.24*pulse;model.rotation.z=.12*pulse;}else if(kind==='dribble'){model.rotation.x=-.035*pulse;model.rotation.z=.025*Math.sin(phase*Math.PI*4);}else if(kind==='tackle'){model.rotation.x=.65*pulse;model.position.y=-.12*pulse;}else if(kind==='dive'){model.rotation.z=.72*pulse;model.position.y=-.2*pulse;}else if(kind==='celebrat'){model.rotation.z=.16*Math.sin(phase*Math.PI*2);model.scale.y=1+.06*pulse;}if(phase>=1){model.rotation.set(0,Math.PI,0);model.position.set(0,0,0);model.scale.setScalar(1);}}}
+  function triggerFootballAction(group,kind,phase){
+    const played=playCharacterMotion(group,kind);if(played)return;
+    const model=group.userData.glbModel;if(!model)return;
+    const q=Math.max(0,Math.min(1,phase)),pulse=Math.sin(q*Math.PI);
+    if(!model.userData.proceduralBoneBases){const bases=[];model.traverse(node=>{if(node.isBone)bases.push({bone:node,quaternion:node.quaternion.clone(),key:node.name.toLowerCase().replace(/[^a-z0-9]/g,'')})});model.userData.proceduralBoneBases=bases;}
+    const bases=model.userData.proceduralBoneBases;
+    for(const entry of bases){
+      const key=entry.key,bone=entry.bone;bone.quaternion.copy(entry.quaternion);
+      let x=0,y=0,z=0;
+      if(kind==='shoot'||kind==='kick'||kind==='pass'){
+        if(key.includes('leftupleg')||key.includes('rightupleg'))x=(key.includes('left')?-1:1)*pulse*(kind==='shoot'||kind==='kick'?1.05:.68);
+        if(key.includes('leftarm')||key.includes('rightarm'))z=(key.includes('left')?1:-1)*pulse*.18;
+        if(key.includes('spine'))x=-pulse*.12;
+      }else if(kind==='dribble'){
+        if(key.includes('leftupleg'))x=Math.sin(q*Math.PI*4)*.24;
+        if(key.includes('rightupleg'))x=-Math.sin(q*Math.PI*4)*.24;
+        if(key.includes('spine'))x=-pulse*.06;
+      }else if(kind==='tackle'){
+        if(key.includes('hips'))x=pulse*.52;
+        if(key.includes('spine'))x=pulse*.38;
+        if(key.includes('leftupleg')||key.includes('rightupleg'))x=pulse*.62;
+        if(key.includes('leftarm')||key.includes('rightarm'))z=(key.includes('left')?1:-1)*pulse*.42;
+      }else if(kind==='dive'||kind==='save'){
+        if(key.includes('spine'))z=(group.userData.team===0?1:-1)*pulse*.62;
+        if(key.includes('leftarm')||key.includes('rightarm'))z=(key.includes('left')?1:-1)*pulse*1.05;
+        if(key.includes('leftupleg')||key.includes('rightupleg'))x=pulse*.38;
+      }else if(kind==='celebrat'){
+        if(key.includes('leftarm')||key.includes('rightarm'))z=(key.includes('left')?1:-1)*pulse*1.55;
+        if(key.includes('leftforearm')||key.includes('rightforearm'))z=(key.includes('left')?1:-1)*pulse*.72;
+        if(key.includes('spine'))z=Math.sin(q*Math.PI*2)*.13;
+      }else if(kind==='yellowcard'||kind==='redcard'){
+        if(key.includes('leftarm')||key.includes('rightarm'))z=(key.includes('left')?1:-1)*pulse*.78;
+      }
+      if(x||y||z)bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)));
+    }
+    const bob=Math.sin(q*Math.PI*2)*.025;
+    if(kind==='kick'||kind==='pass'||kind==='shoot'){model.rotation.x=-.16*pulse;model.rotation.z=.08*pulse;}
+    else if(kind==='tackle'){model.rotation.x=.22*pulse;model.position.y=-.1*pulse;}
+    else if(kind==='dive'||kind==='save'){model.rotation.z=(group.userData.team===0?1:-1)*.34*pulse;model.position.y=-.12*pulse;}
+    else if(kind==='celebrat'){model.rotation.z=.12*Math.sin(q*Math.PI*2);model.position.y=bob;}
+    if(q>=.92){for(const entry of bases)entry.bone.quaternion.copy(entry.quaternion);model.rotation.set(0,Math.PI,0);model.position.set(0,0,0);}
+  }
   const players3d=[];
   const cameraTarget=new THREE.Vector3(0,0,0);
   // Procedural PBR textures for detailed player skin and woven football kits.
