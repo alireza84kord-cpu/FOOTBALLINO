@@ -126,3 +126,5 @@ button.primary,.stadium-buy,.comp-primary{background:linear-gradient(180deg,#ffd
 .market-filters input,.market-filters select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #36534a;border-radius:9px;background:#10231f;color:#f1f5ef;padding:9px;font:inherit}
 @media(max-width:850px){.market-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.market-filters{gap:7px;padding:9px}.market-filters label{font-size:11px}}
+
+.messages-top-link{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #355a58;border-radius:9px;background:#15332f;color:#9cf0d0;text-decoration:none;font-size:11px;font-weight:700}.messages-top-link:hover{border-color:#5ce0ae;background:#19483d}@media(max-width:520px){.top-actions{gap:8px}.messages-top-link{padding:7px 8px;font-size:10px}.online{display:none}}
