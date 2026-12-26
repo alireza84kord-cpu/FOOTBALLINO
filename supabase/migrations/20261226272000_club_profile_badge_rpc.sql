@@ -44,7 +44,7 @@ as $$
   join public.profiles p on p.user_id = c.owner_id
   where c.id = p_club_id and c.status = 'active'
     and p.account_status = 'active'
-    and (p.profile_visibility = 'public' or c.owner_id = auth.uid())
+    and (p.profile_visibility = 'public' or c.owner_id = auth.uid() or exists (select 1 from public.clubs mine join public.social_follows f on f.follower_club_id = mine.id where mine.owner_id = auth.uid() and mine.status = 'active' and f.followed_club_id = c.id))
   limit 1;
 $$;
 
