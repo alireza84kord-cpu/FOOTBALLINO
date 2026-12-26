@@ -153,7 +153,7 @@ async function loadLeaderboards(){
   const ownSeason=ownEntry?state.seasons.find(s=>s.id===ownEntry.season_id):null;
   const open=[...state.seasons].filter(s=>s.status==='scheduled'||s.status==='running').sort((a,b)=>{
     const da=state.divisions.find(d=>d.id===a.division_id),db=state.divisions.find(d=>d.id===b.division_id);
-    return (da?.tier||0)-(db?.tier||0)||b.season_no-a.season_no;
+    return (db?.tier||0)-(da?.tier||0)||b.season_no-a.season_no;
   });
   const seasonId=state.selectedSeasonId||ownSeason?.id||open[0]?.id||state.seasons[0]?.id||null;
   if(!state.selectedSeasonId)state.selectedSeasonId=seasonId;
