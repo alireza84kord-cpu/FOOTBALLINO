@@ -6,7 +6,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body class="messages-page">
-<header class="msg-top"><a href="index.html" class="msg-brand">⚽ فوتبالینو <small>پیام‌رسان باشگاه‌ها</small></a><a href="index.html" class="msg-back">بازگشت به باشگاه ←</a></header>
+<header class="msg-top"><a href="index.html" class="msg-brand">⚽ فوتبالینو <small>پیام‌رسان باشگاه‌ها</small></a><div class="msg-top-actions"><span class="msg-secure-label">● ارتباط زنده</span><a href="index.html" class="msg-back">بازگشت به باشگاه ←</a></div></header>
 <main class="msg-shell">
 <aside class="msg-sidebar">
  <div class="msg-sidebar-head"><div><small>ارتباطات</small><h1>گفت‌وگوها</h1><p class="msg-muted">برای شروع گفت‌وگوی خصوصی، وارد پروفایل کاربر شو.</p></div></div>
@@ -18,7 +18,7 @@
 <section class="msg-main">
  <div id="emptyChat" class="msg-empty"><div class="msg-empty-icon">✉</div><h2>به پیام‌رسان فوتبالینو خوش آمدی</h2><p>گفت‌وگوی خصوصی از دکمهٔ «پیام خصوصی» در پروفایل هر کاربر آغاز می‌شود.</p></div>
  <div id="activeChat" class="msg-active" hidden>
-  <header class="msg-chat-head"><div class="msg-avatar" id="activeAvatar">F</div><div class="msg-chat-title"><b id="activeTitle">گفت‌وگو</b><small id="activeSubtitle">پیام‌رسان فوتبالینو</small></div><div class="msg-head-actions"><button id="reportUserBtn" title="گزارش کاربر">⚑</button><button id="blockUserBtn" title="مسدودسازی">⊘</button></div></header>
+  <header class="msg-chat-head"><button type="button" id="backToRooms" class="msg-mobile-back" aria-label="بازگشت به گفتگوها">←</button><div class="msg-avatar" id="activeAvatar">F</div><div class="msg-chat-title"><b id="activeTitle">گفت‌وگو</b><small id="activeSubtitle">پیام‌رسان فوتبالینو</small></div><div class="msg-head-actions"><button id="reportUserBtn" title="گزارش کاربر">⚑</button><button id="blockUserBtn" title="مسدودسازی">⊘</button></div></header>
   <div id="chatMessages" class="msg-messages"></div>
   <form id="messageForm" class="msg-compose"><button type="button" id="recordAudioBtn" title="ضبط پیام صوتی">🎙</button><button type="button" id="createPollBtn" class="msg-channel-tool" hidden title="ساخت نظرسنجی">▤ نظرسنجی</button><button type="button" id="createChallengeBtn" class="msg-channel-tool" hidden title="ساخت چالش">⚽ چالش</button><input id="messageInput" maxlength="2000" autocomplete="off" placeholder="پیامت را بنویس…" required><button type="submit" class="msg-send">ارسال</button></form>
   <p id="chatStatus" class="msg-status" role="status"></p>
