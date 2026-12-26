@@ -181,6 +181,11 @@ try{
  assert.ok(leagueText.includes('گلزن آزمایشی')&&leagueText.includes('پاسور آزمایشی'),'Server player totals should populate the leaderboards');
  const bootState=await page.evaluate(()=>({ready:window.FOOTBALLINO_3D_READY===true,diagnostics:window.FOOTBALLINO_3D_DIAGNOSTICS?.(),mocap:window.FOOTBALLINO_MOCAP_STATUS}));
  assert.equal(bootState.ready,true,'3D scene boot marker missing; diagnostics='+JSON.stringify(bootState)+'; errors='+errors.join(' | '));
+ const replayPositions=Array.from({length:22},(_,i)=>({team:i<11?'home':'away',player_number:(i%11)+1,x:100+i*35,y:70+(i%11)*34}));
+ await page.evaluate(positions=>window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{fixtureId:'official-replay-smoke',events:[{minute:12,type:'goal',team:'home',player:'بازیکن تست',player_number:9,assist:'پاسور تست',assist_number:10,positions,ball:{x:970,y:260}}]}})),replayPositions);
+ await page.waitForFunction(()=>window.FOOTBALLINO_3D_OFFICIAL_REPLAY?.played===1,{timeout:5000});
+ assert.equal(await page.evaluate(()=>window.FOOTBALLINO_3D_OFFICIAL_REPLAY.events),1,'Server-authored 3D event replay should process the official goal');
+
  const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
  assert.deepEqual(matchIntegrity,{count:22,unique:22,teams:[11,11],playersInBounds:true,ballInBounds:true},'Match must retain 22 unique players and keep every entity in bounds');
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{fixtureId:'ci-scheduled-fixture',homeGoals:2,awayGoals:1,report:'گزارش رسمی آزمایشی'}})));
