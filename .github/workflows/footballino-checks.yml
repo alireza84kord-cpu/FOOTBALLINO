@@ -33,6 +33,9 @@ jobs:
           node --check --input-type=module < admin-cloud.js
           node --check --input-type=module < supabase-client.js
           node --check --input-type=module < match3d.js
+          node --check --input-type=module < messages.js
+          node --check --input-type=module < formation-save.js
+          node --check substitution-ui.js
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
           node --check scripts/economy-test.mjs
