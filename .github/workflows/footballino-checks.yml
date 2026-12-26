@@ -46,6 +46,7 @@ jobs:
           node --check --input-type=module < social.js
           node --check --input-type=module < public-chat.js
           node --check --input-type=module < match-report.js
+          node --check --input-type=module < match-hosting.js
           node --check --input-type=module < formation-save.js
           node --check substitution-ui.js
           node --check scripts/smoke-check.mjs
