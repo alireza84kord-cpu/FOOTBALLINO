@@ -24,6 +24,7 @@ async function refresh(){
  window.dispatchEvent(new CustomEvent('footballino:home-stadium-change',{detail:{level:club.stadium_level}}));
  window.dispatchEvent(new CustomEvent('footballino:home-fans-change',{detail:{fans:club.supporters}}));
  const clubTitle=document.querySelector('.club-card b');if(clubTitle)clubTitle.textContent=club.name;
+ const publicProfileLink=$('openClubProfile');if(publicProfileLink)publicProfileLink.href='club-profile.html?club='+encodeURIComponent(club.id);
  const clubSub=document.querySelector('.club-card small');if(clubSub)clubSub.textContent='باشگاه سطح '+club.stadium_level;
  const coins=$('walletCoins'),diamonds=$('walletDiamonds');if(coins)coins.textContent=fmt(w.coins);if(diamonds)diamonds.textContent=fmt(w.diamonds);const headCoins=$('headerCoins'),headDiamonds=$('headerDiamonds');if(headCoins)headCoins.textContent=fmt(w.coins);if(headDiamonds)headDiamonds.textContent=fmt(w.diamonds);
  const fans=$('homeFans');if(fans)fans.value=club.supporters;
