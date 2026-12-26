@@ -53,8 +53,8 @@ async function runFixture(f:any) {
  const keeper=(xs:Player[])=>avg(xs.filter(p=>p.role==="GK").map(p=>(p.goalkeeping*.60+p.speed*.08+p.defending*.07+p.overall*.10+p.stamina*.15)),48);
  const tacticBoost=(t:string)=>t==="attack"?.12:t==="press"?.07:t==="defend"?-.13:0;
  const homeAdv=clamp((home.supporters/70000)*.12+(home.stadium_level/9)*.05,0,.18);
- const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(keeper(a)-50)/100+homeAdv+tacticBoost(ht)-tacticBoost(at)*.35,.15,3.2);
- const awayXg=clamp(1.02+(attack(a)-defense(h))/35+(keeper(h)-50)/100-homeAdv+tacticBoost(at)-tacticBoost(ht)*.35,.12,3.0);
+ const homeXg=clamp(1.05+(attack(h)-defense(a))/35+(50-keeper(a))/100+homeAdv+tacticBoost(ht)-tacticBoost(at)*.35,.15,3.2);
+ const awayXg=clamp(1.02+(attack(a)-defense(h))/35+(50-keeper(h))/100-homeAdv+tacticBoost(at)-tacticBoost(ht)*.35,.12,3.0);
  const hg=poisson(homeXg,rnd),ag=poisson(awayXg,rnd);
  const events:MatchEvent[]=[];
  const goalEvents=(count:number,team:"home"|"away",squad:Player[])=>{
