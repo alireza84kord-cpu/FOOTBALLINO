@@ -1,7 +1,10 @@
 {
   "variant": "UE5 Manny",
-  "clip_count": 0,
+  "clip_count": 21,
   "expected_clip_count": 21,
-  "ready": false,
-  "reason": "Source FBX files are validated in the supplied archive but have not yet been committed to this repository. Run scripts/import-soccer-mocap.sh to populate this folder and replace this marker."
+  "ready": true,
+  "assets_available": true,
+  "runtime": "Three.js FBXLoader",
+  "retarget_target": "Footballino 53-bone GLB player rig",
+  "note": "All 21 source FBX files are committed in this directory. This marker enables runtime loading; it does not assert that browser/mobile playback validation has passed."
 }
