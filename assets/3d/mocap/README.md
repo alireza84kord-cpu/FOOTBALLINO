@@ -1,34 +1,46 @@
-# Footballino motion-capture and animation assets
+# Footballino soccer motion-capture pack
 
-## Licensing and acquisition status
+## Archive inspection
 
-- **Soccer mocap pack (21 clips, Anderson Rohr):** acquired through a verified $0 Gumroad checkout on 2026-12-25; archive `Mocap_Pack_05_Soccer.zip` (129.5 MB), FBX at 60 fps with Rokoko Default, iClone and UE5 Manny skeleton variants. Gumroad confirmed the free order and emailed the delivery details. The archive has **not yet been imported into this repository, inspected, retargeted or runtime-validated**.
-- **CC0 starter pack (35 humanoid game animations, KinemIQ/Quaternius):** free for commercial use under CC0 1.0. This is a general game-animation pack, **not a soccer-specific motion-capture pack**. Eight useful locomotion/recovery/jump clips have been downloaded into `assets/3d/animations/kinemiq-cc0/` and wired to the match runtime.
-- **Rokoko sports pack (12 clips):** free for commercial projects, FBX, Mixamo skeleton; access requires a registration form. Not downloaded.
-- **167-clip paid pack:** not purchased and will not be purchased without explicit budget approval.
+The user-provided `Mocap_Pack_05_Soccer.zip` was opened and inspected. It contains 21 soccer actions in three FBX skeleton variants: `iClone`, `Rokoko_Default`, and `UE5`. It also includes the `RTG_RKK_to_MH` Unreal Engine retarget-pose assets and an 8-page UE5.6 import guide.
 
-## Imported CC0 clips
+The selected source variant for the web match pipeline is `UE5 Manny` (21 binary FBX clips, approximately 84.5 MB uncompressed). The source FBX headers and SHA-256 hashes were checked. See `UE5_MANIFEST.json`.
 
-- Idle relaxed
-- Jog forward
-- Sprint
-- Walk forward
-- Get up from ground
-- Jump take-off
-- Jump in air
-- Jump landing
+## Included actions
 
-The upstream animations use a 66-bone humanoid rig. Footballino's match-player GLBs use a 53-bone rig. The runtime maps animation tracks to matching bone names case-insensitively, drops unmatched helper/finger tracks, and keeps quaternion tracks so the match simulation remains responsible for player world-position and ball movement. Each imported clip is attached to each home/away player mixer when its model becomes ready.
+- Dribble 1–3
+- Juggling 1–3
+- Throw-in
+- Side-foot kick
+- Power kick
+- Penalty kick 1–2
+- Goal celebration 1–3
+- Goalkeeper save 1–3
+- Defending 1–2
+- Yellow card
+- Yellow and red card
 
-## Import and validation pipeline
+## Import guide findings
 
-1. Preserve the original source archive and CC0 license notice.
-2. Inspect the source skeleton and clip names before importing.
-3. Retarget each clip to both match-player rigs and validate root motion, foot contact, facing direction and scale.
-4. Use looping clips for idle/jog/walk and one-shot clips for recovery/jump/event actions.
-5. Blend transitions and enforce one active locomotion state per player; event clips must not remain in an infinite loop.
-6. Test all 22 players on mobile and desktop, including low-performance fallback.
+The supplied guide is for Unreal Engine 5.6 / MetaHuman. Pages 2–7 describe copying `RTG_RKK_to_MH` into the Unreal project's Content folder, importing animation FBXs with no skeleton selected, then using Retarget Animations with the target MetaHuman skeleton and the custom retarget pose asset. That `.uasset` retarget asset is Unreal-specific; it cannot be loaded by the browser Three.js runtime.
 
-## Runtime status
+Footballino's live match uses Three.js and rigged GLB player models. Therefore the UE5 FBX clips must be parsed with FBXLoader and their animation tracks retargeted to Footballino's 53-bone player rig. The archive has been inspected, but the FBX binary files are not yet in the GitHub repository and are not yet runtime-integrated. Do not claim mocap integration is complete until the 21 files are imported, bone mapping is verified, and 22-player Chromium/mobile playback tests pass.
 
-The current Three.js match scene has an external GLB animation loader and a retargeter for the eight CC0 clips above. The bundled player GLBs also contain 15 prototype clips; project documentation identifies those clips as procedural rather than real mocap. The 21-clip soccer-specific real mocap pack has been acquired at $0, but its archive is not yet present in this repository. Do not report soccer mocap integration as complete until the FBX archive is inspected, converted/retargeted to Footballino's rig, and validated on all 22 players in a live match.
+## Import source files
+
+Run from the repository root:
+
+```bash
+bash scripts/import-soccer-mocap.sh /path/to/Mocap_Pack_05_Soccer.zip
+```
+
+This extracts only the 21 UE5 Manny FBX files into `assets/3d/mocap/source/UE5/` and writes SHA-256 checksums. The iClone and Rokoko variants remain in the original archive and are not duplicated in the web build.
+
+## Runtime integration plan
+
+1. Load the FBX files with Three.js `FBXLoader`.
+2. Inspect skeleton/bone names and animation clip durations for all 21 actions.
+3. Retarget quaternion tracks to the live player GLB rig; do not copy source root translation into match simulation coordinates.
+4. Map clips to events: dribble, juggle, throw-in, kick, penalty, save, celebration, defend and cards.
+5. Blend looping locomotion separately from one-shot football actions and restore the base pose after each event.
+6. Verify all 22 player mixers, event transitions, mobile memory use, and disposal on leaving the match.
