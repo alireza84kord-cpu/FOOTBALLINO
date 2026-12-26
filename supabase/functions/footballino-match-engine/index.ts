@@ -88,10 +88,16 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405);
  try{
-  const authHeader=req.headers.get("Authorization")||"";
-  const caller=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:{user},error:authError}=await caller.auth.getUser();
-  if(authError||!user)return json({error:"AUTH_REQUIRED"},401);
+  const cronSecret=req.headers.get("x-footballino-cron-secret")||"";
+  if(cronSecret){
+    const {data:valid,error:secretError}=await admin.rpc("footballino_validate_match_cron_secret",{p_secret:cronSecret});
+    if(secretError||valid!==true)return json({error:"CRON_AUTH_REQUIRED"},401);
+  }else{
+    const authHeader=req.headers.get("Authorization")||"";
+    const caller=createClient(URL,PUBLIC_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:{user},error:authError}=await caller.auth.getUser();
+    if(authError||!user)return json({error:"AUTH_REQUIRED"},401);
+  }
   const {data:due,error}=await admin.from("league_fixtures").select("*").eq("status","scheduled").lte("kickoff_at",new Date(Date.now()-5*60*1000).toISOString()).order("round_no").order("kickoff_at").limit(30);
   if(error)throw error;
   const processed=[];const skipped=[];
