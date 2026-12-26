@@ -29,6 +29,8 @@ async function loadFeed(){
   clubIds.length?supabase.from('social_follows').select('follower_club_id,followed_club_id').eq('follower_club_id',ownClub.id).in('followed_club_id',clubIds):Promise.resolve({data:[],error:null})
  ]);
  if(clubsError)throw clubsError;if(commentsError)throw commentsError;if(likesError)throw likesError;if(followsError)throw followsError;
+ const commentClubIds=[...new Set((comments||[]).map(c=>c.club_id).filter(id=>id&&!clubIds.includes(id)))];
+ if(commentClubIds.length){const {data:commentClubs,error:commentClubsError}=await supabase.from('clubs').select('id,name,badge_url,owner_id').in('id',commentClubIds);if(commentClubsError)throw commentClubsError;(clubs||[]).push(...(commentClubs||[]));}
  clubMap=new Map((clubs||[]).map(c=>[c.id,c]));const {data:blocks,error:blockError}=await supabase.from('user_blocks').select('blocked_user_id').eq('blocker_user_id',ownUser.id);if(blockError)throw blockError;const blockedUsers=new Set((blocks||[]).map(b=>b.blocked_user_id));const visiblePosts=(posts||[]).filter(p=>!blockedUsers.has(clubMap.get(p.club_id)?.owner_id));liked=new Set((likes||[]).filter(x=>x.club_id===ownClub.id).map(x=>x.post_id));followed=new Set((follows||[]).map(x=>x.followed_club_id));
  const commentMap=new Map();(comments||[]).forEach(c=>{if(!commentMap.has(c.post_id))commentMap.set(c.post_id,[]);commentMap.get(c.post_id).push(c)});
  root.replaceChildren();
