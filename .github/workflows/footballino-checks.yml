@@ -27,6 +27,7 @@ jobs:
           node --check --input-type=module < auth.js
           node --check --input-type=module < auth-guard.js
           node --check --input-type=module < admin-cloud.js
+          node --check --input-type=module < admin-console.js
           node --check --input-type=module < admin-guard.js
           node --check --input-type=module < cloud-game.js
           node --check --input-type=module < competition-hub.js
