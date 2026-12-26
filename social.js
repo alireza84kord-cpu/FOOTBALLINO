@@ -50,5 +50,5 @@ async function loadFeed(){
  });
  status(posts.length+' پست بارگذاری شد.');
 }
-async function publish(e){e.preventDefault();const input=$('socialPostBody'),button=e.submitter;const body=input.value.trim();if(!body)return;button.disabled=true;try{const {error}=await supabase.from('social_posts').insert({club_id:ownClub.id,body});if(error)throw error;input.value='';status('پست منتشر شد.');await loadFeed()}catch(err){status(err.message,true)}finally{button.disabled=false}}
+async function publish(e){e.preventDefault();const input=$('socialPostBody'),button=e.submitter||document.querySelector('#socialPostForm button[type=submit]');const body=input.value.trim();if(!body)return;button.disabled=true;try{const {error}=await supabase.from('social_posts').insert({club_id:ownClub.id,body});if(error)throw error;input.value='';status('پست منتشر شد.');await loadFeed()}catch(err){status(err.message,true)}finally{button.disabled=false}}
 init().catch(e=>status(e.message||'بارگذاری بخش اجتماعی ناموفق بود.',true));
