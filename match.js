@@ -85,7 +85,7 @@ function update(dt){
     if(window.FOOTBALLINO_PHYSICS?.steerPlayer){
       if(carrying){
         const dir=p.team===0?1:-1;
-        const dribbleTarget={x:clamp(p.x+dir*24,35,965),y:clamp(p.y+(p.y<oppY(p)?-1:1)*8,35,490)};
+        const nearest=nearestOpponent(p);const dribbleTarget={x:clamp(p.x+dir*24,35,965),y:clamp(p.y+(!nearest||p.y<nearest.y?-1:1)*8,35,490)};
         window.FOOTBALLINO_PHYSICS.steerPlayer(p,dribbleTarget,dt,{maxSpeed:Math.min(112,92*p.speed)*staminaFactor(p),acceleration:280,drag:8});
       }else{
         window.FOOTBALLINO_PHYSICS.steerPlayer(p,t,dt,{maxSpeed:(p.role==='DEF'?85:105)*p.speed*(roleFit(p)?1:.5),stamina:staminaFactor(p),acceleration:330,drag:7});
