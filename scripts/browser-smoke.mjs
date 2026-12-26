@@ -175,6 +175,9 @@ try{
  assert.equal(bootState.ready,true,'3D scene boot marker missing; diagnostics='+JSON.stringify(bootState)+'; errors='+errors.join(' | '));
  const matchIntegrity=await page.evaluate(()=>{const s=window.__FOOTBALLINO_STATE__,ids=s.players.map(p=>p.id);return{count:ids.length,unique:new Set(ids).size,teams:[s.players.filter(p=>p.team===0).length,s.players.filter(p=>p.team===1).length],playersInBounds:s.players.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=20&&p.x<=980&&p.y>=20&&p.y<=505),ballInBounds:Number.isFinite(s.ball.x)&&Number.isFinite(s.ball.y)&&s.ball.x>=0&&s.ball.x<=1000&&s.ball.y>=0&&s.ball.y<=525}});
  assert.deepEqual(matchIntegrity,{count:22,unique:22,teams:[11,11],playersInBounds:true,ballInBounds:true},'Match must retain 22 unique players and keep every entity in bounds');
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{fixtureId:'ci-scheduled-fixture',homeGoals:2,awayGoals:1,report:'گزارش رسمی آزمایشی'}})));
+ await page.waitForFunction(()=>document.querySelector('#homeScore')?.textContent==='2'&&document.querySelector('#awayScore')?.textContent==='1');
+ assert.equal(await page.locator('#scheduledMatchStatus').innerText(),'نتیجه رسمی توسط موتور سرور ثبت شد.','Server result must override the local presentation score');
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API?.probeRedCardExclusion()),{ok:true,activeOpponentCount:10,activeTeammateCount:9},'Sent-off players must be excluded from defensive and teammate AI candidate sets');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.assertMatchIntegrity()),true,'Runtime match integrity guard failed');
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.probeBoundsGuard()),{ok:true,player:{x:20,y:505},ball:{x:1000,y:0}},'Players and ball must be clamped to the pitch boundaries');
