@@ -19,7 +19,7 @@ async function loadFeed(){
  const {data:posts,error}=await supabase.from('social_posts').select('id,club_id,body,media_path,media_type,media_mime,created_at').order('created_at',{ascending:false}).limit(40);if(error)throw error;
  const clubIds=[...new Set((posts||[]).map(p=>p.club_id))];
  const [{data:clubs,error:clubsError},{data:comments,error:commentsError},{data:likes,error:likesError},{data:follows,error:followsError}]=await Promise.all([
-  clubIds.length?supabase.from('clubs').select('id,name,badge_url').in('id',clubIds):Promise.resolve({data:[],error:null}),
+  clubIds.length?supabase.from('clubs').select('id,name,badge_url,owner_id').in('id',clubIds):Promise.resolve({data:[],error:null}),
   (posts||[]).length?supabase.from('social_comments').select('id,post_id,club_id,body,created_at').in('post_id',posts.map(p=>p.id)).order('created_at'):Promise.resolve({data:[],error:null}),
   (posts||[]).length?supabase.from('social_post_likes').select('post_id,club_id').in('post_id',posts.map(p=>p.id)):Promise.resolve({data:[],error:null}),
   clubIds.length?supabase.from('social_follows').select('follower_club_id,followed_club_id').eq('follower_club_id',ownClub.id).in('followed_club_id',clubIds):Promise.resolve({data:[],error:null})
