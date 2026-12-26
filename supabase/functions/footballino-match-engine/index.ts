@@ -8,7 +8,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 type Player = { id:string; full_name:string; shirt_number:number; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
 type Club = { id:string; name:string; is_ai_team:boolean; stadium_level:number; supporters:number };
-type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; player_number?:number; assist_player_id?:string; assist?:string; assist_number?:number; detail:string };
+type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; player_number?:number; assist_player_id?:string; assist?:string; assist_number?:number; positions?:Array<{team:"home"|"away";player_number:number;x:number;y:number}>; ball?:{x:number;y:number}; detail:string };
 function seeded(seed:number) { let x = seed >>> 0 || 0x9e3779b9; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 function poisson(lambda:number, rnd:()=>number) { const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=rnd()}while(p>limit&&k<8);return k-1; }
 function avg(xs:number[], fallback=50) { return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : fallback; }
@@ -74,6 +74,27 @@ async function runFixture(f:any) {
   if(rnd()<.035){const candidates=squad.filter(x=>x.role==="DEF");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(15+rnd()*70),type:"red",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"اخراج پس از خطای شدید"});}
  }
  events.sort((x,y)=>x.minute-y.minute);
+ // Server-authored 22-player tactical snapshots accompany each official event for 3D replay.
+ for(const ev of events){
+  const homeAttacking=ev.team==="home";
+  const ballX=ev.type==="goal"?(homeAttacking?970:30):ev.type==="shot"?(homeAttacking?850:150):ev.type==="save"?(homeAttacking?130:870):(homeAttacking?590:410);
+  const ballY=clamp(262+(rnd()-.5)*190,40,485);
+  ev.ball={x:ballX,y:ballY};
+  ev.positions=[];
+  for(const [side,squad] of [["home",h],["away",a]] as const){
+   for(const p of squad){
+    const isHome=side==="home";
+    const base=isHome?(p.role==="GK"?48:p.role==="DEF"?210:p.role==="MID"?430:700):(p.role==="GK"?952:p.role==="DEF"?790:p.role==="MID"?570:300);
+    const toward=ev.type==="goal"||ev.type==="shot"?(isHome?1:-1):0;
+    const actor=p.id===ev.player_id;
+    const x=clamp(base+(ballX-base)*(p.role==="GK"?.035:p.role==="DEF"?.12:.19)+toward*(actor?24:0),25,975);
+    const lane=((p.shirt_number-1)%11);
+    const baseY=42+lane*42;
+    const y=clamp(baseY+(ballY-baseY)*(actor?.24:.12)+(rnd()-.5)*10,20,505);
+    ev.positions.push({team:side,player_number:p.shirt_number,x:Math.round(x),y:Math.round(y)});
+   }
+  }
+ }
  const hShots=Math.max(hg,Math.floor(homeXg*4+rnd()*7)),aShots=Math.max(ag,Math.floor(awayXg*4+rnd()*7));
  const hTarget=Math.min(hShots,hg+Math.floor(rnd()*4)),aTarget=Math.min(aShots,ag+Math.floor(rnd()*4));
  const hSaves=Math.max(0,aTarget-ag),aSaves=Math.max(0,hTarget-hg);
