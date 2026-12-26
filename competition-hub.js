@@ -7,6 +7,7 @@ const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'د
 let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], myClub: null };
 let busy = false;
 let engineBusy = false;
+let lastEngineCheck = 0;
 const dispatchedFixtures=new Set();
 function startDueFixture(){
   const club=currentClub(); if(!club)return;
@@ -87,7 +88,8 @@ function clubName(id) { const club=state.clubs.find(c => c.id===id); return club
 function rows(data) { return Array.isArray(data) ? data : []; }
 
 async function processMatchEngine() {
-  if(engineBusy)return;
+  if(engineBusy||Date.now()-lastEngineCheck<30000)return;
+  lastEngineCheck=Date.now();
   const {data:authData}=await supabase.auth.getUser();
   if(!authData?.user)return;
   engineBusy=true;
