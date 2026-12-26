@@ -7,6 +7,17 @@
 - `window.FOOTBALLINO_3D_DIAGNOSTICS()` exposes renderer readiness, stadium state, tier, attendance, player count, rigged-player count, staff count and mocap status for browser QA.
 - Goal, shot, pass, tackle, save, yellow-card and red-card match events are mapped to 3D character motion hooks.
 
+
+## Follow-up verification — 2026-12-26
+
+- The formation screen now offers 4-3-3, 4-4-2 and 3-5-2 presets plus free placement. Presets update the same player coordinates and role data used by the match engine; changes remain marked unsaved until the existing server-backed save action succeeds.
+- The 3D WebGL canvas is non-interactive so touch/pointer events reach the underlying formation editor. The broadcast camera now cycles between live ball-follow, tactical wide and goal-focused views. Existing official-event replay capture remains tied to server result events.
+- The main club navigation now exposes direct links to transfer market and club management sections. The transfer market, wallet, training and medical actions remain wired through the existing server-backed economy module rather than being duplicated.
+- A rollback-only production database round-trip test used two existing active accounts: both resolved the same private room, the first account's message was visible to the second, and the second account's reply was visible to the first. The transaction was rolled back; no test room or message was retained. This verifies database RPC/RLS behavior, not a real-device WebSocket session.
+- Production league integrity snapshot: 31 active divisions/seasons with 10 active entries each (310 active entries), 1,395 scheduled fixtures, no missing club references, no self-fixtures, no duplicate fixtures, and no scheduled fixtures missing kickoff or participants. Three Footballino cron jobs are active. All scheduled kickoffs are future-dated; earliest is 2027-01-01 14:30 UTC, so there were no overdue fixtures at the time of this check.
+- Support has zero active or historical league entries in the checked production data.
+- GitHub Actions static checks, Chromium runtime tests and Android APK build are running for the updated UI and camera code. Do not treat the browser/device or APK checks as passed until their workflow conclusions are successful.
+
 ## Motion capture status
 
 The UE5 FBX runtime loader and normalized bone-name retargeter are wired into `match3d.js`. It loads the essential soccer clips sequentially to limit peak memory and can lazy-load other actions. The source path is `assets/3d/mocap/source/UE5/`.
