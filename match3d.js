@@ -177,7 +177,7 @@ if(wrap){
   const crowdBase=crowdMotion.map(mesh=>{const a=[];const dummy=new THREE.Object3D();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);a.push({x:dummy.position.x,y:dummy.position.y,z:dummy.position.z,sx:dummy.scale.x,sy:dummy.scale.y,sz:dummy.scale.z})}return a});let crowdFrame=0;let lastCrowdUpdate=0,crowdCheerUntil=0,crowdCheerIntensity=0;
   // Professional character pipeline: accepts licensed photoreal GLB assets and motion-capture clips.
   // Provide window.FOOTBALLINO_ASSETS = { playerHome:'/assets/player-home.glb', playerAway:'/assets/player-away.glb' }.
-  let disposed=false;
+  
   const gltfLoader=new GLTFLoader(),characterTemplates={0:null,1:null},characterMixers=new Map(),externalAnimationSources=new Map(),retargetedAnimationNames=new Set();
   // Static sideline staff models add visual context; live athletes continue using the rigged team GLBs below.
   const staffLoader=new GLTFLoader();staffLoader.setCrossOrigin('anonymous');
