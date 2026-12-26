@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12602e">
+<title>پروفایل باشگاه | فوتبالینو</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="profile.css">
+</head>
+<body class="profile-page auth-checking">
+<header class="profile-topbar"><a href="index.html" class="profile-brand">⚽ فوتبالینو <small>جامعه باشگاه‌ها</small></a><a href="index.html#social-hub" class="profile-back">بازگشت به جامعه ←</a></header>
+<main class="profile-shell">
+  <p id="profileStatus" class="profile-status" role="status">در حال بارگذاری پروفایل…</p>
+  <section id="clubProfile" class="club-profile" hidden>
+    <div class="profile-cover">
+      <div class="profile-crest-wrap"><div id="profileCrest" class="profile-crest">ف</div></div>
+      <div class="profile-title"><span class="profile-kicker">FOOTBALLINO CLUB PROFILE</span><h1 id="profileClubName">باشگاه</h1><p id="profileOwner"></p></div>
+      <div class="profile-actions"><a id="privateMessageLink" class="club-btn gold" hidden>✉ پیام خصوصی</a><label id="badgePickerLabel" class="club-btn blue" hidden>🖼 انتخاب لوگو از گالری<input id="badgePicker" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+    </div>
+    <div class="profile-stats">
+      <article><span>🏆</span><b id="leagueTitles">۰</b><small>قهرمانی لیگ</small></article>
+      <article><span>🥇</span><b id="cupTitles">۰</b><small>قهرمانی جام</small></article>
+      <article><span>⬆</span><b id="promotions">۰</b><small>صعود</small></article>
+      <article><span>⬇</span><b id="relegations">۰</b><small>سقوط</small></article>
+    </div>
+    <div class="profile-columns">
+      <section class="profile-panel"><div class="profile-panel-heading"><h2>درباره باشگاه</h2><span>⚽</span></div><p id="profileBio" class="profile-bio">هنوز توضیحی ثبت نشده است.</p><div class="profile-facts"><div><small>هواداران</small><b id="profileSupporters">۰</b></div><div><small>سطح ورزشگاه</small><b id="profileStadium">۱</b></div><div><small>تاریخ تأسیس</small><b id="profileFounded">—</b></div></div></section>
+      <section class="profile-panel"><div class="profile-panel-heading"><h2>افتخارات باشگاه</h2><span>🏅</span></div><div id="honorList" class="honor-list"><p>افتخاری ثبت نشده است.</p></div></section>
+    </div>
+    <p id="badgeStatus" class="profile-status" role="status"></p>
+  </section>
+</main>
+<script type="module" src="profile.js"></script><script type="module" src="auth-guard.js"></script>
+</body></html>
