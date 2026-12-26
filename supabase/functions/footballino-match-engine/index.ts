@@ -6,9 +6,9 @@ const admin = createClient(URL, SERVICE_KEY, { auth: { persistSession: false, au
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
-type Player = { id:string; full_name:string; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
+type Player = { id:string; full_name:string; shirt_number:number; role:string; overall:number; shooting:number; passing:number; defending:number; goalkeeping:number; stamina:number };
 type Club = { id:string; name:string; is_ai_team:boolean; stadium_level:number; supporters:number };
-type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; assist_player_id?:string; assist?:string; detail:string };
+type MatchEvent = { minute:number; type:string; team:"home"|"away"; player:string; player_id?:string; player_number?:number; assist_player_id?:string; assist?:string; assist_number?:number; detail:string };
 function seeded(seed:number) { let x = seed >>> 0 || 0x9e3779b9; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 function poisson(lambda:number, rnd:()=>number) { const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=rnd()}while(p>limit&&k<8);return k-1; }
 function avg(xs:number[], fallback=50) { return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : fallback; }
@@ -17,7 +17,7 @@ function choose<T>(xs:T[],rnd:()=>number):T { return xs[Math.floor(rnd()*xs.leng
 async function runFixture(f:any) {
  const [{data:clubs,error:clubErr},{data:players,error:playerErr},{data:tactics}] = await Promise.all([
   admin.from("clubs").select("id,name,is_ai_team,stadium_level,supporters").in("id",[f.home_club_id,f.away_club_id]),
-  admin.from("players").select("id,club_id,full_name,role,overall,shooting,passing,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
+  admin.from("players").select("id,club_id,full_name,shirt_number,role,overall,shooting,passing,defending,goalkeeping,stamina").in("club_id",[f.home_club_id,f.away_club_id]),
   admin.from("club_tactics").select("club_id,tactic").in("club_id",[f.home_club_id,f.away_club_id])
  ]);
  if(clubErr||playerErr) throw clubErr||playerErr;
@@ -48,13 +48,13 @@ async function runFixture(f:any) {
    const scorer=choose(scorers.length?scorers:squad,rnd);
    const assists=squad.filter(p=>p.id!==scorer.id&&(p.role==="MID"||p.role==="ATT"));
    const assist=assists.length&&rnd()>.22?choose(assists,rnd):null;
-   events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,player_id:scorer.id,assist_player_id:assist?.id,assist:assist?.full_name,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
+   events.push({minute:Math.floor(2+rnd()*87),type:"goal",team,player:scorer.full_name,player_id:scorer.id,player_number:scorer.shirt_number,assist_player_id:assist?.id,assist:assist?.full_name,assist_number:assist?.shirt_number,detail:assist?"گل با پاس "+assist.full_name:"گل پس از خلق موقعیت"});
   }
  };
  goalEvents(hg,"home",h);goalEvents(ag,"away",a);
  for(const [team,squad] of [["home",h],["away",a]] as const){
-  if(rnd()<.48){const candidates=squad.filter(x=>x.role==="DEF"||x.role==="MID");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(8+rnd()*78),type:"yellow",team,player:p.full_name,detail:"کارت زرد به دلیل خطای تاکتیکی"});}
-  if(rnd()<.035){const candidates=squad.filter(x=>x.role==="DEF");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(15+rnd()*70),type:"red",team,player:p.full_name,detail:"اخراج پس از خطای شدید"});}
+  if(rnd()<.48){const candidates=squad.filter(x=>x.role==="DEF"||x.role==="MID");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(8+rnd()*78),type:"yellow",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"کارت زرد به دلیل خطای تاکتیکی"});}
+  if(rnd()<.035){const candidates=squad.filter(x=>x.role==="DEF");const p=choose(candidates.length?candidates:squad,rnd);events.push({minute:Math.floor(15+rnd()*70),type:"red",team,player:p.full_name,player_id:p.id,player_number:p.shirt_number,detail:"اخراج پس از خطای شدید"});}
  }
  events.sort((x,y)=>x.minute-y.minute);
  const hShots=Math.max(hg,Math.floor(homeXg*4+rnd()*7)),aShots=Math.max(ag,Math.floor(awayXg*4+rnd()*7));
