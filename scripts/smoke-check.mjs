@@ -81,6 +81,8 @@ assert((match3d.match(/procedural:true/g)||[]).length===2,'Two distinct custom s
 assert(match3d.includes('createFootballinoClassicOvalVenue'),'Oval procedural stadium missing');
 assert(match3d.includes('createFootballinoEliteVenue'),'Elite procedural stadium missing');
 assert(html.includes('id="stadiumTier"'), 'Nine-tier stadium selector missing');
+assert(html.includes('id="marketSearch"') && html.includes('id="marketRole"') && html.includes('id="marketMinOverall"') && html.includes('id="marketMaxPrice"') && html.includes('id="marketSort"'), 'Transfer market filters missing');
+assert(cloudGame.includes('marketSearch') && cloudGame.includes('price_asc') && cloudGame.includes('overall_desc'), 'Transfer market filter and sorting logic missing');
 assert(html.includes('id="buyStadiumBtn"'), 'Stadium purchase button missing');
 assert(html.includes('id="stadiumCurrency"'), 'Stadium coin/diamond selector missing');
 assert(html.includes('src="economy.js"'), 'Economy module must load before match logic');
