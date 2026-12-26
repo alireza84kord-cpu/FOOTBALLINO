@@ -77,7 +77,7 @@ linear-gradient(0deg,#247a42 0 2px,transparent 2px 100%)}
 
 /* Footballino premium interaction system */
 :root{--fn-gold:#f4cd63;--fn-gold-deep:#a97919;--fn-green:#1c6a43;--fn-ink:#071a14;--fn-glass:rgba(9,35,25,.82)}
-button,a,.club-btn,.match-page-link,.cl uby-home-primary{ -webkit-tap-highlight-color:transparent }
+button,a,.club-btn,.match-page-link,.cluby-home-primary{ -webkit-tap-highlight-color:transparent }
 button:not(:disabled),.club-btn,.match-page-link,.cluby-home-primary,.cluby-home-secondary,.cluby-home-shortcut{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease}
 button:not(:disabled):hover,.club-btn:hover,.match-page-link:hover,.cluby-home-primary:hover,.cluby-home-secondary:hover{filter:brightness(1.09);transform:translateY(-2px)}
 button:focus-visible,a:focus-visible{outline:2px solid #ffe18a;outline-offset:3px}
