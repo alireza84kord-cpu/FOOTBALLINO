@@ -34,6 +34,9 @@ jobs:
           node --check --input-type=module < supabase-client.js
           node --check --input-type=module < match3d.js
           node --check --input-type=module < messages.js
+          node --check --input-type=module < social.js
+          node --check --input-type=module < public-chat.js
+          node --check --input-type=module < match-report.js
           node --check --input-type=module < formation-save.js
           node --check substitution-ui.js
           node --check scripts/smoke-check.mjs
