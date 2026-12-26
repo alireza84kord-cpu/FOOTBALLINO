@@ -10,6 +10,37 @@ if(await ensureAdmin()){
  let campaigns=[],divisions=[],seasons=[],fixtures=[],cups=[],cupFixtures=[],clubNames={},adminUsers=[],moderators=[],moderatorPermissions=[],selectedAdminUser=null,adminPlayers=[];
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const fillSelect=(node,items,label,value,empty='— انتخاب کنید —')=>{node.replaceChildren();node.add(new Option(empty,''));items.forEach(x=>node.add(new Option(label(x),value(x))))};
+ async function loadOverview(){
+  const {data,error}=await supabase.rpc('footballino_admin_overview');
+  if(error)throw error;
+  const metrics=data?.metrics||{},box=$('adminOverviewMetrics'),audit=$('adminAuditList');
+  const items=[
+   ['accounts_total','کل حساب‌ها','پروفایل ثبت‌شده'],
+   ['accounts_active','حساب فعال','وضعیت فعال'],
+   ['accounts_blocked','حساب مسدود','وضعیت مسدود'],
+   ['clubs_active','باشگاه فعال','قابل حضور در بازی'],
+   ['clubs_ai','تیم هوش مصنوعی','باشگاه‌های خودکار فعال'],
+   ['leagues_running','فصل لیگ در جریان','فصل فعال'],
+   ['cups_running','جام در جریان','مسابقه حذفی'],
+   ['match_reports_pending','گزارش مسابقه','در انتظار بررسی'],
+   ['user_reports_pending','گزارش کاربر','در انتظار بررسی'],
+   ['support_cases_open','درخواست پشتیبانی','باز یا در حال رسیدگی'],
+   ['alliance_requests_pending','درخواست اتحاد','در انتظار تأیید']
+  ];
+  box.replaceChildren();
+  items.forEach(([key,label,sub])=>{const card=el('div','admin-overview-card');card.append(el('strong','',fmt(metrics[key]||0)),el('span','',label),el('small','',sub));box.append(card)});
+  audit.replaceChildren();
+  const labels={wallet_update:'تغییر موجودی',user_banned:'مسدودسازی کاربر',user_unbanned:'رفع مسدودی',password_reset:'بازنشانی رمز',profile_update:'ویرایش پروفایل',club_update:'ویرایش باشگاه',sessions_revoked:'ابطال نشست‌ها',club_player_update:'ویرایش بازیکن',player_create:'ساخت بازیکن',player_delete:'حذف بازیکن',ai_team_created:'ساخت تیم هوش مصنوعی',ai_team_archived:'بایگانی تیم هوش مصنوعی',group_moderator_change:'تغییر ناظر',initial_balance_update:'تغییر موجودی اولیه'};
+  (data?.recent_audit||[]).forEach(item=>{
+   const row=el('div','console-list-row admin-audit-row');
+   const left=el('div');left.append(el('b','',labels[item.action]||item.action),el('small','',new Date(item.created_at).toLocaleString('fa-IR')));
+   const right=el('div','admin-audit-details',JSON.stringify(item.details||{}));
+   row.append(left,right);audit.append(row);
+  });
+  if(!audit.children.length)audit.append(el('p','muted','هنوز رویداد مدیریتی ثبت نشده است.'));
+ }
+ $('refreshAdminOverview').addEventListener('click',()=>loadOverview().catch(e=>fail('adminOverviewMetrics',e)));
+
  async function loadPrices(){
   const {data,error}=await supabase.from('game_feature_prices').select('*').order('title');if(error)throw error;
   const body=$('featurePriceRows');body.replaceChildren();
@@ -166,5 +197,5 @@ if(await ensureAdmin()){
  $('moderatorGroup').addEventListener('change',()=>{renderModerators();syncModeratorForm()});$('reloadMatchReports')?.addEventListener('click',()=>loadMatchReports().catch(e=>fail('matchReportList',e)));$('moderatorUser').addEventListener('change',syncModeratorForm);
  async function setModerator(enabled){const userId=$('moderatorUser').value;if(!userId)return status('moderatorStatus','ابتدا کاربر را انتخاب کنید.');try{const {error}=await supabase.rpc('footballino_admin_set_moderator_permissions',{p_user_id:userId,p_scope:$('moderatorGroup').value,p_can_mute:$('modCanMute').checked,p_can_delete_messages:$('modCanDelete').checked,p_can_warn:$('modCanWarn').checked,p_can_review_matches:$('modCanReview').checked,p_enabled:enabled});if(error)throw error;await loadAdminUsers(false);status('moderatorStatus',enabled?'ناظر با سطح دسترسی انتخاب‌شده ذخیره شد.':'دسترسی این حوزه لغو شد.')}catch(e){fail('moderatorStatus',e)}}
  $('assignModerator').addEventListener('click',()=>setModerator(true));$('removeModerator').addEventListener('click',()=>setModerator(false));
- try{await Promise.all([loadPrices(),loadCampaigns(),loadLeague(),loadCups(),loadAdminUsers(false),loadMatchReports()]);resetCampaign()}catch(e){console.error(e);alert('بارگذاری پنل مدیریت کامل نشد: '+(e.message||e))}
+ try{await Promise.all([loadOverview(),loadPrices(),loadCampaigns(),loadLeague(),loadCups(),loadAdminUsers(false),loadMatchReports()]);resetCampaign()}catch(e){console.error(e);alert('بارگذاری پنل مدیریت کامل نشد: '+(e.message||e))}
 }
