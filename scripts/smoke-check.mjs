@@ -42,9 +42,10 @@ assert(matchScript >= 0 && threeScript >= 0 && matchScript < threeScript,
   '2D match engine must load before the 3D module');
 
 assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
-assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(match.includes("footballino:scheduled-match-start"), 'Matches must start only from the official fixture scheduler');
 assert(match.includes('let gameDt=dt*speed*.3;'), 'A full 90-minute match must run for five real-time minutes at normal speed');
-assert(match.includes("$('pauseBtn').textContent='▶ ادامه'"), 'Paused matches must be resumable without exposing manual kickoff');
+assert(!html.includes('id="pauseBtn"'), 'System matches must not expose a pause control');
+assert(!html.includes('data-speed='), 'Match speed must remain fixed at normal speed');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
 assert(match.includes("$('startBtn').disabled=true;$('startBtn').textContent='مسابقه پایان یافت'"), 'Completed match must not expose a manual restart button');
 assert(match3d.includes('const eventMotionActive=(p.id===eventPlayer||eventType===\'goal\'&&p.team===eventTeam)&&t<eventUntil'), 'Football action must take priority over locomotion to avoid animation flicker');
@@ -63,13 +64,14 @@ assert(glbJson(playerAwayGlb).animations?.length>=10,'Away player GLB should con
 assert.equal(freeMotionGlbs.length,8,'Eight CC0 locomotion and recovery clips must be bundled');
 freeMotionGlbs.forEach(glbJson);
 assert(freeMotionGlbs.every(buffer=>glbJson(buffer).animations?.[0]?.channels?.length>=50),'CC0 humanoid clips must retain their source bone animation channels');
-assert(match3d.includes('function retargetExternalClip(sourceClip,model,name)'), 'External humanoid animation retargeter missing');
+assert(match3d.includes('cloneSkeleton(template.scene)'), 'Skinned player models must use SkeletonUtils.clone to preserve skeleton bindings');
+ assert(match3d.includes('function retargetExternalClip(sourceClip,model,name)'), 'External humanoid animation retargeter missing');
 assert(match3d.includes('function loadExternalMotionPack()'), 'External free animation loader missing');
 assert(match3d.includes('externalAnimationSources.forEach'), 'Imported clips must be attached to each player rig');
 assert(match3d.includes('assets/3d/animations/kinemiq-cc0/Run_jog_forwards.glb'), 'Free jogging clip is not wired into the match runtime');
 assert(match3d.includes('eventMotionActive'), 'Event animations must take priority over locomotion');
 assert(match3d.includes('cheeringFanInstances') && match3d.includes('THREE.DynamicDrawUsage') && match3d.includes('cheer=Math.max(0,Math.sin(t*3.1+fan.phase))'), 'Downloaded static supporter model must receive procedural cheering motion');
-assert(match.includes('let kickoffCountdown=5;const kickoffTimer=setInterval('), 'Automatic five-second kickoff countdown missing');
+assert(match.includes("footballino:scheduled-match-start"), 'Scheduled kickoff event missing');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
 assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
 
