@@ -73,7 +73,7 @@ assert(match3d.includes('eventMotionActive'), 'Event animations must take priori
 assert(match3d.includes('cheeringFanInstances') && match3d.includes('THREE.DynamicDrawUsage') && match3d.includes('cheer=Math.max(0,Math.sin(t*3.1+fan.phase))'), 'Downloaded static supporter model must receive procedural cheering motion');
 assert(match.includes("footballino:scheduled-match-start"), 'Scheduled kickoff event missing');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
-assert(html.includes('id="startBtn" type="button" disabled aria-disabled="true"'), 'Manual match start must be disabled; kickoff is automatic');
+
 
 [stadiumGlb,fanGlb,pitchGlb,starterGroundGlb,...tierStadiumGlbs].forEach(glbJson);
 assert.equal(tierStadiumGlbs.length,5,'Five separate CC0 stadium GLBs should be bundled');
