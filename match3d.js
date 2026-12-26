@@ -378,10 +378,16 @@ if(wrap){
         if(ev.type==='goal')triggerFootballAction(actor,'celebrat',.58);
         else if(ev.type==='yellow')triggerFootballAction(actor,'yellowcard',.58);
         else if(ev.type==='red')triggerFootballAction(actor,'redcard',.58);
+        else if(ev.type==='pass')triggerFootballAction(actor,'pass',.55);
+        else if(ev.type==='shot')triggerFootballAction(actor,'shoot',.62);
+        else if(ev.type==='save')triggerFootballAction(actor,'dive',.62);
+        else if(ev.type==='tackle')triggerFootballAction(actor,'tackle',.58);
+      }
+      if(ev.type==='shot'||ev.type==='save'||ev.type==='goal'){
+        const x=ev.type==='save'?(team===0?-18.5:18.5):(team===0?18.5:-18.5),z=((Number(ev.minute)||0)%7-3)*.52;
+        ball.position.set(x,ev.type==='shot'?1.05:.28,z);ballLastTarget.copy(ball.position);
       }
       if(ev.type==='goal'){
-        const x=team===0?18.8:-18.8,z=((Number(ev.minute)||0)%7-3)*.52;
-        ball.position.set(x,.28,z);ballLastTarget.copy(ball.position);
         crowdCheerUntil=t+4.2;crowdCheerIntensity=1;launchGoalConfetti(team);
         goalNets.forEach(n=>{n.userData.pulseUntil=t+1.1});
         if(ev.assist_number){const assister=players3d.find(p=>p.userData.team===team&&p.userData.jerseyNumber===Number(ev.assist_number));if(assister)triggerFootballAction(assister,'pass',.52);}
