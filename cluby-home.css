@@ -1,0 +1,20 @@
+.cluby-home-dashboard{display:grid;gap:12px;margin:0 0 18px}
+.cluby-home-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:180px;padding:22px 24px;border:1px solid #d5b44e99;border-radius:17px;background:radial-gradient(ellipse at 82% 15%,#f3d45a38,transparent 32%),linear-gradient(115deg,#082d1c,#176436 58%,#0a321f);box-shadow:0 15px 34px #001c0b77}
+.cluby-home-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 32px,#ffffff0a 33px 34px)}
+.cluby-home-hero-copy{position:relative;z-index:2;max-width:620px}
+.cluby-home-kicker{font-size:9px;letter-spacing:2px;color:#ffdc62;font-weight:900}
+.cluby-home-hero h2{margin:8px 0 6px;font-size:clamp(20px,3vw,29px);color:#fff7d9}
+.cluby-home-hero p{margin:0;color:#d0e5d3;font-size:12px;line-height:1.9}
+.cluby-home-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.cluby-home-primary,.cluby-home-secondary{display:inline-flex;align-items:center;gap:12px;min-height:39px;padding:8px 15px;border-radius:10px;text-decoration:none;font-size:11px;font-weight:900}
+.cluby-home-primary{background:linear-gradient(180deg,#ffe05a,#e8aa00);color:#1b2c19;box-shadow:0 4px 0 #9c7000}
+.cluby-home-secondary{border:1px solid #e8cf77a8;background:#082d20aa;color:#fff0b0}
+.cluby-home-emblem{position:absolute;left:8%;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:120px;height:120px;border:1px solid #f4d56d66;border-radius:32px;background:linear-gradient(145deg,#ffffff22,#ffffff08);box-shadow:0 15px 32px #0006,inset 0 1px #ffffff66;font-size:64px;opacity:.9}
+.cluby-home-ground{position:absolute;left:-30px;bottom:-84px;width:280px;height:150px;border:2px solid #bce7c344;border-radius:50%;box-shadow:0 0 0 15px #bce7c311,0 0 0 32px #bce7c30a;transform:rotate(-12deg)}
+.cluby-home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.cluby-home-shortcut{display:grid;gap:5px;min-width:0;padding:13px;border:1px solid #6da67b88;border-radius:13px;background:linear-gradient(145deg,#12452c,#082c1e);text-decoration:none;box-shadow:0 8px 22px #001b0d55;transition:.18s}
+.cluby-home-shortcut:hover{transform:translateY(-3px);border-color:#f0ca4e;box-shadow:0 12px 25px #001b0d88}
+.cluby-home-shortcut>span{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#ffdf55,#d99b00);color:#1c2a19;font-size:19px}
+.cluby-home-shortcut b{font-size:12px;color:#fff0b7}
+.cluby-home-shortcut small{font-size:9px;line-height:1.6;color:#b8d2bf}
+@media(max-width:600px){.cluby-home-hero{min-height:160px;padding:16px}.cluby-home-emblem{left:-15px;width:92px;height:92px;font-size:47px;opacity:.45}.cluby-home-hero-copy{max-width:88%}.cluby-home-hero h2{font-size:19px}.cluby-home-hero p{font-size:10px}.cluby-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cluby-home-shortcut{padding:10px}.cluby-home-shortcut b{font-size:11px}}
