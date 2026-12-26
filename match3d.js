@@ -202,12 +202,13 @@ if(wrap){
   ];
   function retargetExternalClip(sourceClip,model,name){
     const boneNames=new Map();model.traverse(node=>{if(node.isBone)boneNames.set(node.name.toLowerCase(),node.name);});
-    const normalizeBone=name=>String(name||'').split('/').pop().split(':').pop().split('.').pop().replace(/^(armature|root)/i,'').replace(/^mixamorig/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    const normalizeBone=name=>String(name||'').split('/').pop().split(':').pop().split('.').pop().replace(/^mixamorig/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    const ue5BoneAliases={root:'hips',pelvis:'hips',spine01:'spine',spine02:'spine1',spine03:'spine2',neck01:'neck',claviclel:'leftshoulder',clavicler:'rightshoulder',upperarml:'leftarm',upperarmr:'rightarm',lowerarml:'leftforearm',lowerarmr:'rightforearm',handl:'lefthand',handr:'righthand',thighl:'leftupleg',thighr:'rightupleg',calfl:'leftleg',calfr:'rightleg',footl:'leftfoot',footr:'rightfoot',balll:'lefttoe',ballr:'righttoe'};
     const targetBones=new Map();model.traverse(node=>{if(node.isBone){const key=normalizeBone(node.name);if(key&&!targetBones.has(key))targetBones.set(key,node.name)}});
     const tracks=[];
     for(const track of sourceClip.tracks){
       const match=track.name.match(/^(.+?)\.(quaternion|position|scale)$/);if(!match||match[2]!=='quaternion')continue;
-      const sourceBone=match[1].split('/').pop(),targetBone=boneNames.get(sourceBone.toLowerCase())||targetBones.get(normalizeBone(sourceBone));if(!targetBone)continue;
+      const sourceBone=match[1].split('/').pop(),sourceKey=normalizeBone(sourceBone),targetKey=ue5BoneAliases[sourceKey]||sourceKey,targetBone=boneNames.get(sourceBone.toLowerCase())||targetBones.get(sourceKey)||targetBones.get(targetKey);if(!targetBone)continue;
       const mapped=track.clone();mapped.name=targetBone+'.quaternion';tracks.push(mapped);
     }
     if(!tracks.length)return null;
@@ -247,10 +248,13 @@ if(wrap){
     }catch(error){mocapFailed.add(file.name);console.warn('Footballino mocap clip unavailable:',file.path,error);window.FOOTBALLINO_MOCAP_STATUS={loaded:mocapSources.size,failed:[...mocapFailed],total:mocapFiles.length,ready:false};}
     finally{mocapLoading.delete(file.name)}
   }
-  function loadEssentialMocap(){
-    window.FOOTBALLINO_MOCAP_STATUS={loaded:0,failed:[],total:mocapFiles.length,ready:false,pendingAssets:!window.FOOTBALLINO_MOCAP_ASSETS_READY};
-    if(!window.FOOTBALLINO_MOCAP_ASSETS_READY)return;
-    (async()=>{for(const file of mocapFiles){if(disposed)break;if(essentialMocap.has(file.name))await loadMocapClip(file)}})();
+  async function loadEssentialMocap(){
+    const marker=await fetch(mocapBase+'READY.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const assetsReady=window.FOOTBALLINO_MOCAP_ASSETS_READY===true||Number(marker?.clip_count)===mocapFiles.length;
+    window.FOOTBALLINO_MOCAP_ASSETS_READY=assetsReady;
+    window.FOOTBALLINO_MOCAP_STATUS={loaded:mocapSources.size,failed:[...mocapFailed],total:mocapFiles.length,ready:false,pendingAssets:!assetsReady};
+    if(!assetsReady)return;
+    for(const file of mocapFiles){if(disposed)break;if(essentialMocap.has(file.name))await loadMocapClip(file);}
   }
   function updateAnimationPackStatus(){const loaded=externalAnimationSources.size,retargeted=retargetedAnimationNames.size;window.FOOTBALLINO_ANIMATION_PACK_STATUS={loaded,retargeted,total:externalMotionFiles.length,ready:loaded===externalMotionFiles.length&&retargetedAnimationNames.size>=externalMotionFiles.length};window.FOOTBALLINO_MOCAP_STATUS=window.FOOTBALLINO_MOCAP_STATUS||{loaded:mocapSources.size,failed:[...mocapFailed],total:mocapFiles.length,ready:false};}
   function loadExternalMotionPack(){
@@ -266,6 +270,14 @@ if(wrap){
   if(characterAssetUrls.playerAway)loadCharacterTemplate(1,characterAssetUrls.playerAway);
   loadExternalMotionPack();
   loadEssentialMocap();
+  const mocapAliases={
+    dribble:['mocap_dribble_01','mocap_dribble_02','mocap_dribble_03'],
+    pass:['mocap_side_foot_kick'],shoot:['mocap_power_kick','mocap_side_foot_kick'],kick:['mocap_power_kick','mocap_side_foot_kick'],
+    tackle:['mocap_defending_01','mocap_defending_02'],dive:['mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03'],
+    celebrat:['mocap_goal_celebration_01','mocap_goal_celebration_02','mocap_goal_celebration_03'],
+    throwin:['mocap_throw_in'],penalty:['mocap_penalty_kick_01','mocap_penalty_kick_02'],
+    card:['mocap_yellow_card','mocap_red_card']
+  };
   function playCharacterMotion(group,kind){const rig=characterMixers.get(group);if(!rig)return false;const aliases={idle:['idle_relaxed','idle','stand','breath'],run:['run_jog_forwards','run','jog','walk','locomotion'],walk:['walk_forwards','walk','locomotion'],sprint:['run_sprint','sprint','run','jog'],getup:['move_get_up_from_the_ground','get up','stand'],jump:['jump_take_off','jump_in_the_air','jump'],dribble:['dribble_01','dribble_02','dribble_03','dribble','ball control','control'],pass:['side_foot_kick','power_kick','pass','short pass','kick'],shoot:['power_kick','side_foot_kick','shoot','shot','strike','kick'],kick:['power_kick','side_foot_kick','kick','shoot','shot','pass'],tackle:['defending_01','defending_02','tackle','slide'],dive:['goalkeeper_save_01','goalkeeper_save_02','goalkeeper_save_03','dive','save','goalkeeper'],celebrat:['goal_celebration_01','goal_celebration_02','goal_celebration_03','celebrat','cheer','victory','goal'],throwin:['throw_in'],penalty:['penalty_01','penalty_02'],card:['yellow_card','red_card']};const mocapAliases={dribble:['mocap_dribble_01','mocap_dribble_02','mocap_dribble_03'],shoot:['mocap_power_kick','mocap_side_foot_kick','mocap_penalty_kick_01'],shot:['mocap_power_kick','mocap_side_foot_kick','mocap_penalty_kick_01'],pass:['mocap_side_foot_kick'],kick:['mocap_power_kick','mocap_side_foot_kick'],dive:['mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03'],save:['mocap_goalkeeper_save_01','mocap_goalkeeper_save_02','mocap_goalkeeper_save_03'],tackle:['mocap_defending_01','mocap_defending_02'],defend:['mocap_defending_01','mocap_defending_02'],celebrat:['mocap_goal_celebration_01','mocap_goal_celebration_02','mocap_goal_celebration_03'],yellowcard:['mocap_yellow_card'],redcard:['mocap_red_card']};
     const wanted=[...(mocapAliases[kind]||[]),...(aliases[kind]||[kind])],keys=Object.keys(rig.actions),match=wanted.map(w=>keys.find(k=>k.toLowerCase()===w||k.toLowerCase().includes(w))).find(Boolean);
     if(!match){const lazy=mocapFiles.find(f=>(mocapAliases[kind]||[]).includes(f.name));if(lazy)loadMocapClip(lazy);}if(!match)return false;const action=rig.actions[match],looping=['idle','run','walk','dribble'].includes(kind);if(rig.active!==action||rig.activeKind!==kind){if(rig.active)rig.active.fadeOut(.12);action.reset();action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce,looping?Infinity:1);action.clampWhenFinished=!looping;action.fadeIn(.12).play();rig.active=action;rig.activeKind=kind;}rig.lastActionAt=performance.now();return true;}
