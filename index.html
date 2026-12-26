@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="social.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
-<body class="auth-checking">
+<body class="auth-checking"><script>const footballinoView=new URLSearchParams(location.search).get("view");if(["match","formation"].includes(footballinoView))document.body.classList.add("view-"+footballinoView);</script>
   <script type="module" src="auth-guard.js"></script>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مدیریت حرفه‌ای باشگاه</small></span></a>
@@ -37,7 +37,7 @@
           <div class="team"><div class="team-badge away">UT</div><b>یونایتد</b><small>میهمان</small></div>
         </div>
         <div class="pitch-wrap pitch-3d"><canvas id="pitch" aria-label="نمای زنده مسابقه فوتبال"></canvas><div class="pitch-overlay" id="pitchMessage">بازیکنان را روی زمین بکش و آزادانه در هر نقطه قرار بده</div><div class="camera-tools"><button id="zoomOut3d" type="button" aria-label="عقب بردن دوربین">−</button><button id="zoomIn3d" type="button" aria-label="نزدیک کردن دوربین">+</button><button id="replayGoal3d" type="button" disabled>▶ بازپخش گل</button><button id="reportMatchIssue" type="button">گزارش مشکل مسابقه</button></div><div class="replay-label" id="replayLabel">بازپخش آهسته</div></div>
-        <div class="match-controls system-match-controls"><span class="system-match-badge">● مسابقه سیستمی</span><p id="scheduledMatchStatus" role="status">در انتظار برنامه رسمی مسابقات؛ زمان و سرعت بازی توسط سیستم تعیین می‌شود.</p></div>
+        <div class="match-controls system-match-controls"><span class="system-match-badge">● مسابقه سیستمی</span><p id="scheduledMatchStatus" role="status">در انتظار برنامه رسمی مسابقات؛ زمان و سرعت بازی توسط سیستم تعیین می‌شود.</p><a class="match-page-link" href="match-center.html">تماشای مسابقه در صفحه اختصاصی ↗</a><a class="match-page-link" href="formation.html">ویرایش چینش تیم</a><button type="button" class="match-page-link" id="saveFormationButton">ذخیره ترکیب</button></div>
       </section>
       <section class="panel squad-panel" id="squad"><div class="panel-title"><div><h2>فهرست بازیکنان و پست تخصصی</h2><p>آرایش کاملاً آزاد است؛ بازیکنان را روی زمین بکش. هر بازیکن خارج از منطقه پست تخصصی خودش با دقیقاً ۵۰٪ قدرت بازی می‌کند.</p></div><span class="panel-icon">♟</span></div><div class="squad-grid" id="squadList"></div><p class="hint">برای چیدمان آزاد، بازیکنان را مستقیماً روی زمین لمس کن و بکش. جای بازیکنان ذخیره می‌شود؛ انتخاب پست تخصصی از این فهرست انجام می‌شود.</p></section>
       <section class="visual-hub" id="club-world">
@@ -98,7 +98,7 @@
   <script type="module" src="competition-hub.js"></script>
   <script type="module" src="social.js"></script>
   <script type="module" src="public-chat.js"></script>
-  <script type="module" src="match-report.js"></script>
+  <script type="module" src="match-report.js"></script>\n  <script type="module" src="formation-save.js"></script>
   <nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
     <button type="button" data-bottom-nav="club"><span>🏟️</span><small>کلاب من</small></button>
     <button type="button" data-bottom-nav="league"><span>◉</span><small>لیگ</small></button>
