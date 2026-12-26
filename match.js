@@ -144,7 +144,26 @@ window.addEventListener('footballino:official-match-result',event=>{
 });
 const tacticText={balanced:'تعادل بین خطوط تیم حفظ می‌شود.',attack:'خط دفاع و هافبک‌ها جلوتر می‌آیند.',defend:'تیم عقب‌تر می‌نشیند و فضاها را می‌بندد.',press:'بازیکنان برای تصاحب سریع توپ جلو می‌کشند.'};
 document.querySelectorAll('[data-tactic]').forEach(b=>b.addEventListener('click',()=>{tactic=b.dataset.tactic;document.querySelectorAll('[data-tactic]').forEach(x=>x.classList.toggle('selected',x===b));$('tacticHint').textContent=tacticText[tactic];log('تاکتیک',tacticText[tactic])}));
-resetPlayers();giveBall(players[6]);renderSquad();window.FOOTBALLINO_FORMATION_API={get:formationData,apply:applyFormationData,markSaved(){saveFormation();formationDirty=false},isDirty(){return formationDirty}};window.FOOTBALLINO_MATCH_API={substitute:manualSubstitute,availableSubs,changeTactic(value){if(!['balanced','attack','defend','press'].includes(value))throw new Error('تاکتیک نامعتبر است.');tactic=value;document.querySelectorAll('[data-tactic]').forEach(b=>b.classList.toggle('selected',b.dataset.tactic===value));$('tacticHint').textContent=tacticText[value];log('تاکتیک',tacticText[value]);return true},getState(){return{running,elapsed,homeScore,awayScore,stats}}};
+resetPlayers();giveBall(players[6]);renderSquad();function applyFormationPreset(key){
+ const layouts={
+  '433':[[95,262],[245,70],[245,205],[245,320],[245,455],[445,115],[445,262],[445,410],[675,105],[675,262],[675,420]],
+  '442':[[95,262],[245,70],[245,205],[245,320],[245,455],[445,70],[445,195],[445,330],[445,455],[675,195],[675,330]],
+  '352':[[95,262],[270,105],[270,262],[270,420],[455,55],[455,160],[455,262],[455,365],[455,470],[680,195],[680,330]]
+ };
+ if(key==='free'){if($('formationPresetStatus'))$('formationPresetStatus').textContent='حالت آزاد فعال است؛ بازیکنان را روی زمین جابه‌جا کن.';return true}
+ const points=layouts[key];if(!points)return false;
+ players.filter(p=>p.team===0).forEach((p,i)=>{const point=points[i];p.x=p.homeX=point[0];p.y=p.homeY=point[1]});
+ const roleMap={'433':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT'],'442':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','ATT','ATT'],'352':['GK','DEF','DEF','DEF','MID','MID','MID','MID','MID','ATT','ATT']};
+ players.filter(p=>p.team===0).forEach((p,i)=>p.role=roleMap[key][i]);
+ savedRoles=players.filter(p=>p.team===0).map(p=>p.role);
+ try{localStorage.setItem('footballino-home-roles-v1',JSON.stringify(savedRoles))}catch(e){}
+ formationDirty=true;refreshSquadPower();publishAnalysis();renderSquad();draw();
+ document.querySelectorAll('[data-formation-preset]').forEach(b=>b.classList.toggle('selected',b.dataset.formationPreset===key));
+ if($('formationPresetStatus'))$('formationPresetStatus').textContent='آرایش '+({'433':'۴-۳-۳','442':'۴-۴-۲','352':'۳-۵-۲'}[key])+' اعمال شد؛ برای ثبت نهایی «ذخیره ترکیب» را بزن.';
+ return true;
+}
+window.FOOTBALLINO_FORMATION_API={get:formationData,apply:applyFormationData,applyPreset:applyFormationPreset,markSaved(){saveFormation();formationDirty=false},isDirty(){return formationDirty}};
+document.querySelectorAll('[data-formation-preset]').forEach(b=>b.addEventListener('click',()=>applyFormationPreset(b.dataset.formationPreset)));window.FOOTBALLINO_MATCH_API={substitute:manualSubstitute,availableSubs,changeTactic(value){if(!['balanced','attack','defend','press'].includes(value))throw new Error('تاکتیک نامعتبر است.');tactic=value;document.querySelectorAll('[data-tactic]').forEach(b=>b.classList.toggle('selected',b.dataset.tactic===value));$('tacticHint').textContent=tacticText[value];log('تاکتیک',tacticText[value]);return true},getState(){return{running,elapsed,homeScore,awayScore,stats}}};
 let dragging=null;
 function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 canvas.addEventListener('pointerdown',e=>{if(running)return;const q=canvasPoint(e),rect=canvas.getBoundingClientRect(),hitRadius=Math.max(28,36*W/Math.max(1,rect.width));const p=players.filter(x=>x.team===0&&!x.red).sort((a,b)=>Math.hypot(a.homeX-q.x,a.homeY-q.y)-Math.hypot(b.homeX-q.x,b.homeY-q.y))[0];if(p&&Math.hypot(p.homeX-q.x,p.homeY-q.y)<hitRadius){dragging=p;try{canvas.setPointerCapture(e.pointerId)}catch{}e.preventDefault();$('pitchMessage').textContent='بازیکن را آزادانه جابه‌جا کن؛ برای ثبت، انگشت را بردار.'}});
