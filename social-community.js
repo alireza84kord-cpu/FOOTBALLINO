@@ -31,7 +31,7 @@ async function start() {
   $('socialCommunitySearch')?.addEventListener('input', () => {
     clearTimeout(searchTimer);
     const query = $('socialCommunitySearch').value.trim();
-    searchTimer = setTimeout(() => searchClubs(query).catch(e => setStatus('socialStatus', e.message, true)), 260);
+    searchTimer = setTimeout(() => searchClubs(query).catch(e => { const root=$('socialSearchResults'); if(root) root.replaceChildren(node('p','muted',e.message||'جست‌وجو ناموفق بود.')); }), 260);
   });
   $('newspaperForm')?.addEventListener('submit', publishNewspaper);
   $('newspaperRefresh')?.addEventListener('click', () => loadNewspapers().catch(e => setStatus('newspaperStatus', e.message, true)));
@@ -181,6 +181,7 @@ async function loadNewspapers(profileUsername = null) {
 }
 
 start().catch(error => {
-  setStatus('socialStatus', error.message || 'بارگذاری امکانات اجتماعی ناموفق بود.', true);
+  const root=$('socialSearchResults');
+  if(root) root.replaceChildren(node('p','muted',error.message||'بارگذاری امکانات اجتماعی ناموفق بود.'));
   setStatus('newspaperStatus', error.message || 'بارگذاری مطبوعات ناموفق بود.', true);
 });
