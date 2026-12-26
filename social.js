@@ -38,7 +38,7 @@ async function loadFeed(){
   const meta=document.createElement('div');meta.className='social-post-meta';
   const name=document.createElement('b');name.textContent=club.name;
   const time=document.createElement('small');time.textContent=new Date(p.created_at).toLocaleString('fa-IR');
-  meta.append(name,time);head.append(crest,meta);
+  meta.append(name,time);head.append(crest,meta);head.classList.add('social-post-profile-link');head.title='نمایش پروفایل باشگاه';head.addEventListener('click',()=>{if(club.id)location.href='profile.html?club='+encodeURIComponent(club.id)});
   const body=document.createElement('p');body.className='social-post-body';body.textContent=p.body;
   const actions=document.createElement('div');actions.className='social-post-actions';
   const like=document.createElement('button');like.type='button';like.className=liked.has(p.id)?'active':'';like.textContent=(liked.has(p.id)?'♥':'♡')+' پسندیدن · '+ls.length;

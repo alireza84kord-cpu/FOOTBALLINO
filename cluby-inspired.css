@@ -1,0 +1,38 @@
+/* Footballino's Cluby-inspired visual language: pitch green, deep teal glass, cyan headers and gold actions. */
+:root{--club-green:#126332;--club-green-deep:#073b22;--club-teal:#0c3330;--club-blue:#15576c;--club-cyan:#1d6b80;--club-gold:#ffc629;--club-gold-deep:#b78309}
+body:not(.profile-page){background:radial-gradient(ellipse at 50% -18%,#2b9148 0,transparent 46%),repeating-linear-gradient(90deg,#0e592b 0 52px,#126632 52px 104px)!important;background-attachment:fixed!important}
+.topbar{background:linear-gradient(90deg,#0c4329ee,#176b3bee,#0c4329ee)!important;border-bottom:1px solid #e4c15b66!important;box-shadow:0 7px 24px #001c0b66}
+.brand-mark{background:linear-gradient(145deg,#ffc92c,#b98306)!important;color:#183322!important;border:1px solid #ffe27a!important}
+.shell{gap:20px}
+.sidebar{border-left-color:#e4c15b44!important}
+.club-card,.panel,.match-panel,.competition-hub-panel,.social-hub,.public-chat-panel{background:linear-gradient(145deg,#103c29ee,#0b2d25f2 62%,#09271fef)!important;border-color:#65a87966!important;box-shadow:0 14px 34px #001c0b66,inset 0 1px #ffffff12!important}
+.club-card{border-radius:16px!important}
+nav a{color:#c2d7c6!important;border:1px solid transparent;transition:.18s}
+nav a.active,nav a:hover{background:linear-gradient(90deg,#1c7a3d,#12552f)!important;color:#ffdc6b!important;border-color:#f0c84b55!important}
+.sidebar-note{background:#0b3025!important;border-color:#b9943c55!important}
+.page-heading h1,.panel-title h2{color:#fff4d3}
+.eyebrow{color:#f3ca50!important}
+.live-pill{background:#0a3b2b!important;border-color:#e0bb4b77!important;color:#ffe17a!important}
+.scoreboard{background:linear-gradient(90deg,#092b20aa,#154c2d99,#092b20aa)}
+.pitch-wrap{border-color:#e8d18a!important;box-shadow:0 0 0 3px #0b3e22,0 12px 30px #001b0d99}
+.pitch-overlay{background:#052b1de8!important;border-color:#e1c05b66!important}
+button,.match-controls a,.match-page-link,.official-community-links a{transition:transform .16s,filter .16s,box-shadow .16s}
+button.primary,.primary,.social-compose-foot button,.market-create button{background:linear-gradient(180deg,#ffdc45,#e7a900)!important;color:#172818!important;border:1px solid #ffe27b!important;box-shadow:0 4px 0 #9c7000,0 8px 18px #0003!important;font-weight:900!important}
+button.primary:hover,.primary:hover,.social-compose-foot button:hover,.market-create button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+button.auth-secondary,.auth-secondary,.match-controls button,.match-page-link{background:linear-gradient(145deg,#15566b,#0d3d53)!important;border:1px solid #4f9eb0!important;color:#effaff!important}
+.tactic{background:linear-gradient(145deg,#16452e,#0c2e22)!important;border:1px solid #78a76e55!important}
+.tactic.selected{background:linear-gradient(180deg,#ffda43,#e5a900)!important;color:#142817!important;border-color:#ffe47d!important}
+.social-discovery-card,.newspaper-card,.social-post,.newspaper-article{background:linear-gradient(145deg,#123d2a,#0b2b24)!important;border-color:#6a9c6e88!important}
+.social-search-box,.newspaper-compose input,.newspaper-compose textarea,.newspaper-compose select{background:#061f18!important;border-color:#447a59!important}
+.social-search-result{background:#12432d!important;border-color:#4f8d5f!important}
+.social-follow-btn,.social-compose .social-media-picker{background:linear-gradient(180deg,#ffda45,#e5a900)!important;color:#1a2c19!important}
+.official-community-links a{background:linear-gradient(110deg,#124d35,#0b3028)!important;border:1px solid #e0b94f66!important;color:#ffe28a!important}
+.cluby-bottom-nav{background:#092b22ee!important;border:1px solid #e0bd56aa!important;box-shadow:0 10px 28px #00170b99!important}
+.cluby-bottom-nav button.active{background:linear-gradient(180deg,#ffdc45,#e9aa00)!important;color:#172719!important}
+input:focus,textarea:focus,select:focus{border-color:#f1c84d!important;box-shadow:0 0 0 3px #f1c84d22!important}
+@media(max-width:850px){.shell{padding:18px 3%}.sidebar{background:#0b3927ee!important}.cluby-bottom-nav{backdrop-filter:blur(16px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.avatar{text-decoration:none;display:grid;place-items:center}.social-post-profile-link{cursor:pointer}.social-post-profile-link:hover .social-post-meta b{color:#f4d15d}
+
+.profile-top-link{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid #f0c84b88;border-radius:10px;background:linear-gradient(180deg,#ffdc45,#e7a900);color:#182a1b;text-decoration:none;font-size:11px;font-weight:900;box-shadow:0 3px 0 #9c7000}.profile-top-link:hover{filter:brightness(1.08);transform:translateY(-1px)}

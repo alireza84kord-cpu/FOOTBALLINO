@@ -105,7 +105,7 @@ async function searchClubs(query) {
       $('newspaperHeadline')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       loadNewspapers(item.username).catch(e => setStatus('newspaperStatus', e.message, true));
     });
-    actions.append(follow, press);
+    const profile=node('a','social-press-link','پروفایل');profile.href='profile.html?club='+encodeURIComponent(item.club_id);profile.title='نمایش پروفایل باشگاه';actions.append(profile,follow,press);
     card.append(crest, details, actions);
     root.append(card);
   });
