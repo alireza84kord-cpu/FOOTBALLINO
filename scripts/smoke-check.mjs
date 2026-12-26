@@ -114,7 +114,7 @@ assert(usernameSignup.includes('admin.auth.admin.createUser') && usernameSignup.
 assert(usernameLogin.includes('signInWithPassword') && usernameLogin.includes('footballino_login_rate_limit') && usernameLogin.includes('account_status'), 'Server-side password verification, lockout or account status validation missing');
 assert(!usernameLogin.includes('console.log') && !usernameLogin.includes('console.error'), 'Authentication function must not log secrets or credentials');
 assert(logoutAudit.includes('footballino_log_login_event') && logoutAudit.includes('auth.getUser'), 'Authenticated logout audit missing');
-assert(authGuard.includes("functions.invoke('logout-audit')") && /signOut\\(\\{\\s*scope:\\s*['\"]local['\"]\\s*\\}\\)/.test(authGuard), 'Logout must be audited and revoke the local session');
+assert(authGuard.includes("functions.invoke('logout-audit')") && /signOut\(\{\s*scope:\s*['"]local['"]\s*\}\)/.test(authGuard), 'Logout must be audited and revoke the local session');
 assert(adminHtml.includes('id="supportContactUrl"') && adminHtml.includes('id="saveSupport"') && adminCloud.includes('footballino_admin_update_support_contact'), 'Admin-managed support contact missing');
 assert(cloudGame.includes("from('wallet_transactions')") && cloudGame.includes('renderWalletHistory(tx||[])'), 'Server wallet transaction history is not connected');
 assert(cloudGame.includes("$('buyStadiumBtn')?.addEventListener('click'") && cloudGame.includes("supabase.rpc('footballino_purchase_stadium'"), 'Stadium purchase must use the authenticated server RPC');
