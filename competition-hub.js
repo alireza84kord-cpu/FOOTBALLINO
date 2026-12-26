@@ -145,7 +145,7 @@ function renderLeague() {
     </div>
     <article class="comp-card" style="margin-top:14px"><h3>هرم لیگ فوتبالینو</h3><p>هر گروه ۱۰ باشگاه دارد؛ گروه‌ها در سطوح پایین‌تر به‌صورت ۱، ۲، ۴، ۸ و… تکثیر می‌شوند.</p><div class="comp-grid">${pyramid}</div></article>
     <article class="comp-card" style="margin-top:14px"><h3>جدول رده‌بندی · ${esc(division?.name||'')}</h3>${table.length?`<div class="comp-table-wrap"><table><thead><tr><th>رتبه</th><th>باشگاه</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>${standings}</tbody></table></div>`:'<p>هنوز باشگاهی در این گروه ثبت‌نام نکرده است. باشگاه‌های جدید از پایین هرم وارد رقابت می‌شوند.</p>'}</article>
-    <article class="comp-card" style="margin-top:14px"><h3>نتایج ثبت‌شده</h3>${played.length?played.map(fixtureRow).join(''):'<p>هنوز نتیجه‌ای برای این فصل ثبت نشده است.</p>'}</article>
+    <article class="comp-card" style="margin-top:14px"><h3>نتایج ثبت‌شده</h3>${played.length?played.map(reportRow).join(''):'<p>هنوز نتیجه‌ای برای این فصل ثبت نشده است.</p>'}</article>
     <article class="comp-card" style="margin-top:14px"><h3>بازی‌های پیش‌رو</h3>${upcoming.length?upcoming.map(fixtureRow).join(''):'<p>برنامه بازی‌های این گروه هنوز توسط مدیریت تولید نشده است.</p>'}</article>`;
 }
 function renderCup() {
