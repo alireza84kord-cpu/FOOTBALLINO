@@ -11,3 +11,6 @@
 .msg-bubble{box-shadow:0 7px 20px #0002}
 .msg-create,.msg-send{border-radius:13px;font-weight:900}
 .msg-primary{border-radius:12px}
+
+/* Premium official community controls */
+.msg-provision{margin:0 14px 12px;padding:11px 13px;border:1px solid rgba(75,220,170,.42);border-radius:11px;background:linear-gradient(120deg,rgba(26,139,102,.28),rgba(205,167,76,.12));color:#d8fff0;font:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:transform .18s ease,border-color .18s ease,filter .18s ease}.msg-provision:hover{transform:translateY(-1px);border-color:#65e8b6;filter:brightness(1.12)}.msg-provision:disabled{opacity:.65;cursor:wait;transform:none}.msg-room{transition:background .18s ease,border-color .18s ease,transform .18s ease}.msg-room:hover{transform:translateX(-2px)}.msg-chat-head{background:linear-gradient(110deg,rgba(35,145,108,.14),rgba(207,169,86,.07));}.msg-send{box-shadow:0 6px 18px rgba(27,174,125,.18)}.msg-bubble{box-shadow:0 8px 22px rgba(0,0,0,.12)}
