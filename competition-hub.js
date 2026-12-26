@@ -6,6 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
 let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], reports: [], myClub: null };
 let busy = false;
+let engineBusy = false;
 const dispatchedFixtures=new Set();
 function startDueFixture(){
   const club=currentClub(); if(!club)return;
@@ -85,9 +86,37 @@ function message(text, error = false) {
 function clubName(id) { const club=state.clubs.find(c => c.id===id); return club ? club.name+(club.is_ai_team?' · هوش مصنوعی':'') : 'باشگاه'; }
 function rows(data) { return Array.isArray(data) ? data : []; }
 
+async function processMatchEngine() {
+  if(engineBusy)return;
+  const {data:authData}=await supabase.auth.getUser();
+  if(!authData?.user)return;
+  engineBusy=true;
+  try {
+    const {data,error}=await supabase.functions.invoke('footballino-match-engine',{body:{}});
+    if(error)throw error;
+    const ids=(data?.processed||[]).map(x=>x.fixture_id).filter(Boolean);
+    if(!ids.length)return;
+    const [fixtures,reports]=await Promise.all([
+      supabase.from('league_fixtures').select('*').in('id',ids),
+      supabase.from('league_match_reports').select('fixture_id,report_text,events,home_stats,away_stats').in('fixture_id',ids)
+    ]);
+    if(fixtures.error)throw fixtures.error;
+    if(reports.error)throw reports.error;
+    const freshFixtures=rows(fixtures.data),freshReports=rows(reports.data);
+    state.fixtures=state.fixtures.map(old=>freshFixtures.find(x=>x.id===old.id)||old);
+    state.reports=[...freshReports,...state.reports.filter(old=>!ids.includes(old.fixture_id))];
+    for(const fixture of freshFixtures){
+      const report=freshReports.find(x=>x.fixture_id===fixture.id);
+      window.dispatchEvent(new CustomEvent('footballino:official-match-result',{detail:{
+        fixtureId:fixture.id,homeGoals:fixture.home_goals,awayGoals:fixture.away_goals,report:report?.report_text||''
+      }}));
+    }
+    render();
+  } catch(error) { console.warn('Footballino match engine:',error); }
+  finally { engineBusy=false; }
+}
 async function load() {
   const { data: authData } = await supabase.auth.getUser();
-  if (authData?.user) { try { await supabase.functions.invoke('footballino-match-engine', { body: {} }); } catch (error) { console.warn('Footballino match engine:', error); } }
   const [divs, seasons, entries, fixtures, cups, cupFixtures, alliances, members, clubs, mine, reports] = await Promise.all([
     supabase.from('league_divisions').select('*').eq('is_active', true).order('tier'),
     supabase.from('league_seasons').select('*').order('season_no', {ascending:false}),
@@ -106,6 +135,7 @@ async function load() {
   state.fixtures=rows(fixtures.data); state.cups=rows(cups.data); state.cupFixtures=rows(cupFixtures.data);
   state.alliances=rows(alliances.data); state.members=rows(members.data); state.clubs=rows(clubs.data); state.reports=rows(reports.data); state.myClub=mine.data||null;
   render();
+  await processMatchEngine();
 }
 function currentClub() { return state.myClub || window.FOOTBALLINO_CLOUD_STATE?.club || null; }
 function renderLeague() {
@@ -203,6 +233,6 @@ async function init() {
   try { await load(); }
   catch(e) { console.error('Could not load competitions',e); message('اطلاعات مسابقات بارگذاری نشد: '+friendlyError(e),true); }
   window.addEventListener('footballino:cloud-ready',load);
-  window.setInterval(()=>{try{startDueFixture()}catch(e){console.error('Scheduled kickoff check failed',e)}},15000);
+  window.setInterval(()=>{try{startDueFixture();processMatchEngine()}catch(e){console.error('Scheduled kickoff check failed',e)}},15000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
