@@ -14,6 +14,7 @@ if(!user){
   const {data:profile}=await supabase.from('profiles').select('username').eq('user_id',user.id).maybeSingle();
   const isSupportAdmin=user.app_metadata?.role==='admin'&&String(profile?.username||'').toLowerCase()==='support';
   document.querySelectorAll('[data-admin-link]').forEach(link=>{link.hidden=!isSupportAdmin;});
+  try{const {data:roles}=await supabase.rpc('footballino_my_community_roles');const canModerate=(roles||[]).includes('senior_moderator')||isSupportAdmin;document.querySelectorAll('[data-moderator-link]').forEach(link=>{link.hidden=!canModerate;});}catch{document.querySelectorAll('[data-moderator-link]').forEach(link=>{link.hidden=true;});}
   const avatar=document.querySelector('.avatar');
   if(avatar){
     avatar.textContent=(user.user_metadata?.full_name||user.phone||'F').slice(0,1).toUpperCase();

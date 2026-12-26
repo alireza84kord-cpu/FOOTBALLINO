@@ -1,0 +1,1 @@
+revoke all on function public.footballino_add_user_to_public_rooms() from public,anon,authenticated;

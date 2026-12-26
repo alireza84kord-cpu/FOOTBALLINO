@@ -1,10 +1,21 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a2b"><title>پنل مدیریت | فوتبالینو</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin-console.css"></head><body class="auth-checking">
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a2b"><title>پنل مدیریت | فوتبالینو</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin-console.css"><link rel="stylesheet" href="community-admin.css"></head><body class="auth-checking">
 <script type="module" src="admin-guard.js"></script>
+<script type="module" src="community-admin.js"></script>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">⚽</span><span>فوتبالینو<small>مرکز مدیریت کامل بازی</small></span></a><div class="top-actions"><a class="admin-back" href="index.html">بازگشت به بازی</a></div></header>
 <main class="admin-shell"><div class="admin-hero"><div class="admin-hero-copy"><p class="eyebrow">FOOTBALLINO · COMMAND CENTER</p><h1>اتاق فرمان فوتبالینو</h1><p>کنترل هوشمند باشگاه‌ها، اقتصاد، بازیکنان و جامعه بازی؛ بدون دخالت در نتیجه مسابقات.</p><div class="admin-hero-tags"><span>● دسترسی امن Support</span><span>● ثبت رویدادهای مدیریتی</span><span>● مسابقات مستقل و خودکار</span></div></div><div class="admin-hero-art"><div class="admin-orbit orbit-a"></div><div class="admin-orbit orbit-b"></div><div class="admin-ball">⚽</div><div class="admin-hero-caption">GAME OPERATIONS</div></div></div>
 <nav class="admin-quick-nav" aria-label="دسترسی سریع">
 <a href="#account-control-center">👥 کاربران</a><a href="#account-control-center">🎁 اهدای بازیکن</a><a href="#league-admin">🏆 لیگ‌ها</a><a href="#cup-admin">🥇 جام حذفی</a><a href="#feature-pricing">💎 اقتصاد</a><a href="#ai-team-manager">🤖 تیم‌های هوش مصنوعی</a><a href="#public-moderators">🛡️ ناظران</a>
 </nav>
+<section class="admin-community-panel" id="community-control-center">
+  <div class="panel-title"><div><p class="eyebrow">OFFICIAL COMMUNITY</p><h2>مدیریت جامعه و رسانه</h2><p>ساخت کانال و گروه رسمی، تعیین سرناظر، ناظر، روزنامه‌نگار و مدیر کانال.</p></div><span class="panel-icon">✦</span></div>
+  <div class="community-provision-row"><div><b>فضاهای رسمی بازی</b><small>Footballino · Gp_Footballino · عضویت خودکار همه کاربران</small></div><button id="provisionPublicRooms" type="button" class="primary">ساخت / همگام‌سازی گروه و کانال</button></div>
+  <div class="community-role-form">
+    <label for="communityTargetUser">حساب کاربر</label><select id="communityTargetUser"><option value="">در حال دریافت حساب‌ها…</option></select>
+    <label for="communityRole">سمت</label><select id="communityRole"><option value="senior_moderator">سرناظر</option><option value="group_moderator">ناظر گروه عمومی</option><option value="journalist">روزنامه‌نگار</option><option value="channel_admin">مدیر کانال رسمی</option></select>
+    <div class="community-role-actions"><button id="assignCommunityRole" type="button" class="primary">انتصاب سمت</button><button id="removeCommunityRole" type="button" class="admin-secondary">برداشتن سمت</button></div>
+  </div>
+  <p id="communityAdminStatus" role="status" class="cloud-status"></p>
+</section>
 <div class="admin-integrity-banner"><span class="integrity-lock">🔒</span><div><b>قفل نتیجه مسابقات فعال است</b><p>هیچ ابزار مدیریتی برای ثبت گل، تغییر نتیجه، دست‌کاری رویدادها یا تغییر برنده وجود ندارد. نتیجه فقط توسط موتور خودکار مسابقه تعیین می‌شود.</p></div><span class="integrity-state">SERVER CONTROLLED</span></div>
 <section class="panel admin-panel"><div class="panel-title"><div><h2>قیمت ورزشگاه‌ها · سطح ۱ تا ۹</h2><p>برای هر سطح، قیمت سکه و الماس مستقل تعیین کن. هنگام ارتقا یکی از دو روش پرداخت قابل انتخاب است.</p></div><span class="panel-icon">⌂</span></div><div class="price-table-wrap"><table class="admin-price-table"><thead><tr><th>سطح</th><th>نام ورزشگاه</th><th>قیمت سکه</th><th>قیمت الماس</th></tr></thead><tbody id="stadiumPriceRows"></tbody></table></div></section>
 <section class="panel admin-panel"><div class="panel-title"><div><h2>فرمول قیمت‌گذاری بازیکنان</h2><p>قیمت پایه بر اساس قدرت کلی، سن و پتانسیل محاسبه می‌شود؛ همه ضرایب قابل تغییرند.</p></div><span class="panel-icon">♟</span></div><div class="admin-form-grid">
