@@ -56,7 +56,9 @@ if(await ensureAdmin()){
 
  async function loadLeagueRewards(){
   const {data,error}=await supabase.from('league_division_rewards').select('*');if(error)throw error;
+  const selected=$('rewardDivision').value;
   fillSelect($('rewardDivision'),divisions,x=>'دسته '+fmt(x.tier)+' · '+x.name,x=>x.id,'انتخاب لیگ');
+  $('rewardDivision').value=selected||divisions[0]?.id||'';
   const divisionId=$('rewardDivision').value,row=(data||[]).find(x=>x.division_id===divisionId)||{};
   const fields={champion_coins:'rewardChampionCoins',champion_diamonds:'rewardChampionDiamonds',runner_up_coins:'rewardRunnerCoins',runner_up_diamonds:'rewardRunnerDiamonds',top_scorer_coins:'rewardScorerCoins',top_scorer_diamonds:'rewardScorerDiamonds',top_assist_coins:'rewardAssistCoins',top_assist_diamonds:'rewardAssistDiamonds'};
   for(const [key,id] of Object.entries(fields))$(id).value=Number(row[key]||0);
