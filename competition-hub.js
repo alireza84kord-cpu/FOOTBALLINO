@@ -6,6 +6,21 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const statusFa = s => ({scheduled:'برنامه‌ریزی‌شده',running:'درحال‌برگزاری',completed:'پایان‌یافته',played:'برگزارشده',bye:'استراحت',active:'فعال',pending:'در انتظار تأیید',withdrawn:'انصراف'}[s] || s || '—');
 let state = { tab: 'league', divisions: [], seasons: [], entries: [], fixtures: [], cups: [], cupFixtures: [], alliances: [], members: [], clubs: [], myClub: null };
 let busy = false;
+const dispatchedFixtures=new Set();
+function startDueFixture(){
+  const club=currentClub(); if(!club)return;
+  const now=Date.now();
+  const due=state.fixtures.find(f=>{
+    if(dispatchedFixtures.has(f.id)||!['scheduled','running'].includes(f.status))return false;
+    if(f.home_club_id!==club.id&&f.away_club_id!==club.id)return false;
+    const kickoff=Date.parse(f.kickoff_at||'');
+    return Number.isFinite(kickoff)&&kickoff<=now;
+  });
+  if(!due)return;
+  dispatchedFixtures.add(due.id);
+  window.dispatchEvent(new CustomEvent('footballino:scheduled-match-start',{detail:{fixtureId:due.id,seasonId:due.season_id,homeClubId:due.home_club_id,awayClubId:due.away_club_id,kickoffAt:due.kickoff_at}}));
+}
+
 
 function injectStyles() {
   if (document.getElementById('footballino-competition-css')) return;
@@ -186,5 +201,6 @@ async function init() {
   try { await load(); }
   catch(e) { console.error('Could not load competitions',e); message('اطلاعات مسابقات بارگذاری نشد: '+friendlyError(e),true); }
   window.addEventListener('footballino:cloud-ready',load);
+  window.setInterval(()=>{try{startDueFixture()}catch(e){console.error('Scheduled kickoff check failed',e)}},15000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
