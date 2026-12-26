@@ -19,3 +19,14 @@ body:has(.admin-shell) .topbar{background:rgba(7,17,31,.88);border-bottom:1px so
 .player-gift-console{margin-top:22px;padding:18px;border:1px solid #4e967e66;border-radius:17px;background:radial-gradient(circle at 95% 0,#1a594b55,transparent 45%),linear-gradient(135deg,#102d30,#102235)}.gift-heading{display:flex;align-items:center;gap:12px}.gift-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#1c5a4a;font-size:22px}.gift-heading h4{margin:0;color:#a3f2d2;font-size:14px}.gift-heading p{margin:5px 0 0;color:#a8c1c6;font-size:10px;line-height:1.8}.gift-action{min-height:42px;padding:0 17px!important}
 @media(max-width:760px){.admin-hero{grid-template-columns:1fr;padding:24px;min-height:0}.admin-hero-art{min-height:145px}.admin-hero-copy>p:not(.eyebrow){font-size:12px}.admin-integrity-banner{align-items:flex-start}.integrity-state{display:none}.admin-quick-nav a{padding:10px 12px}.admin-panel{padding:16px!important}}
 @media(max-width:460px){.admin-hero{padding:20px;border-radius:19px}.admin-hero-art{min-height:125px}.admin-ball{width:82px;height:82px;font-size:40px}.admin-orbit{width:155px;height:58px}.orbit-b{width:180px;height:78px}.admin-hero-tags{gap:6px}.admin-hero-tags span{font-size:9px}.admin-integrity-banner{padding:12px}.player-gift-console{padding:13px}}
+
+.admin-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:16px}
+.admin-overview-card{background:#101d2d;border:1px solid #2b3d52;border-radius:12px;padding:13px;min-width:0}
+.admin-overview-card strong{display:block;color:#e8c477;font-size:25px;line-height:1.35}
+.admin-overview-card span{display:block;color:#dce7f3;font-size:11px;margin-top:4px}
+.admin-overview-card small{display:block;color:#8298b0;font-size:10px;margin-top:4px}
+.admin-audit-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.admin-audit-row b{display:block;color:#e5edf8;font-size:11px}
+.admin-audit-row small{display:block;color:#8298b0;font-size:10px;margin-top:4px;direction:ltr;text-align:left}
+.admin-audit-details{color:#9eafc2;font-size:10px;max-width:100%;overflow-wrap:anywhere;line-height:1.7}
+@media(max-width:500px){.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
