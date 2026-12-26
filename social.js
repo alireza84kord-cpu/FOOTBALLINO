@@ -36,7 +36,7 @@ async function loadFeed(){
   const head=document.createElement('div');head.className='social-post-head';
   const crest=document.createElement('div');crest.className='social-crest';crest.textContent=(club.name||'ف').slice(0,1);
   const meta=document.createElement('div');meta.className='social-post-meta';
-  const name=document.createElement('b');name.textContent=club.name;
+  const name=document.createElement('a');name.textContent=club.name;name.href='club-profile.html?club='+encodeURIComponent(club.id);name.className='social-club-profile-link';
   const time=document.createElement('small');time.textContent=new Date(p.created_at).toLocaleString('fa-IR');
   meta.append(name,time);head.append(crest,meta);
   const body=document.createElement('p');body.className='social-post-body';body.textContent=p.body;

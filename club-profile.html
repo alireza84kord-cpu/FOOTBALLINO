@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2b">
+<title>پروفایل باشگاه | فوتبالینو</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.club-profile-shell{max-width:980px;margin:32px auto;padding:0 16px}
+.club-hero{position:relative;overflow:hidden;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(135deg,#1b3047,#101a2b);min-height:210px}
+.club-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.23}
+.club-hero-inner{position:relative;display:flex;align-items:center;gap:20px;padding:28px;min-height:210px}
+.club-badge{width:104px;height:104px;object-fit:contain;border-radius:20px;background:#ffffff12;padding:10px;border:1px solid #ffffff2a}
+.club-monogram{width:104px;height:104px;display:grid;place-items:center;border-radius:20px;background:#d7a84b;color:#142033;font-size:42px;font-weight:900}
+.club-title h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}.club-title p{margin:5px 0;color:#bdc9d8;line-height:1.8}
+.club-honors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.club-honor{border:1px solid #ffffff20;border-radius:16px;background:#142238;padding:18px;text-align:center}
+.club-honor .symbol{font-size:27px}.club-honor strong{display:block;font-size:28px;color:#e8c477;margin:5px 0}
+.club-honor small{color:#bdc9d8}
+.club-profile-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.club-profile-card{background:#142238;border:1px solid #ffffff20;border-radius:16px;padding:18px}
+.club-profile-card h2{font-size:18px;margin:0 0 12px}.club-profile-card p{color:#c1ccda;line-height:1.9;margin:0}
+.club-profile-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.club-profile-meta span{background:#ffffff10;border-radius:10px;padding:8px 11px;color:#d9e2ef;font-size:13px}
+.club-profile-error{padding:24px;text-align:center;color:#ffc1c1}
+@media(max-width:650px){.club-hero-inner{padding:20px;gap:14px}.club-badge,.club-monogram{width:76px;height:76px}.club-honors{grid-template-columns:repeat(2,minmax(0,1fr))}.club-profile-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">⚽</span><span>فوتبالینو<small>پروفایل باشگاه</small></span></a><div class="top-actions"><a class="admin-back" href="index.html">بازگشت به بازی</a></div></header>
+<main class="club-profile-shell">
+<div id="clubProfileStatus" class="club-profile-card" role="status">در حال بارگذاری پروفایل باشگاه…</div>
+<section id="clubProfile" hidden>
+<div class="club-hero"><img id="clubCover" class="club-cover" alt=""><div class="club-hero-inner"><div id="clubBadgeFallback" class="club-monogram">⚽</div><img id="clubBadge" class="club-badge" alt="نشان باشگاه" hidden><div class="club-title"><h1 id="clubName"></h1><p id="clubOwner"></p><p id="clubBio"></p></div></div></div>
+<div class="club-honors" aria-label="افتخارات باشگاه">
+<div class="club-honor"><div class="symbol">🏆</div><strong id="leagueTitles">۰</strong><small>قهرمانی لیگ</small></div>
+<div class="club-honor"><div class="symbol">🥇</div><strong id="cupTitles">۰</strong><small>قهرمانی جام حذفی</small></div>
+<div class="club-honor"><div class="symbol">⬆️</div><strong id="promotions">۰</strong><small>صعود</small></div>
+<div class="club-honor"><div class="symbol">🏅</div><strong id="totalTrophies">۰</strong><small>مجموع جام‌ها</small></div>
+</div>
+<div class="club-profile-grid">
+<article class="club-profile-card"><h2>درباره باشگاه</h2><p id="clubAbout">اطلاعاتی ثبت نشده است.</p><div class="club-profile-meta"><span id="clubSupporters">هواداران: —</span><span id="clubStadium">ورزشگاه: —</span><span id="clubFounded">تأسیس: —</span></div></article>
+<article class="club-profile-card"><h2>افتخارات رسمی</h2><p id="clubHonorsText">افتخارات بر اساس سوابق رسمی رقابت‌ها محاسبه می‌شوند.</p></article>
+</div>
+</section>
+</main>
+<script type="module" src="club-profile.js"></script>
+</body></html>

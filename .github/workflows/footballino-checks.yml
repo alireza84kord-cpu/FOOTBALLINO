@@ -38,6 +38,7 @@ jobs:
           node --check --input-type=module < public-chat.js
           node --check --input-type=module < match-report.js
           node --check --input-type=module < formation-save.js
+          node --check --input-type=module < club-profile.js
           node --check substitution-ui.js
           node --check scripts/smoke-check.mjs
           node --check scripts/browser-smoke.mjs
