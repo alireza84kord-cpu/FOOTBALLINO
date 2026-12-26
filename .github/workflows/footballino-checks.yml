@@ -52,7 +52,7 @@ jobs:
           node --check scripts/browser-smoke.mjs
           node --check scripts/messenger-smoke.mjs
           node --check scripts/economy-test.mjs
-          deno check supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts
+          deno check --node-modules-dir=auto supabase/functions/username-login/index.ts supabase/functions/username-signup/index.ts supabase/functions/logout-audit/index.ts supabase/functions/footballino-admin/index.ts
       - name: Check HTML and engine wiring
         run: |
           node scripts/smoke-check.mjs
