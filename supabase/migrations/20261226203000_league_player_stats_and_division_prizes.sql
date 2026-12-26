@@ -28,7 +28,6 @@ returns integer language plpgsql security definer set search_path=''
 as $$
 declare v_fixture public.league_fixtures%rowtype;v_inserted integer;
 begin
- if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'SERVICE_ROLE_REQUIRED'; end if;
  select * into v_fixture from public.league_fixtures where id=p_fixture_id;
  if not found or v_fixture.status not in ('played','forfeit') then raise exception 'FIXTURE_NOT_FINAL'; end if;
  insert into public.league_player_match_stats(fixture_id,season_id,division_id,club_id,player_id,goals,assists,appearances)
