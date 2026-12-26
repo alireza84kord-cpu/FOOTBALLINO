@@ -177,6 +177,7 @@ try{
  assert.deepEqual(matchIntegrity,{count:22,unique:22,teams:[11,11],playersInBounds:true,ballInBounds:true},'Match must retain 22 unique players and keep every entity in bounds');
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API?.probeRedCardExclusion()),{ok:true,activeOpponentCount:10,activeTeammateCount:9},'Sent-off players must be excluded from defensive and teammate AI candidate sets');
  assert.equal(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.assertMatchIntegrity()),true,'Runtime match integrity guard failed');
+ assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_MATCH_TEST_API.probeBoundsGuard()),{ok:true,player:{x:20,y:505},ball:{x:1000,y:0}},'Players and ball must be clamped to the pitch boundaries');
 
  await page.waitForFunction(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS?.ready===true,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.FOOTBALLINO_ANIMATION_PACK_STATUS),{loaded:8,retargeted:8,total:8,ready:true},'All eight free clips must load and retarget to player rigs');
