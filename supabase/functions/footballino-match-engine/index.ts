@@ -101,7 +101,7 @@ Deno.serve(async(req:Request)=>{
   const {data:due,error}=await admin.from("league_fixtures").select("*").eq("status","scheduled").lte("kickoff_at",new Date(Date.now()-5*60*1000).toISOString()).order("round_no").order("kickoff_at").limit(30);
   if(error)throw error;
   const processed=[];const skipped=[];
-  for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){skipped.push({fixture_id:fixture.id,reason:e instanceof Error?e.message:"MATCH_ENGINE_ERROR"});}}
+  for(const fixture of due||[]){try{processed.push(await runFixture(fixture));}catch(e){const detail=e as {message?:string;code?:string};skipped.push({fixture_id:fixture.id,reason:detail?.message||detail?.code||"MATCH_ENGINE_ERROR"});}}
   return json({ok:true,processed,skipped,engine_version:"footballino-server-1.0"});
  }catch(_e){return json({error:"MATCH_ENGINE_TEMPORARY_ERROR"},503);}
 });
