@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 
 const fa = n => new Intl.NumberFormat('fa-IR').format(Number(n ?? 0));
+const dateFa = value => new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(value));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const completed = g => ['played','forfeit'].includes(g.status);
@@ -93,7 +94,7 @@ async function loadLeague(selectedSeasonId=null) {
     const previousRoundsDone=games.filter(g=>g.round_no<round).every(completed);
     const gameRows=rg.map(g=>{
       const recordButton=isAdmin&&!completed(g)&&previousRoundsDone?'<button class="league-btn record-result" data-record-fixture="'+esc(g.id)+'">ثبت نتیجه</button>':'';
-      return '<div class="fixture-row"><div><small>'+esc(g.kickoff_at?new Date(g.kickoff_at).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',hour:'2-digit',minute:'2-digit'}):'زمان‌بندی نشده')+'</small><b>'+esc(g.home?.name||'میزبان')+'</b></div><strong>'+(completed(g)?fa(g.home_goals)+' : '+fa(g.away_goals):'— : —')+'</strong><div><b>'+esc(g.away?.name||'میهمان')+'</b>'+recordButton+'</div></div>';
+      return '<div class="fixture-row"><div><small>'+esc(g.kickoff_at?dateFa(g.kickoff_at):'زمان‌بندی نشده')+'</small><b>'+esc(g.home?.name||'میزبان')+'</b></div><strong>'+(completed(g)?fa(g.home_goals)+' : '+fa(g.away_goals):'— : —')+'</strong><div><b>'+esc(g.away?.name||'میهمان')+'</b>'+recordButton+'</div></div>';
     }).join('');
     return '<details class="round-item" '+(round===1?'open':'')+'><summary><span>دور '+fa(round)+'</span><small>'+fa(rg.filter(completed).length)+' از ۵ مسابقه</small><i>›</i></summary><div class="round-games">'+gameRows+'</div></details>';
   }).join('');
