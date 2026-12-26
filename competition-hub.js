@@ -82,7 +82,7 @@ function message(text, error = false) {
   const el = document.getElementById('footballino-comp-message');
   if (el) el.innerHTML = text ? `<div class="comp-msg" style="${error ? 'color:#ff9b9b;background:rgba(220,70,70,.12)' : ''}">${esc(text)}</div>` : '';
 }
-function clubName(id) { return state.clubs.find(c => c.id === id)?.name || 'باشگاه'; }
+function clubName(id) { const club=state.clubs.find(c => c.id===id); return club ? club.name+(club.is_ai_team?' · هوش مصنوعی':'') : 'باشگاه'; }
 function rows(data) { return Array.isArray(data) ? data : []; }
 
 async function load() {
@@ -96,7 +96,7 @@ async function load() {
     supabase.from('cup_fixtures').select('*').order('round_no').order('match_no'),
     supabase.from('alliances').select('*').order('created_at', {ascending:false}),
     supabase.from('alliance_members').select('*'),
-    supabase.from('clubs').select('id,name,status').eq('status','active'),
+    supabase.from('clubs').select('id,name,status,is_ai_team').eq('status','active'),
     authData?.user ? supabase.from('clubs').select('*').eq('owner_id',authData.user.id).maybeSingle() : Promise.resolve({data:null,error:null})
   ]);
   for (const result of [divs,seasons,entries,fixtures,cups,cupFixtures,alliances,members,clubs,mine]) if (result.error) throw result.error;
@@ -137,7 +137,7 @@ function renderLeague() {
   const fixtureRow=f=>`<div class="comp-fixture"><span>${esc(clubName(f.home_club_id))}</span><b>${f.status==='played'||f.status==='forfeit'?fa(f.home_goals)+' : '+fa(f.away_goals):'هفته '+fa(f.round_no)+' · '+(f.kickoff_at?new Date(f.kickoff_at).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'}):statusFa(f.status))}</b><span>${esc(clubName(f.away_club_id))}</span></div>`;
   return `
     <div class="comp-grid">
-      <article class="comp-card"><span class="comp-tag">فصل لیگ</span><h3>${esc(latest ? 'فصل '+latest.season_no : 'لیگ در انتظار آغاز')}</h3><p>${esc(division?.name||'لیگ فوتبالینو')} · ${statusFa(latest?.status||'scheduled')}</p><p>ظرفیت گروه: ${fa(division?.club_limit||10)} باشگاه</p>${own?'<p>جایگاه باشگاه شما: <b>'+fa(own.final_rank||table.findIndex(x=>x.id===own.id)+1)+'</b> · '+fa(own.points)+' امتیاز</p>':''}${club&&!own?'<button class="comp-primary" id="join-league">ورود به هرم لیگ</button>':''}${!club?'<p>برای ورود به لیگ ابتدا وارد حساب باشگاهت شو.</p>':''}</article>
+      <article class="comp-card"><span class="comp-tag">فصل لیگ</span><h3>${esc(latest ? 'فصل '+latest.season_no : 'لیگ در انتظار آغاز')}</h3><p>${esc(division?.name||'لیگ فوتبالینو')} · ${statusFa(latest?.status||'scheduled')}</p><p>ظرفیت گروه: ${fa(division?.club_limit||10)} باشگاه</p>${own?'<p>جایگاه باشگاه شما: <b>'+fa(own.final_rank||table.findIndex(x=>x.id===own.id)+1)+'</b> · '+fa(own.points)+' امتیاز</p>':''}${club&&!own?'<p>ثبت‌نام باشگاه به‌صورت خودکار انجام می‌شود؛ نیازی به ارسال درخواست نیست.</p>':''}${!club?'<p>برای ورود به لیگ ابتدا وارد حساب باشگاهت شو.</p>':''}</article>
       <article class="comp-card"><span class="comp-tag">قوانین رسمی</span><h3>امتیاز و جابه‌جایی</h3><p>برد ۳ امتیاز · مساوی ۱ امتیاز · باخت صفر</p><p>از هر گروه معمولاً ۲ تیم صعود و ۴ تیم سقوط می‌کنند؛ لیگ برتر صعود ندارد و پایین‌ترین سطح سقوط ندارد.</p><p>ترتیب جدول: امتیاز، تفاضل گل، رودررو و کارت‌های انضباطی.</p></article>
     </div>
     <article class="comp-card" style="margin-top:14px"><h3>هرم لیگ فوتبالینو</h3><p>هر گروه ۱۰ باشگاه دارد؛ گروه‌ها در سطوح پایین‌تر به‌صورت ۱، ۲، ۴، ۸ و… تکثیر می‌شوند.</p><div class="comp-grid">${pyramid}</div></article>
@@ -186,8 +186,6 @@ function friendlyError(e) {
   const key=Object.keys(map).find(k=>s.includes(k)); return key?map[key]:s;
 }
 function bindActions() {
-  const join=document.getElementById('join-league');
-  if(join)join.onclick=()=>act(join,async()=>{const {error}=await supabase.rpc('footballino_join_league');if(error)throw error;},'درخواست ثبت‌نام باشگاه در لیگ انجام شد.');
   const create=document.getElementById('create-alliance');
   if(create)create.onclick=()=>act(create,async()=>{const name=document.getElementById('alliance-name').value.trim(),description=document.getElementById('alliance-description').value.trim();const {error}=await supabase.rpc('footballino_alliance_create',{p_name:name,p_description:description});if(error)throw error;},'اتحاد با موفقیت ساخته شد.');
   document.querySelectorAll('[data-join-alliance]').forEach(b=>b.onclick=()=>act(b,async()=>{const {error}=await supabase.rpc('footballino_alliance_join',{p_alliance_id:b.dataset.joinAlliance});if(error)throw error;},'درخواست عضویت ارسال شد.'));
