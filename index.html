@@ -23,7 +23,8 @@
         <a href="#squad">♟ <span>بازیکنان و پست‌ها</span></a>
         <a href="#tactics">⚙ <span>تاکتیک‌ها</span></a>
         <a href="#footballino-competition-hub">♜ <span>لیگ و جام‌ها</span></a>
-        <a href="#social-hub">♧ <span>اجتماعی</span></a>\n        <a href="messages.html">✉ <span>پیام‌ها</span></a>
+        <a href="#social-hub">♧ <span>اجتماعی</span></a>
+        <a href="messages.html">✉ <span>پیام‌ها</span></a>
         <a href="admin.html" data-admin-link hidden>⚙ <span>پنل مدیریت</span></a>
       </nav>
       <div class="sidebar-note"><b>فوتبالینو آنلاین</b><p>اطلاعات باشگاه، کیف پول، نقل‌وانتقالات، رقابت‌ها و گفت‌وگوی عمومی از سرور دریافت و ذخیره می‌شوند.</p></div>
@@ -55,7 +56,10 @@
 <label>جست‌وجوی نام بازیکن<input id="marketSearch" type="search" placeholder="نام بازیکن…"></label>
 <label>پست تخصصی<select id="marketRole"><option value="">همه پست‌ها</option><option value="GK">دروازه‌بان</option><option value="DEF">مدافع</option><option value="MID">هافبک</option><option value="ATT">مهاجم</option></select></label>
 <label>حداقل قدرت<input id="marketMinOverall" type="number" min="1" max="100" placeholder="مثلاً ۷۰"></label>
-<label>حداکثر قیمت (سکه)<input id="marketMaxPrice" type="number" min="1" placeholder="بدون محدودیت"></label>\n<label>حداقل سن<input id="marketMinAge" type="number" min="15" max="45" placeholder="—"></label>\n<label>حداکثر سن<input id="marketMaxAge" type="number" min="15" max="45" placeholder="—"></label>\n<label>حداقل پتانسیل<input id="marketMinPotential" type="number" min="1" max="100" placeholder="—"></label>
+<label>حداکثر قیمت (سکه)<input id="marketMaxPrice" type="number" min="1" placeholder="بدون محدودیت"></label>
+<label>حداقل سن<input id="marketMinAge" type="number" min="15" max="45" placeholder="—"></label>
+<label>حداکثر سن<input id="marketMaxAge" type="number" min="15" max="45" placeholder="—"></label>
+<label>حداقل پتانسیل<input id="marketMinPotential" type="number" min="1" max="100" placeholder="—"></label>
 <label>مرتب‌سازی<select id="marketSort"><option value="newest">جدیدترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="overall_desc">بالاترین قدرت</option></select></label>
 </div><p id="marketFilterCount" class="muted" aria-live="polite"></p>
 <div id="marketListings" class="market-listings">در حال بارگذاری بازار…</div></section>
@@ -63,7 +67,8 @@
 <article class="panel live-ops-panel" id="medical-panel"><div class="panel-title"><div><h2>مرکز پزشکی</h2><p>درمان و بازگشت بازیکن به ترکیب</p></div></div><label>بازیکن<select id="medicalPlayer"></select></label><button class="primary" id="medicalBtn">درمان مصدوم · ۱٬۲۰۰ سکه</button><button type="button" id="recoveryBtn" class="auth-secondary">ریکاوری استقامت · ۲۵۰ سکه</button><p id="medicalStatus" role="status"></p></article></section>
 <p id="cloudStatus" role="status" class="cloud-status"></p>
       </section>
-      <section class="panel substitution-panel" id="substitutionPanel"><div class="panel-title"><div><h2>مدیریت تعویض‌ها</h2><p>حداکثر ۵ تعویض؛ فقط بازیکن هم‌پست جایگزین می‌شود.</p></div><span class="panel-icon">⇄</span></div><div class="substitution-controls"><label>بازیکن خارج‌شونده<select id="subOut"><option value="">انتخاب بازیکن</option></select></label><label>بازیکن ذخیره<select id="subIn"><option value="">انتخاب ذخیره هم‌پست</option></select></label><button type="button" class="primary" id="applySubstitution">ثبت تعویض</button></div><p id="substitutionStatus" role="status"></p></section>\n      <section class="panel campaign-player-panel" id="player-campaigns"><div class="panel-title"><div><h2>مأموریت‌ها و چالش‌های باشگاه</h2><p>پیشرفت از عملکرد واقعی باشگاه محاسبه می‌شود؛ پاداش فقط یک‌بار قابل دریافت است.</p></div><span class="panel-icon">✦</span></div><div id="playerCampaignList" class="player-campaign-list">در حال بارگذاری مأموریت‌ها…</div></section>
+      <section class="panel substitution-panel" id="substitutionPanel"><div class="panel-title"><div><h2>مدیریت تعویض‌ها</h2><p>حداکثر ۵ تعویض؛ فقط بازیکن هم‌پست جایگزین می‌شود.</p></div><span class="panel-icon">⇄</span></div><div class="substitution-controls"><label>بازیکن خارج‌شونده<select id="subOut"><option value="">انتخاب بازیکن</option></select></label><label>بازیکن ذخیره<select id="subIn"><option value="">انتخاب ذخیره هم‌پست</option></select></label><button type="button" class="primary" id="applySubstitution">ثبت تعویض</button></div><p id="substitutionStatus" role="status"></p></section>
+      <section class="panel campaign-player-panel" id="player-campaigns"><div class="panel-title"><div><h2>مأموریت‌ها و چالش‌های باشگاه</h2><p>پیشرفت از عملکرد واقعی باشگاه محاسبه می‌شود؛ پاداش فقط یک‌بار قابل دریافت است.</p></div><span class="panel-icon">✦</span></div><div id="playerCampaignList" class="player-campaign-list">در حال بارگذاری مأموریت‌ها…</div></section>
       <section class="panel social-hub" id="social-hub">
         <div class="panel-title"><div><p class="eyebrow">جامعه فوتبالینو</p><h2>اجتماعی باشگاه‌ها</h2><p>پست‌ها، دیدگاه‌ها و دنبال‌کردن باشگاه‌های دیگر</p></div><span class="panel-icon">♧</span></div>
         <form id="socialPostForm" class="social-compose"><label for="socialPostBody">پست جدید</label><textarea id="socialPostBody" maxlength="600" rows="3" placeholder="از اتفاقات باشگاهت بگو…" required></textarea><label class="social-media-picker" for="socialPostMedia">＋ افزودن عکس یا ویدئو<input id="socialPostMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><div id="socialMediaPreview" class="social-media-preview"></div><div class="social-compose-foot"><small>حداکثر ۶۰۰ نویسه · عکس یا ویدئوی حداکثر ۵۰ مگابایت</small><button class="primary" type="submit">انتشار پست</button></div></form>
@@ -92,13 +97,15 @@
     </section>
   </main>
   <script src="economy.js"></script>
-  <script src="match.js"></script>\n  <script src="substitution-ui.js"></script>
+  <script src="match.js"></script>
+  <script src="substitution-ui.js"></script>
   <script type="module" src="match3d.js"></script>
   <script type="module" src="cloud-game.js"></script>
   <script type="module" src="competition-hub.js"></script>
   <script type="module" src="social.js"></script>
   <script type="module" src="public-chat.js"></script>
-  <script type="module" src="match-report.js"></script>\n  <script type="module" src="formation-save.js"></script>
+  <script type="module" src="match-report.js"></script>
+  <script type="module" src="formation-save.js"></script>
   <nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
     <button type="button" data-bottom-nav="club"><span>🏟️</span><small>کلاب من</small></button>
     <button type="button" data-bottom-nav="league"><span>◉</span><small>لیگ</small></button>
