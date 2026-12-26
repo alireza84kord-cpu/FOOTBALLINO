@@ -93,3 +93,15 @@ linear-gradient(180deg,#1d5837 0%,#16472f 45%,#0c2d20 100%)}
 .profile-player-card{grid-template-columns:34px minmax(0,1fr);padding:9px}
 .profile-player-number{width:32px;height:32px}
 }
+
+/* Click-through roster cards and individual player identity */
+.profile-player-link{display:flex;flex-direction:column;gap:8px;min-height:132px;padding:12px;border:1px solid #d5b44f66;border-radius:14px;background:linear-gradient(145deg,#174832,#0a2b1e);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}
+.profile-player-link:hover,.profile-player-link:focus-visible{transform:translateY(-3px);border-color:#f5d46b;box-shadow:0 10px 24px #0005;outline:none}
+.profile-player-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-player-role{padding:5px 8px;border:1px solid #7cc5a366;border-radius:20px;color:#c5f1d5;background:#0a2b20;font-size:10px;font-weight:800}
+.profile-player-name{color:#fff3c8;font-size:14px}
+.profile-player-power{height:6px;border-radius:20px;overflow:hidden;background:#ffffff1a}
+.profile-player-power span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b98921,#ffe16a);box-shadow:0 0 12px #f4ce4b55}
+.profile-player-meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.profile-player-meta b{color:#f5d56b;font-size:11px}
+.profile-player-meta small{color:#a9cbb4;font-size:10px}

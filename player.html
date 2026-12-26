@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3d25">
+<title>پروفایل بازیکن | فوتبالینو</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cluby-inspired.css"><link rel="stylesheet" href="cluby-navigation.css"><link rel="stylesheet" href="player-profile.css">
+</head>
+<body class="player-profile-page auth-checking">
+<header class="player-topbar"><a href="index.html" class="player-brand">⚽ فوتبالینو <small>پروفایل بازیکن</small></a><a id="backToClub" class="player-back" href="profile.html?mine=1">بازگشت به باشگاه ←</a></header>
+<nav class="cluby-secondary-nav" aria-label="میان‌برهای فرعی">
+<a href="index.html">▦ داشبورد</a><a href="formation.html">♟ ترکیب</a><a href="match-center.html">⚽ مسابقه</a><a href="friendly.html">🤝 دوستانه</a><a href="messages.html">✉ پیام‌ها</a><a href="profile.html?mine=1">👤 پروفایل</a>
+</nav>
+<main class="player-profile-shell">
+<p id="playerStatus" class="player-status" role="status">در حال بارگذاری اطلاعات بازیکن…</p>
+<section id="playerProfile" class="player-profile-card" hidden>
+<div class="player-hero">
+<div class="player-shirt" aria-hidden="true"><span id="playerNumber">۱۰</span><small>FOOTBALLINO</small></div>
+<div class="player-heading"><span class="player-kicker">OFFICIAL PLAYER PROFILE</span><h1 id="playerName">بازیکن</h1><p id="playerClub">باشگاه</p><div class="player-tags"><span id="playerRole">پست</span><span id="playerSquadStatus">عضو تیم</span></div></div>
+<div class="player-rating"><div class="rating-ring"><strong id="playerOverall">—</strong></div><small>قدرت کلی</small></div>
+</div>
+<div class="player-info-grid">
+<article><span>👕</span><small>شماره پیراهن</small><b id="infoNumber">—</b></article>
+<article><span>⚽</span><small>پست تخصصی</small><b id="infoRole">—</b></article>
+<article><span>⚡</span><small>قدرت بازیکن</small><b id="infoOverall">—</b></article>
+</div>
+<section class="player-details-panel"><div class="player-section-title"><h2>مشخصات بازیکن</h2><span>PLAYER DATA</span></div><p id="playerDescription">اطلاعات ثبت‌شدهٔ این بازیکن در پایگاه فوتبالینو نمایش داده می‌شود.</p><div class="player-power-track"><span id="powerFill"></span></div><div class="player-power-scale"><small>قدرت ثبت‌شده</small><b id="powerLabel">—</b></div></section>
+<a id="clubProfileLink" class="back-club-button" href="profile.html?mine=1">مشاهدهٔ پروفایل باشگاه</a>
+</section>
+</main>
+<script type="module" src="player-profile.js"></script><script type="module" src="auth-guard.js"></script>
+<nav class="cluby-bottom-nav" aria-label="ناوبری اصلی">
+<a href="index.html"><span>🏟️</span><small>کلاب من</small></a><a href="league.html"><span>◉</span><small>لیگ</small></a><a href="social.html"><span>♧</span><small>اجتماعی</small></a><a href="cup.html"><span>🏆</span><small>جام</small></a><a href="alliance.html"><span>🛡️</span><small>اتحاد</small></a>
+</nav>
+</body></html>
