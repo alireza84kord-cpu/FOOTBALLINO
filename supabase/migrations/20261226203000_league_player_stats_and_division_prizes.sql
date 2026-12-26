@@ -12,8 +12,9 @@ create table if not exists public.league_player_match_stats(
 );
 alter table public.league_player_match_stats enable row level security;
 drop policy if exists league_player_match_stats_public_read on public.league_player_match_stats;
-create policy league_player_match_stats_public_read on public.league_player_match_stats for select to anon,authenticated using(true);
-grant select on public.league_player_match_stats to anon,authenticated;
+drop policy if exists league_player_match_stats_support_read on public.league_player_match_stats;
+create policy league_player_match_stats_support_read on public.league_player_match_stats for select to authenticated using(public.footballino_is_admin());
+grant select on public.league_player_match_stats to authenticated;
 grant all on public.league_player_match_stats to service_role;
 
 drop view if exists public.league_player_leaderboard;
@@ -92,8 +93,9 @@ create table if not exists public.league_reward_payouts(
 );
 alter table public.league_reward_payouts enable row level security;
 drop policy if exists league_reward_payouts_public_read on public.league_reward_payouts;
-create policy league_reward_payouts_public_read on public.league_reward_payouts for select to anon,authenticated using(true);
-grant select on public.league_reward_payouts to anon,authenticated;
+drop policy if exists league_reward_payouts_support_read on public.league_reward_payouts;
+create policy league_reward_payouts_support_read on public.league_reward_payouts for select to authenticated using(public.footballino_is_admin());
+grant select on public.league_reward_payouts to authenticated;
 grant all on public.league_reward_payouts to service_role;
 
 create or replace function private.footballino_award_league_prizes(p_season_id uuid,p_division_id uuid)
