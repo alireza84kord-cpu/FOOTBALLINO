@@ -70,7 +70,10 @@ assert(match3d.includes('function loadExternalMotionPack()'), 'External free ani
 assert(match3d.includes('externalAnimationSources.forEach'), 'Imported clips must be attached to each player rig');
 assert(match3d.includes('assets/3d/animations/kinemiq-cc0/Run_jog_forwards.glb'), 'Free jogging clip is not wired into the match runtime');
 assert(match3d.includes('eventMotionActive'), 'Event animations must take priority over locomotion');
-assert(match3d.includes('cheeringFanInstances') && match3d.includes('THREE.DynamicDrawUsage') && match3d.includes('cheer=Math.max(0,Math.sin(t*3.1+fan.phase))'), 'Downloaded static supporter model must receive procedural cheering motion');
+assert(match3d.includes("from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js'"), 'UE5 soccer FBX loader must be wired');
+assert(match3d.includes('function retargetExternalClip(sourceClip,model,name)') && match3d.includes('normalizeBone'), 'Mocap bone-name retargeting must normalize source/target rigs');
+assert(match3d.includes('launchGoalConfetti') && match3d.includes('FOOTBALLINO_3D_DIAGNOSTICS'), 'Goal celebration effects and 3D diagnostics must be available');
+assert(match3d.includes('cheeringFanInstances') && match3d.includes('THREE.DynamicDrawUsage') && match3d.includes('cheer=Math.max(0,Math.sin(t*(3.1+excitement*2)+fan.phase))'), 'Downloaded static supporter model must receive procedural cheering motion');
 assert(match.includes("footballino:scheduled-match-start"), 'Scheduled kickoff event missing');
 assert(!match.includes("$('startBtn').addEventListener('click',start)"), 'Match start must not be user-triggered');
 
