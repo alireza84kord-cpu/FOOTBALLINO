@@ -11,3 +11,14 @@
 .potential-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding:13px 15px;border:1px solid #d8b64e55;border-radius:12px;background:#143d29}
 .potential-note span{color:#f5dc8c;font-size:12px;font-weight:800}.potential-note b{color:#ffdc68;font-size:18px}.potential-note small{margin-right:auto;color:#a9cbb4;font-size:10px}
 @media(max-width:620px){.attribute-grid{grid-template-columns:1fr;gap:14px}.player-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.potential-note small{width:100%;margin-right:0}}
+
+/* Premium player card */
+.player-profile-page{background-image:radial-gradient(ellipse at 50% -8%,#2b7749 0,transparent 38%),linear-gradient(180deg,#071b14,#06130f)!important}
+.player-profile-card{border-radius:24px;border-color:#e5c76d;box-shadow:0 26px 70px #0009,inset 0 1px #fff2}
+.player-hero{min-height:270px;background:radial-gradient(ellipse at 82% 10%,#f1d36a33,transparent 32%),linear-gradient(120deg,#071d15,#17633b 55%,#082719)}
+.player-shirt{filter:drop-shadow(0 18px 22px #0009)}
+.player-info-grid article,.player-details-panel{border-radius:17px;box-shadow:0 10px 25px #0004,inset 0 1px #fff1}
+.attribute-track{height:11px}
+.attribute-track i{box-shadow:0 0 16px #f4ce4b77}
+.back-club-button{min-height:52px;border-radius:14px;letter-spacing:.1px}
+@media(max-width:620px){.player-hero{min-height:0}.player-profile-shell{margin-bottom:105px}}
